@@ -51,20 +51,20 @@ final class ExtSnmpTransportTest extends TestCase
     #[DataProvider('clients')]
     public function testEveryVersionAndSecurityLevel(\Closure $client): void
     {
-        $mib = $client()->ifMib();
-        $interfaces = iterator_to_array($mib->interfaces());
+        $client = $client();
+        $interfaces = iterator_to_array($client->interfaces());
 
-        self::assertCount($mib->ifNumber(), $interfaces);
+        self::assertCount($client->mibs()->ifMib()->ifNumber(), $interfaces);
         self::assertSame('lo', $interfaces[1]->name);
         self::assertSame(IfOperStatus::up, $interfaces[1]->operStatus);
         self::assertSame(IANAifType::softwareLoopback, $interfaces[1]->type);
-        self::assertSame('lo', $mib->interface(1)->name, 'A single row, including objects that the agent lacks');
+        self::assertSame('lo', $client->interface(1)->name, 'A single row, including objects that the agent lacks');
     }
 
     public function testOnlyV1Lacks64BitCounters(): void
     {
-        self::assertNull(Client::v1(self::HOST, 'public')->ifMib()->interface(1)->hcInOctets);
-        self::assertIsInt(Client::v2c(self::HOST, 'public')->ifMib()->interface(1)->hcInOctets);
+        self::assertNull(Client::v1(self::HOST, 'public')->interface(1)->hcInOctets);
+        self::assertIsInt(Client::v2c(self::HOST, 'public')->interface(1)->hcInOctets);
     }
 
     #[TestWith(['localhost'])]
@@ -72,7 +72,25 @@ final class ExtSnmpTransportTest extends TestCase
     #[TestWith(['[::1]'])]
     public function testHosts(string $host): void
     {
-        self::assertSame('lo', Client::v2c($host, 'public')->ifMib()->interface(1)->name);
+        self::assertSame('lo', Client::v2c($host, 'public')->interface(1)->name);
+    }
+
+    public function testSystemAndEngine(): void
+    {
+        $client = Client::v2c(self::HOST, 'public');
+        $system = $client->system();
+        $engine = $client->engine();
+
+        self::assertStringStartsWith('Linux ', $system->description);
+        self::assertSame(gethostname(), $system->name);
+        self::assertSame('1.3.6.1.4.1.8072.3.2.10', $system->objectId);
+        self::assertGreaterThan(0, $system->uptime->ticks);
+        self::assertContains('1.3.6.1.2.1.4', array_map(fn ($row) => $row->id, [...$client->mibs()->snmpv2Mib()->sysORTable()]));
+
+        self::assertGreaterThan(0, $engine->boots);
+        self::assertEqualsWithDelta($system->uptime->seconds, $engine->time, 5);
+        // net-snmp's enterprise number is 8072, and the first bit is always set
+        self::assertStringStartsWith('80001f88', (string) $engine->id);
     }
 
     /**
@@ -101,7 +119,11 @@ final class ExtSnmpTransportTest extends TestCase
 
             self::assertSame($value->type, $actual[$oid]->type, $oid);
 
-            if (in_array($value->type, [ValueType::OctetString, ValueType::ObjectIdentifier, ValueType::IpAddress], true)) {
+            // HOST-RESOURCES-MIB has the current time and the running processes, and numbers are often counters
+            $canChange = str_starts_with($oid, '1.3.6.1.2.1.25.')
+                || !in_array($value->type, [ValueType::OctetString, ValueType::ObjectIdentifier, ValueType::IpAddress], true);
+
+            if (!$canChange) {
                 self::assertSame($value->raw, $actual[$oid]->raw, $oid);
             } else {
                 self::assertSame(gettype($value->raw), gettype($actual[$oid]->raw), $oid);
@@ -141,19 +163,19 @@ final class ExtSnmpTransportTest extends TestCase
     public function testARowWhichDoesNotExist(): void
     {
         $this->expectException(NoSuchRowException::class);
-        Client::v2c(self::HOST, 'public')->ifMib()->interface(99);
+        Client::v2c(self::HOST, 'public')->interface(99);
     }
 
     public function testAWrongCommunityIsATimeout(): void
     {
         $this->expectExceptionObject(new TimeoutException('127.0.0.1: No response'));
-        Client::v2c(self::HOST, 'wrong', timeout: 0.2, retries: 0)->ifMib()->ifNumber();
+        Client::v2c(self::HOST, 'wrong', timeout: 0.2, retries: 0)->mibs()->ifMib()->ifNumber();
     }
 
     public function testThePortIsUsed(): void
     {
         $this->expectException(TimeoutException::class);
-        Client::v2c(self::HOST, 'public', port: 1162, timeout: 0.2, retries: 0)->ifMib()->ifNumber();
+        Client::v2c(self::HOST, 'public', port: 1162, timeout: 0.2, retries: 0)->mibs()->ifMib()->ifNumber();
     }
 
     /**
@@ -163,7 +185,7 @@ final class ExtSnmpTransportTest extends TestCase
     public function testAWrongAuthenticationPassphrase(): void
     {
         $this->expectException(AuthenticationException::class);
-        Client::v3(self::HOST, 'auth', Auth::sha256('wrongwrong'), retries: 0)->ifMib()->ifNumber();
+        Client::v3(self::HOST, 'auth', Auth::sha256('wrongwrong'), retries: 0)->mibs()->ifMib()->ifNumber();
     }
 
     #[RunInSeparateProcess]
@@ -171,6 +193,7 @@ final class ExtSnmpTransportTest extends TestCase
     {
         $this->expectException(TimeoutException::class);
         Client::v3(self::HOST, 'priv', Auth::sha256(self::AUTH), Priv::aes128('wrongwrong'), timeout: 0.2, retries: 0)
+            ->mibs()
             ->ifMib()
             ->ifNumber();
     }
@@ -178,13 +201,13 @@ final class ExtSnmpTransportTest extends TestCase
     public function testAnUnknownUser(): void
     {
         $this->expectException(AuthenticationException::class);
-        Client::v3(self::HOST, 'nobody', Auth::sha256(self::AUTH))->ifMib()->ifNumber();
+        Client::v3(self::HOST, 'nobody', Auth::sha256(self::AUTH))->mibs()->ifMib()->ifNumber();
     }
 
     public function testASecurityLevelWhichIsTooLow(): void
     {
         $this->expectException(AuthenticationException::class);
-        Client::v3(self::HOST, 'priv')->ifMib()->ifNumber();
+        Client::v3(self::HOST, 'priv')->mibs()->ifMib()->ifNumber();
     }
 
     public function testAnInvalidPassphraseIsNotDisclosed(): void
@@ -201,7 +224,7 @@ final class ExtSnmpTransportTest extends TestCase
     {
         $this->expectException(SnmpException::class);
         $this->expectExceptionMessage('no-such-host.invalid');
-        Client::v2c('no-such-host.invalid', 'public')->ifMib()->ifNumber();
+        Client::v2c('no-such-host.invalid', 'public')->mibs()->ifMib()->ifNumber();
     }
 
     public function testTheApplicationsErrorHandlerIsNotCalledAndIsRestored(): void

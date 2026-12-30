@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Snmp;
 
-use OpenSolutions\Snmp\Mib\MibAccessors;
+use OpenSolutions\Snmp\Device\Engine;
+use OpenSolutions\Snmp\Device\Lag;
+use OpenSolutions\Snmp\Device\Media;
+use OpenSolutions\Snmp\Device\System;
+use OpenSolutions\Snmp\Exception\NoSuchRowException;
+use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
+use OpenSolutions\Snmp\Mib\Mibs;
+use OpenSolutions\Snmp\Mib\Table;
 use OpenSolutions\Snmp\Security\Auth;
 use OpenSolutions\Snmp\Security\Priv;
 use OpenSolutions\Snmp\Transport\ExtSnmpTransport;
@@ -18,8 +25,6 @@ use OpenSolutions\Snmp\Transport\Transport;
  */
 final class Client
 {
-    use MibAccessors;
-
     public function __construct(public readonly Transport $transport)
     {
     }
@@ -69,5 +74,75 @@ final class Client
     public static function replay(string $file): self
     {
         return new self(ReplayTransport::fromFile($file));
+    }
+
+    /**
+     * The device's name, description, uptime, etc. as of now
+     */
+    public function system(): System
+    {
+        return new System($this->transport);
+    }
+
+    /**
+     * The device's SNMP agent as of now
+     */
+    public function engine(): Engine
+    {
+        return new Engine($this->transport);
+    }
+
+    /**
+     * All interfaces by ifIndex. Only the columns that you use are requested from the device.
+     *
+     * @return Table<IfEntry>
+     */
+    public function interfaces(): Table
+    {
+        return $this->mibs()->ifMib()->ifTable();
+    }
+
+    /**
+     * @throws NoSuchRowException
+     */
+    public function interface(int $ifIndex): IfEntry
+    {
+        return $this->mibs()->ifMib()->ifEntry($ifIndex);
+    }
+
+    /**
+     * Link aggregation groups. Also known as port channels, bundles, trunks, aggregated Ethernet...
+     *
+     * @return array<int, Lag> By the ifIndex of the LAG
+     */
+    public function lags(): array
+    {
+        return Lag::all($this);
+    }
+
+    /**
+     * The type of port or transceiver that each interface has, for those where the device says
+     *
+     * @return array<int, Media> By ifIndex
+     */
+    public function allMedia(): array
+    {
+        return Media::all($this->transport);
+    }
+
+    /**
+     * The type of port or transceiver that an interface has, or null if the device does not say
+     */
+    public function media(int $ifIndex): ?Media
+    {
+        return Media::all($this->transport, $ifIndex)[$ifIndex] ?? null;
+    }
+
+    /**
+     * Everything in the MIBs that we have classes for, using the names from the MIBs
+     */
+    public function mibs(): Mibs
+    {
+        return new Mibs($this->transport);
     }
 }

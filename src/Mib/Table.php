@@ -25,9 +25,24 @@ final class Table implements \IteratorAggregate, \Countable, ValueSource
 
     /**
      * @param class-string<T> $row
+     * @param string $index Only rows with an index starting with this
      */
-    public function __construct(private readonly Transport $transport, private readonly string $row)
+    public function __construct(
+        private readonly Transport $transport,
+        private readonly string $row,
+        private readonly string $index = '',
+    ) {
+    }
+
+    /**
+     * A row whether or not it exists. If not, its values will all be null.
+     *
+     * @return T
+     * @internal
+     */
+    public function row(int|string $index): Row
     {
+        return new $this->row($this, (string) $index);
     }
 
     /**
@@ -36,7 +51,7 @@ final class Table implements \IteratorAggregate, \Countable, ValueSource
     public function getIterator(): \Generator
     {
         foreach (array_keys($this->indexes()) as $index) {
-            yield $index => new $this->row($this, (string) $index);
+            yield $index => $this->row($index);
         }
     }
 
@@ -68,7 +83,7 @@ final class Table implements \IteratorAggregate, \Countable, ValueSource
     {
         if (!isset($this->columns[$oid])) {
             $values = [];
-            foreach ($this->transport->walk($oid) as $instance => $value) {
+            foreach ($this->transport->walk($this->index === '' ? $oid : "$oid.$this->index") as $instance => $value) {
                 $values[substr($instance, strlen($oid) + 1)] = $value;
             }
             $this->columns[$oid] = $values;

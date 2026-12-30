@@ -11,6 +11,7 @@ use OpenSolutions\Snmp\Type\PhysAddress;
 use OpenSolutions\Snmp\Value;
 use OpenSolutions\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,10 +38,12 @@ final class MibGeneratorTest extends TestCase
     #[RunInSeparateProcess]
     public function testGeneratedClassesWork(): void
     {
-        $log = $this->generate(self::modules(), ['TEST-MIB' => ['tables' => ['thingTable' => ['things', 'thing']]]]);
+        $log = $this->generate(self::modules(), ['TEST-MIB']);
 
         self::assertContains('Merged thingXTable into thingEntry', $log);
         self::assertContains('Skipped oldTable: deprecated', $log);
+        self::assertContains('Skipped testObsolete: obsolete', $log);
+        self::assertContains('Skipped testTrapOnly: accessible-for-notify', $log);
 
         foreach ([...glob("$this->directory/*Mib/*.php"), "$this->directory/TestMib.php"] as $file) {
             require $file;
@@ -49,6 +52,7 @@ final class MibGeneratorTest extends TestCase
         $integer = fn (int $value) => new Value(ValueType::Integer, $value);
         $mib = new Mib\TestMib(new ReplayTransport([
             '1.9.1.0' => new Value(ValueType::Counter64, 5),
+            '1.9.8.0' => new Value(ValueType::OctetString, "\x80\x80"),
             '1.9.2.1.3.7.97.98' => $integer(2),
             '1.9.2.1.4.7.97.98' => $integer(1),
             '1.9.2.1.10.7.97.98' => new Value(ValueType::Counter64, 123),
@@ -57,9 +61,13 @@ final class MibGeneratorTest extends TestCase
         ]));
 
         self::assertSame(5, $mib->testCounter());
-        self::assertCount(1, $mib->things());
+        self::assertSame(['first', 'ninth'], array_column($mib->testBits(), 'name'), 'The first bit is the most significant');
+        self::assertSame(['1.9.9' => 'testIdentity'], Mib\TestMib::IDENTITIES);
+        self::assertFalse(method_exists($mib, 'testObsolete'));
+        self::assertFalse(method_exists($mib, 'testTrapOnly'));
+        self::assertCount(1, $mib->thingTable());
 
-        $thing = $mib->thing(7, 'ab');
+        $thing = $mib->thingEntry(7, 'ab');
         self::assertSame(7, $thing->group);
         self::assertSame('ab', $thing->name, 'An index with an implied length');
         self::assertSame('upAndAway', $thing->status->name, 'PHP does not allow hyphens in names');
@@ -77,7 +85,7 @@ final class MibGeneratorTest extends TestCase
             'In OID order, without those which are not accessible',
         );
 
-        // indexes with fixed lengths, and default method names
+        // indexes with fixed lengths
         $mac = new PhysAddress("\x00\x00\x5E\x00\x53\x01");
         self::assertSame(9, $mib->macEntry($mac, 'ab')->port);
         self::assertEquals([$mac], array_map(fn ($row) => $row->address, array_values([...$mib->macTable()])));
@@ -85,16 +93,29 @@ final class MibGeneratorTest extends TestCase
 
     public function testStaleClassesAreRemovedButHandWrittenOnesAreNot(): void
     {
-        $this->generate(self::modules(), ['TEST-MIB' => []]);
+        $this->generate(self::modules(), ['TEST-MIB']);
         file_put_contents("$this->directory/HandWritten.php", "<?php\n");
         self::assertFileExists("$this->directory/TestMib/ThingEntry.php");
 
-        $this->generate(['OTHER-MIB' => ['imports' => []]], ['OTHER-MIB' => []]);
+        $this->generate(['OTHER-MIB' => self::minimalModule()], ['OTHER-MIB']);
 
         self::assertFileDoesNotExist("$this->directory/TestMib.php");
         self::assertFileDoesNotExist("$this->directory/TestMib/ThingEntry.php");
         self::assertFileExists("$this->directory/HandWritten.php");
-        self::assertStringContainsString('function otherMib(): OtherMib', file_get_contents("$this->directory/MibAccessors.php"));
+        self::assertStringContainsString('function otherMib(): OtherMib', file_get_contents("$this->directory/Mibs.php"));
+    }
+
+    #[TestWith(['IF-MIB', 'ifMib', 'IfMib'])]
+    #[TestWith(['SNMPv2-MIB', 'snmpv2Mib', 'Snmpv2Mib'])]
+    #[TestWith(['SNMP-FRAMEWORK-MIB', 'snmpFrameworkMib', 'SnmpFrameworkMib'])]
+    #[TestWith(['IEEE8023-LAG-MIB', 'ieee8023LagMib', 'Ieee8023LagMib'])]
+    #[TestWith(['IANAifType-MIB', 'iANAifTypeMib', 'IANAifTypeMib'])]
+    public function testClassNames(string $mib, string $method, string $class): void
+    {
+        $this->generate([$mib => self::minimalModule()], [$mib]);
+
+        self::assertFileExists("$this->directory/$class.php");
+        self::assertStringContainsString("function $method(): $class", file_get_contents("$this->directory/Mibs.php"));
     }
 
     public function testAnUnknownTypeIsAnErrorRatherThanAGuess(): void
@@ -103,15 +124,27 @@ final class MibGeneratorTest extends TestCase
         $modules['TEST-MIB']['testCounter']['syntax'] = ['type' => 'Mystery'];
 
         $this->expectExceptionObject(new \LogicException('Unsupported type Mystery for testCounter in TEST-MIB'));
-        $this->generate($modules, ['TEST-MIB' => []]);
+        $this->generate($modules, ['TEST-MIB']);
     }
 
     /**
      * @return list<string>
      */
-    private function generate(array $modules, array $config): array
+    private function generate(array $modules, array $mibs): array
     {
-        return new MibGenerator($modules, $this->directory)->generate($config);
+        return new MibGenerator($modules, $this->directory)->generate($mibs);
+    }
+
+    private static function minimalModule(): array
+    {
+        return ['imports' => [], 'x' => [
+            'name' => 'x',
+            'nodetype' => 'scalar',
+            'oid' => '1.9',
+            'status' => 'current',
+            'maxaccess' => 'read-only',
+            'syntax' => ['type' => 'Integer32'],
+        ]];
     }
 
     private static function modules(): array
@@ -135,6 +168,15 @@ final class MibGeneratorTest extends TestCase
             'TEST-MIB' => [
                 'imports' => ['class' => 'imports', 'OTHER-MIB' => ['OtherMode']],
                 ...$object('testCounter', 'scalar', '1.9.1', ['syntax' => ['type' => 'Counter64']]),
+                ...$object('testBits', 'scalar', '1.9.8', [
+                    'syntax' => ['type' => 'Bits', 'bits' => ['first' => 0, 'eighth' => 7, 'ninth' => 8]],
+                ]),
+                'testIdentity' => ['class' => 'objectidentity', 'name' => 'testIdentity', 'oid' => '1.9.9'],
+                ...$object('testObsolete', 'scalar', '1.9.6', ['syntax' => ['type' => 'Integer32'], 'status' => 'obsolete']),
+                ...$object('testTrapOnly', 'scalar', '1.9.7', [
+                    'syntax' => ['type' => 'Integer32'],
+                    'maxaccess' => 'accessible-for-notify',
+                ]),
 
                 ...$object('thingTable', 'table', '1.9.2'),
                 ...$object('thingEntry', 'row', '1.9.2.1', ['indices' => [$index('thingGroup'), $index('thingName', 1)]]),

@@ -7,7 +7,7 @@ namespace OpenSolutions\Snmp\Type;
 /**
  * A physical address, which is a MAC address for most types of interface
  */
-final readonly class PhysAddress implements \Stringable
+final readonly class PhysAddress implements \Stringable, \JsonSerializable
 {
     public function __construct(public string $bytes)
     {
@@ -19,5 +19,10 @@ final readonly class PhysAddress implements \Stringable
     public function __toString(): string
     {
         return implode(':', str_split(bin2hex($this->bytes), 2));
+    }
+
+    public function jsonSerialize(): string
+    {
+        return (string) $this;
     }
 }

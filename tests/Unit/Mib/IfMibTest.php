@@ -24,7 +24,7 @@ final class IfMibTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->mib = Client::replay(__DIR__ . '/../../fixtures/router01.txt')->ifMib();
+        $this->mib = Client::replay(__DIR__ . '/../../fixtures/router01.txt')->mibs()->ifMib();
     }
 
     public function testScalars(): void
@@ -36,7 +36,7 @@ final class IfMibTest extends TestCase
     public function testInterfacesAreKeyedByIfIndex(): void
     {
         $names = [];
-        foreach ($this->mib->interfaces() as $index => $if) {
+        foreach ($this->mib->ifTable() as $index => $if) {
             self::assertSame($index, $if->index);
             $names[$index] = $if->name;
         }
@@ -46,7 +46,7 @@ final class IfMibTest extends TestCase
 
     public function testValuesAreConvertedToPhpTypes(): void
     {
-        $if = $this->mib->interface(2);
+        $if = $this->mib->ifEntry(2);
 
         self::assertSame('ge-0/0/1', $if->name);
         self::assertSame(IfOperStatus::lowerLayerDown, $if->operStatus);
@@ -57,17 +57,17 @@ final class IfMibTest extends TestCase
         self::assertSame(PHP_INT_MAX, $if->hcInOctets);
         self::assertSame(400000, $if->highSpeed);
         self::assertTrue($if->promiscuousMode);
-        self::assertFalse($this->mib->interface(1)->promiscuousMode);
+        self::assertFalse($this->mib->ifEntry(1)->promiscuousMode);
     }
 
     public function testCountersOverPhpIntMaxAreNumericStrings(): void
     {
-        self::assertSame('18446744073709551615', $this->mib->interface(10)->hcInOctets);
+        self::assertSame('18446744073709551615', $this->mib->ifEntry(10)->hcInOctets);
     }
 
     public function testValuesTheDeviceDoesNotHaveAreNull(): void
     {
-        $if = $this->mib->interface(1);
+        $if = $this->mib->ifEntry(1);
 
         self::assertNull($if->hcInOctets);
         self::assertNull($if->lastChange);
@@ -78,7 +78,7 @@ final class IfMibTest extends TestCase
 
     public function testAnEnumValueNotInTheMibIsNullButAvailableAsRaw(): void
     {
-        $if = $this->mib->interface(10);
+        $if = $this->mib->ifEntry(10);
 
         self::assertNull($if->type);
         self::assertSame(9999, $if->raw('type'));
@@ -87,23 +87,23 @@ final class IfMibTest extends TestCase
     public function testRawRejectsUnknownColumns(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->mib->interface(1)->raw('nope');
+        $this->mib->ifEntry(1)->raw('nope');
     }
 
     public function testASingleRowIsOneRequestAndMatchesTheTable(): void
     {
         $transport = ReplayTransport::fromFile(__DIR__ . '/../../fixtures/router01.txt');
-        $row = new IfMib($transport)->interface(2)->toArray();
+        $row = new IfMib($transport)->ifEntry(2)->toArray();
 
         self::assertCount(1, $transport->queries);
         self::assertSame(2, $row['index']);
-        self::assertEquals(iterator_to_array($this->mib->interfaces())[2]->toArray(), $row);
+        self::assertEquals(iterator_to_array($this->mib->ifTable())[2]->toArray(), $row);
     }
 
     public function testARowWhichDoesNotExist(): void
     {
         $this->expectExceptionObject(new NoSuchRowException('IfEntry has no row with index 99'));
-        $this->mib->interface(99);
+        $this->mib->ifEntry(99);
     }
 
     public function testATableIndexedByTwoIntegers(): void

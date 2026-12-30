@@ -24,9 +24,9 @@ $router01 = match ($argc) {
     default => exit("Usage: php {$argv[0]} <host> <community> | <recording>\n"),
 };
 
-echo "{$router01->ifMib()->ifNumber()} interfaces, of which these are up:\n\n";
+echo "{$router01->system()->name} has these interfaces up:\n\n";
 
-foreach ($router01->ifMib()->interfaces() as $if) {
+foreach ($router01->interfaces() as $if) {
     if ($if->operStatus === IfOperStatus::up) {
         printf(
             "%4d  %-12s %-20s %6d Mbps  %-17s  in: %s\n",

@@ -26,14 +26,14 @@ final class TableTest extends TestCase
 
     public function testNothingIsRequestedUntilTheTableIsUsed(): void
     {
-        new IfMib($this->transport)->interfaces();
+        new IfMib($this->transport)->ifTable();
 
         self::assertSame([], $this->transport->queries);
     }
 
     public function testOnlyTheColumnsUsedAreRequestedAndOnlyOnce(): void
     {
-        $interfaces = new IfMib($this->transport)->interfaces();
+        $interfaces = new IfMib($this->transport)->ifTable();
 
         for ($i = 0; $i < 2; $i++) {
             foreach ($interfaces as $if) {
@@ -48,14 +48,14 @@ final class TableTest extends TestCase
     {
         $mib = new IfMib($this->transport);
 
-        self::assertCount(3, $mib->interfaces());
-        self::assertCount(3, $mib->interfaces());
+        self::assertCount(3, $mib->ifTable());
+        self::assertCount(3, $mib->ifTable());
         self::assertCount(2, $this->transport->queries);
     }
 
     public function testATableTheDeviceDoesNotHaveIsEmpty(): void
     {
-        $table = new IfMib(new ReplayTransport([]))->interfaces();
+        $table = new IfMib(new ReplayTransport([]))->ifTable();
 
         self::assertCount(0, $table);
         self::assertSame([], iterator_to_array($table));
@@ -82,7 +82,7 @@ final class TableTest extends TestCase
             }
         };
 
-        $table = new IfMib($transport)->interfaces();
+        $table = new IfMib($transport)->ifTable();
 
         try {
             count($table);

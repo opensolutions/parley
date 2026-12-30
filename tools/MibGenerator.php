@@ -41,7 +41,12 @@ final class MibGenerator
         'TestAndIncr' => ['int', 'int', 'int'],
         'TimeStamp' => ['TimeTicks', 'timeTicks', 'int'],
         'TruthValue' => ['bool', 'bool', 'int'],
+        // SNMP-FRAMEWORK-MIB
+        'SnmpEngineID' => ['EngineId', 'engineId', 'string'],
     ];
+
+    /** Types which have a class with the raw bytes */
+    private const array BYTES = ['EngineId', 'PhysAddress'];
 
     private const string TYPE_NS = 'OpenSolutions\Snmp\Type';
 
@@ -60,21 +65,24 @@ final class MibGenerator
     }
 
     /**
-     * @param array<string, array{tables?: array<string, array{string, string}>}> $config See mibs.php
+     * @param list<string> $mibs
      * @return list<string> What was done
      */
-    public function generate(array $config): array
+    public function generate(array $mibs): array
     {
         $accessors = '';
-        foreach ($config as $module => $options) {
-            $this->mib($module, $options['tables'] ?? []);
+        foreach ($mibs as $module) {
+            $this->mib($module);
             $class = self::className($module);
+            if ($this->nodes($module, 'scalar') === [] && $this->nodes($module, 'table') === []) {
+                continue; // just types
+            }
             $accessors .= "\n    public function " . lcfirst($class) . "(): $class\n    {\n"
                 . "        return new $class(\$this->transport);\n    }\n";
         }
 
-        $this->files['MibAccessors.php'] = $this->file(self::NS, [], "/**\n * An accessor for each MIB\n *\n * @internal\n */\n"
-            . "trait MibAccessors\n{\n" . substr($accessors, 1) . "}\n");
+        $this->files['Mibs.php'] = $this->file(self::NS, ['OpenSolutions\Snmp\Transport\Transport'], "/**\n * All of the generated MIB classes\n */\n"
+            . "final readonly class Mibs\n{\n    public function __construct(private Transport \$transport)\n    {\n    }\n$accessors}\n");
 
         // remove what we generated before so that nothing stale is left behind
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->directory, FilesystemIterator::SKIP_DOTS)) as $file) {
@@ -94,16 +102,22 @@ final class MibGenerator
         return $this->log;
     }
 
-    private function mib(string $module, array $tableNames): void
+    private function mib(string $module): void
     {
         $class = self::className($module);
-        $uses = ['OpenSolutions\Snmp\Exception\NoSuchRowException'];
-        $body = '';
+        $uses = [];
+        $body = $oids = '';
         $tables = [];
 
         foreach ($this->nodes($module, 'scalar') as $name => $object) {
-            [$type, $call] = $this->conversion($module, $object, $uses);
-            $body .= "\n" . $this->doc($object, 1)
+            if (!self::isReadable($object) || $object['status'] === 'obsolete') {
+                $this->log[] = "Skipped $name: " . ($object['status'] === 'obsolete' ? 'obsolete' : $object['maxaccess']);
+                continue;
+            }
+
+            $oids .= "        '$name' => '{$object['oid']}',\n";
+            [$type, $call] = $this->conversion($module, $object, $uses, "self::OBJECTS['$name']");
+            $body .= "\n" . $this->doc($object, 1, $this->bitsTag('return', $type, $call))
                 . "    public function $name(): $type\n    {\n        return $call;\n    }\n";
         }
 
@@ -126,22 +140,35 @@ final class MibGenerator
             $parameters = $this->row($module, $entry);
             $rowClass = ucfirst($entry);
             $uses[] = self::NS . "\\$class\\$rowClass";
-            [$all, $one] = $tableNames[$name] ?? [$name, $entry];
+            $uses[] = 'OpenSolutions\Snmp\Exception\NoSuchRowException';
 
             $arguments = [];
             foreach ($parameters as $parameter => $type) {
-                if ($type === 'PhysAddress') {
-                    $uses[] = self::TYPE_NS . '\PhysAddress';
+                if (in_array($type, self::BYTES, true)) {
+                    $uses[] = self::TYPE_NS . "\\$type";
                 }
                 $arguments[] = "$type \$$parameter";
             }
-            $values = array_map(fn ($p, $t) => "\$$p" . ($t === 'PhysAddress' ? '->bytes' : ''), array_keys($parameters), $parameters);
+            $values = array_map(fn ($p, $t) => "\$$p" . (in_array($t, self::BYTES, true) ? '->bytes' : ''), array_keys($parameters), $parameters);
 
             $body .= "\n" . $this->doc($this->modules[$module][$name], 1, ["@return Table<$rowClass>"])
-                . "    public function $all(): Table\n    {\n        return new Table(\$this->transport, $rowClass::class);\n    }\n"
-                . "\n    /**\n     * One row of $all()\n     *\n     * @throws NoSuchRowException\n     */\n"
-                . "    public function $one(" . implode(', ', $arguments) . "): $rowClass\n    {\n"
+                . "    public function $name(): Table\n    {\n        return new Table(\$this->transport, $rowClass::class);\n    }\n"
+                . "\n    /**\n     * One row of $name()\n     *\n     * @throws NoSuchRowException\n     */\n"
+                . "    public function $entry(" . implode(', ', $arguments) . "): $rowClass\n    {\n"
                 . "        return SingleRow::fetch(\$this->transport, $rowClass::class, [" . implode(', ', $values) . "]);\n    }\n";
+        }
+
+        $identities = array_filter($this->modules[$module], fn ($object) => ($object['class'] ?? null) === 'objectidentity');
+        if ($identities !== []) {
+            uasort($identities, fn (array $a, array $b) => version_compare($a['oid'], $b['oid']));
+            $body = "\n    /** Names for OIDs which are used as values */\n    public const array IDENTITIES = [\n"
+                . implode('', array_map(fn (array $object) => "        '{$object['oid']}' => '{$object['name']}',\n", $identities))
+                . "    ];\n$body";
+        }
+
+        if ($oids !== '') {
+            $body = "\n    /** The OIDs of the objects which are not in tables, without the instance (.0) */\n"
+                . "    public const array OBJECTS = [\n$oids    ];\n$body";
         }
 
         $this->files["$class.php"] = $this->file(self::NS, $uses, "/**\n * $module\n */\nfinal class $class extends Mib\n{\n" . substr($body, 1) . "}\n");
@@ -188,19 +215,19 @@ final class MibGenerator
             $value = "\$this->index($position)";
             [$type, $value] = match (true) {
                 $enum !== null => ['int', $value],
-                $phpType === 'PhysAddress' => ['PhysAddress', "new PhysAddress((string) $value)"],
+                in_array($phpType, self::BYTES, true) => [$phpType, "new $phpType((string) $value)"],
                 $phpType === 'string' => ['string', "(string) $value"],
                 default => ['int', "(int) $value"],
             };
-            if ($type === 'PhysAddress') {
-                $uses[] = self::TYPE_NS . '\PhysAddress';
+            if (in_array($type, self::BYTES, true)) {
+                $uses[] = self::TYPE_NS . "\\$type";
             }
             $parameters[$part['object']] = $type;
             $body .= "\n" . $this->doc($object, 1) . "    public $type \$$name {\n        get => $value;\n    }\n";
         }
 
         foreach ($columns as $name => $object) {
-            if ($object['maxaccess'] === 'not-accessible' || $object['maxaccess'] === 'accessible-for-notify') {
+            if (!self::isReadable($object)) {
                 continue;
             }
 
@@ -210,7 +237,7 @@ final class MibGenerator
             }
 
             [$type, $call] = $this->conversion($module, $object, $uses, 'self::COLUMNS[\'' . $property($name) . '\']');
-            $body .= "\n" . $this->doc($object, 1) . "    public $type \${$property($name)} {\n        get => $call;\n    }\n";
+            $body .= "\n" . $this->doc($object, 1, $this->bitsTag('var', $type, $call)) . "    public $type \${$property($name)} {\n        get => $call;\n    }\n";
         }
 
         $constants = "    public const array COLUMNS = [\n";
@@ -235,15 +262,15 @@ final class MibGenerator
      *
      * @return array{string, string}
      */
-    private function conversion(string $module, array $object, array &$uses, ?string $oid = null): array
+    private function conversion(string $module, array $object, array &$uses, string $oid): array
     {
         [$type, $method, , $enum] = $this->resolve($module, $object);
-        $oid ??= "'{$object['oid']}'";
 
         if ($enum !== null) {
             $uses[] = $enum;
-            $type = substr(strrchr($enum, '\\'), 1);
-            $call = "\$this->enum($oid, $type::class)";
+            $enumName = substr(strrchr($enum, '\\'), 1);
+            $call = "\$this->$method($oid, $enumName::class)";
+            $type = $method === 'enum' ? $enumName : $type;
         } else {
             if (is_file(dirname(__DIR__) . "/src/Type/$type.php")) {
                 $uses[] = self::TYPE_NS . "\\$type";
@@ -252,6 +279,12 @@ final class MibGenerator
         }
 
         return [str_contains($type, '|') ? "$type|null" : "?$type", $call];
+    }
+
+    /** @return list<string> */
+    private function bitsTag(string $tag, string $type, string $call): array
+    {
+        return $type === '?array' && preg_match('/(\w+)::class/', $call, $m) === 1 ? ["@$tag list<$m[1]>|null"] : [];
     }
 
     /**
@@ -268,6 +301,10 @@ final class MibGenerator
             $enumeration = $syntax['constraints']['enumeration'] ?? null;
             if ($enumeration !== null) {
                 return ['int', 'enum', 'int', $this->enum($module, $name, $enumeration, $object)];
+            }
+
+            if (isset($syntax['bits'])) {
+                return ['array', 'bits', null, $this->enum($module, $name, $syntax['bits'], $object)];
             }
 
             $type = $syntax['type'];
@@ -367,11 +404,16 @@ final class MibGenerator
         return array_key_first($this->children($module, $table['oid'], 'row'));
     }
 
-    /** IF-MIB => IfMib, IANAifType-MIB => IANAifTypeMib */
+    private static function isReadable(array $object): bool
+    {
+        return !in_array($object['maxaccess'], ['not-accessible', 'accessible-for-notify'], true);
+    }
+
+    /** IF-MIB => IfMib, SNMPv2-MIB => Snmpv2Mib, IANAifType-MIB => IANAifTypeMib */
     private static function className(string $module): string
     {
         return implode('', array_map(
-            fn (string $part) => ucfirst($part === strtoupper($part) ? strtolower($part) : $part),
+            fn (string $part) => ucfirst(preg_match('/^[A-Z0-9]+(v\d+)?$/', $part) === 1 ? strtolower($part) : $part),
             explode('-', $module),
         ));
     }

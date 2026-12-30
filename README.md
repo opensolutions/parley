@@ -13,14 +13,31 @@ use OpenSolutions\Snmp\Security\Priv;
 $router01 = Client::v2c('192.0.2.1', community: 'public');
 $router01 = Client::v3('192.0.2.1', user: 'nms', auth: Auth::sha256('...'), priv: Priv::aes128('...'));
 
-foreach ($router01->ifMib()->interfaces() as $if) {
+echo $router01->system()->name;
+echo $router01->system()->uptime?->seconds;
+echo $router01->engine()->boots;
+
+foreach ($router01->interfaces() as $if) {
     echo "{$if->name} is {$if->operStatus?->name}\n";
 }
 
-echo $router01->ifMib()->interface(12)->alias;
+echo $router01->interface(12)->alias;
+
+foreach ($router01->lags() as $lag) {
+    echo "{$lag->interface->name}: ", implode(', ', array_map(fn ($if) => $if->name, $lag->members)), "\n";
+}
+
+echo $router01->media(12)?->type;       // 10GBASE-LR
 ```
 
-Columns are requested from the device, for all rows, when you first use them. Call `interfaces()` again for new values.
+`system()` and `engine()` fetch all of their values in one request. `interfaces()` requests each column, for all rows, when you
+first use it. Call them again for new values. Anything that the device does not have is `null`.
+
+Everything else in the MIBs that we support is also available, using the names from the MIBs:
+
+```php
+echo $router01->mibs()->snmpv2Mib()->snmpInPkts();
+```
 
 All exceptions extend `OpenSolutions\Snmp\Exception\SnmpException`.
 
@@ -41,3 +58,7 @@ The unit tests need neither the extension nor a device. The integration tests qu
     composer install
     composer test
     vagrant ssh -c 'cd /vagrant && vendor/bin/phpunit --testsuite unit,integration'
+
+To add a real device to the tests, with anything which identifies it removed:
+
+    php tools/record.php arista-7280 -v2c -c <community> <host>

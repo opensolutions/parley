@@ -18,6 +18,22 @@ use OpenSolutions\Snmp\Type\TimeTicks;
  */
 final class IfMib extends Mib
 {
+    /** The OIDs of the objects which are not in tables, without the instance (.0) */
+    public const array OBJECTS = [
+        'ifNumber' => '1.3.6.1.2.1.2.1',
+        'ifTableLastChange' => '1.3.6.1.2.1.31.1.5',
+        'ifStackLastChange' => '1.3.6.1.2.1.31.1.6',
+    ];
+
+    /** Names for OIDs which are used as values */
+    public const array IDENTITIES = [
+        '1.3.6.1.2.1.2' => 'interfaces',
+        '1.3.6.1.2.1.31.1' => 'ifMIBObjects',
+        '1.3.6.1.2.1.31.2' => 'ifConformance',
+        '1.3.6.1.2.1.31.2.1' => 'ifGroups',
+        '1.3.6.1.2.1.31.2.2' => 'ifCompliances',
+    ];
+
     /**
      * ifNumber
      *
@@ -25,7 +41,7 @@ final class IfMib extends Mib
      */
     public function ifNumber(): ?int
     {
-        return $this->int('1.3.6.1.2.1.2.1');
+        return $this->int(self::OBJECTS['ifNumber']);
     }
 
     /**
@@ -35,7 +51,7 @@ final class IfMib extends Mib
      */
     public function ifTableLastChange(): ?TimeTicks
     {
-        return $this->timeTicks('1.3.6.1.2.1.31.1.5');
+        return $this->timeTicks(self::OBJECTS['ifTableLastChange']);
     }
 
     /**
@@ -45,7 +61,7 @@ final class IfMib extends Mib
      */
     public function ifStackLastChange(): ?TimeTicks
     {
-        return $this->timeTicks('1.3.6.1.2.1.31.1.6');
+        return $this->timeTicks(self::OBJECTS['ifStackLastChange']);
     }
 
     /**
@@ -55,17 +71,17 @@ final class IfMib extends Mib
      *
      * @return Table<IfEntry>
      */
-    public function interfaces(): Table
+    public function ifTable(): Table
     {
         return new Table($this->transport, IfEntry::class);
     }
 
     /**
-     * One row of interfaces()
+     * One row of ifTable()
      *
      * @throws NoSuchRowException
      */
-    public function interface(int $ifIndex): IfEntry
+    public function ifEntry(int $ifIndex): IfEntry
     {
         return SingleRow::fetch($this->transport, IfEntry::class, [$ifIndex]);
     }

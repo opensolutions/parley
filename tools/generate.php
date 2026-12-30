@@ -5,6 +5,11 @@
  *
  *     php tools/generate.php [directory of MIB files]
  *
+ * The MIBs which net-snmp includes are used from the given directory. We keep the others in tools/.mibs, which is not in git
+ * as they have their own copyright. To get them:
+ *
+ *     php tools/download-mibs.php
+ *
  * This needs pysmi, which is only used to parse the MIBs:
  *
  *     python3 -m venv tools/.venv && tools/.venv/bin/pip install pysmi==2.0.1
@@ -17,14 +22,15 @@ use OpenSolutions\Snmp\Tools\MibGenerator;
 require __DIR__ . '/MibGenerator.php';
 
 $mibDirectory = realpath($argv[1] ?? '/usr/share/snmp/mibs') ?: exit("No such directory: $argv[1]\n");
-$config = require __DIR__ . '/mibs.php';
+$mibs = require __DIR__ . '/mibs.php';
 
 $json = sys_get_temp_dir() . '/opensolutions-snmp-' . getmypid();
 mkdir($json);
 
 $process = proc_open([
     __DIR__ . '/.venv/bin/mibdump', '--quiet', '--rebuild', '--generate-mib-texts', '--destination-format=json',
-    "--mib-source=file://$mibDirectory", "--mib-searcher=$json", "--destination-directory=$json", ...array_keys($config),
+    "--mib-source=file://$mibDirectory", '--mib-source=file://' . __DIR__ . '/.mibs',
+    "--mib-searcher=$json", "--destination-directory=$json", ...$mibs,
 ], [], $pipes);
 
 if ($process === false || proc_close($process) !== 0) {
@@ -38,6 +44,6 @@ foreach (glob("$json/*.json") as $file) {
 }
 rmdir($json);
 
-foreach (new MibGenerator($modules, dirname(__DIR__) . '/src/Mib')->generate($config) as $line) {
+foreach (new MibGenerator($modules, dirname(__DIR__) . '/src/Mib')->generate($mibs) as $line) {
     echo "$line\n";
 }
