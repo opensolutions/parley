@@ -15,7 +15,7 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
 apt-get update -q
-apt-get install -qy --no-install-recommends php-cli php-snmp snmp snmpd
+apt-get install -qy --no-install-recommends php-cli php-snmp php-xml php-mbstring snmp snmpd
 
 systemctl stop snmpd
 

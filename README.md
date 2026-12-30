@@ -35,3 +35,9 @@ The classes in `src/Mib` which say so are generated from MIB files by `tools/gen
 `vagrant up` gives you a VM with the SNMP extension and an SNMP agent to query:
 
     vagrant ssh -c 'cd /vagrant && php examples/interfaces.php 127.0.0.1 public'
+
+The unit tests need neither the extension nor a device. The integration tests query the VM's agent:
+
+    composer install
+    composer test
+    vagrant ssh -c 'cd /vagrant && vendor/bin/phpunit --testsuite unit,integration'

@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenSolutions\Snmp\Tests\Unit\Mib;
+
+use OpenSolutions\Snmp\Exception\TimeoutException;
+use OpenSolutions\Snmp\Mib\IfMib;
+use OpenSolutions\Snmp\Transport\ReplayTransport;
+use OpenSolutions\Snmp\Transport\Transport;
+use OpenSolutions\Snmp\Value;
+use OpenSolutions\Snmp\ValueType;
+use PHPUnit\Framework\TestCase;
+
+final class TableTest extends TestCase
+{
+    private const string IF_INDEX = '1.3.6.1.2.1.2.2.1.1';
+    private const string IF_NAME = '1.3.6.1.2.1.31.1.1.1.1';
+
+    private ReplayTransport $transport;
+
+    protected function setUp(): void
+    {
+        $this->transport = ReplayTransport::fromFile(__DIR__ . '/../../fixtures/router01.txt');
+    }
+
+    public function testNothingIsRequestedUntilTheTableIsUsed(): void
+    {
+        new IfMib($this->transport)->interfaces();
+
+        self::assertSame([], $this->transport->queries);
+    }
+
+    public function testOnlyTheColumnsUsedAreRequestedAndOnlyOnce(): void
+    {
+        $interfaces = new IfMib($this->transport)->interfaces();
+
+        for ($i = 0; $i < 2; $i++) {
+            foreach ($interfaces as $if) {
+                self::assertNotNull($if->name);
+            }
+        }
+
+        self::assertSame(['walk ' . self::IF_INDEX, 'walk ' . self::IF_NAME], $this->transport->queries);
+    }
+
+    public function testANewTableRequestsNewValues(): void
+    {
+        $mib = new IfMib($this->transport);
+
+        self::assertCount(3, $mib->interfaces());
+        self::assertCount(3, $mib->interfaces());
+        self::assertCount(2, $this->transport->queries);
+    }
+
+    public function testATableTheDeviceDoesNotHaveIsEmpty(): void
+    {
+        $table = new IfMib(new ReplayTransport([]))->interfaces();
+
+        self::assertCount(0, $table);
+        self::assertSame([], iterator_to_array($table));
+    }
+
+    public function testAFailedRequestIsNotRememberedAsAnEmptyColumn(): void
+    {
+        $transport = new class implements Transport {
+            private bool $failed = false;
+
+            public function get(array $oids): array
+            {
+                return [];
+            }
+
+            public function walk(string $oid): array
+            {
+                if (!$this->failed) {
+                    $this->failed = true;
+                    throw new TimeoutException();
+                }
+
+                return ["$oid.1" => new Value(ValueType::Integer, 1)];
+            }
+        };
+
+        $table = new IfMib($transport)->interfaces();
+
+        try {
+            count($table);
+            self::fail('Expected a timeout');
+        } catch (TimeoutException) {
+        }
+
+        self::assertCount(1, $table);
+    }
+}
