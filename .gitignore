@@ -1,0 +1,7 @@
+/vendor/
+/composer.lock
+/recordings/
+/tools/.venv/
+.idea/
+.DS_Store
+/.vagrant/

@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenSolutions\Snmp\Mib;
+
+use OpenSolutions\Snmp\Transport\Transport;
+use OpenSolutions\Snmp\Value;
+
+/**
+ * The rows of a table.
+ *
+ * Each column is fetched, for all rows, the first time it is used. It is then kept for the life of this object. So:
+ *
+ * - only the columns you use are requested from the device;
+ * - for up to date values, just get the table again.
+ *
+ * @template T of Row
+ * @implements \IteratorAggregate<int|string, T>
+ */
+final class Table implements \IteratorAggregate, \Countable, ValueSource
+{
+    /** @var array<string, array<array-key, Value>> Values by column and then index */
+    private array $columns = [];
+
+    /**
+     * @param class-string<T> $row
+     */
+    public function __construct(private readonly Transport $transport, private readonly string $row)
+    {
+    }
+
+    /**
+     * @return \Generator<int|string, T> By index. For example, the interfaces table is by ifIndex.
+     */
+    public function getIterator(): \Generator
+    {
+        foreach (array_keys($this->indexes()) as $index) {
+            yield $index => new $this->row($this, (string) $index);
+        }
+    }
+
+    public function count(): int
+    {
+        return count($this->indexes());
+    }
+
+    /** @internal */
+    public function value(string $column, string $index): ?Value
+    {
+        return $this->column($column)[$index] ?? null;
+    }
+
+    /**
+     * Any readable column will tell us what rows there are
+     *
+     * @return array<array-key, Value>
+     */
+    private function indexes(): array
+    {
+        return $this->column(array_values($this->row::COLUMNS)[0]);
+    }
+
+    /**
+     * @return array<array-key, Value>
+     */
+    private function column(string $oid): array
+    {
+        if (!isset($this->columns[$oid])) {
+            $values = [];
+            foreach ($this->transport->walk($oid) as $instance => $value) {
+                $values[substr($instance, strlen($oid) + 1)] = $value;
+            }
+            $this->columns[$oid] = $values;
+        }
+
+        return $this->columns[$oid];
+    }
+}
