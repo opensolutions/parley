@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\BgpPrefixes;
-use OpenSolutions\Parley\Network\BgpState;
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Network\HardwarePart;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\Memory;
-use OpenSolutions\Parley\Network\Processor;
-use OpenSolutions\Parley\Network\ReadingStatus;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4Mib;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4Mib\BgpPeerEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraBgpMib\TBgpPeerNgEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraChassisMib\TmnxHwEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemManAddrEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxDDMLaneEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxDigitalDiagMonitorEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraSapMib\SapBaseInfoEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\SvcBaseInfoEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\TlsFdbInfoEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraSystemMib;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\BgpPrefixes;
+use Parley\Network\BgpState;
+use Parley\Network\Capability;
+use Parley\Network\HardwarePart;
+use Parley\Network\MacTableEntry;
+use Parley\Network\Memory;
+use Parley\Network\Processor;
+use Parley\Network\ReadingStatus;
+use Parley\Snmp\Mib\Bgp4Mib;
+use Parley\Snmp\Mib\Bgp4Mib\BgpPeerEntry;
+use Parley\Snmp\Mib\TimetraBgpMib\TBgpPeerNgEntry;
+use Parley\Snmp\Mib\TimetraChassisMib\TmnxHwEntry;
+use Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
+use Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemManAddrEntry;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxDDMLaneEntry;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxDigitalDiagMonitorEntry;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxPortEntry;
+use Parley\Snmp\Mib\TimetraSapMib\SapBaseInfoEntry;
+use Parley\Snmp\Mib\TimetraServMib\SvcBaseInfoEntry;
+use Parley\Snmp\Mib\TimetraServMib\TlsFdbInfoEntry;
+use Parley\Snmp\Mib\TimetraSystemMib;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

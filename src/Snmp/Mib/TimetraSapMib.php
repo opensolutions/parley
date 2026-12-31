@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\TimetraSapMib\SapBaseInfoEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\TimetraSapMib\SapBaseInfoEntry;
 
 /**
  * TIMETRA-SAP-MIB

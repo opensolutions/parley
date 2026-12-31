@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Type;
+namespace Parley\Snmp\Type;
 
 /**
  * The unique identifier of a device's SNMP agent

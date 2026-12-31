@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Exception;
+namespace Parley\Eapi\Exception;
 
-use OpenSolutions\Parley\Exception\ParleyException;
+use Parley\Exception\ParleyException;
 
 /**
  * Anything that goes wrong which is particular to eAPI

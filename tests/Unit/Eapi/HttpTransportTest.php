@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Eapi;
+namespace Parley\Tests\Unit\Eapi;
 
-use OpenSolutions\Parley\Eapi\Client;
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
-use OpenSolutions\Parley\Eapi\Exception\EapiException;
-use OpenSolutions\Parley\Eapi\Transport\HttpTransport;
-use OpenSolutions\Parley\Exception\AuthenticationException;
-use OpenSolutions\Parley\Exception\TimeoutException;
+use Parley\Eapi\Client;
+use Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Exception\EapiException;
+use Parley\Eapi\Transport\HttpTransport;
+use Parley\Exception\AuthenticationException;
+use Parley\Exception\TimeoutException;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;

@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\CiscoErrDisableMib;
+namespace Parley\Snmp\Mib\CiscoErrDisableMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\Row;
 
 /**
  * cErrDisableIfStatusEntry

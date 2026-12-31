@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\StpInstance;
-use OpenSolutions\Parley\Network\StpPort;
-use OpenSolutions\Parley\Network\StpProtocol;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoStpExtensionsMib;
-use OpenSolutions\Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxRSTPPortRoleEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxSMSTInstanceEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
-use OpenSolutions\Parley\Snmp\Mib\RstpMib;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\StpInstance;
+use Parley\Network\StpPort;
+use Parley\Network\StpProtocol;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\BridgeMib;
+use Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
+use Parley\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
+use Parley\Snmp\Mib\CiscoStpExtensionsMib;
+use Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxRSTPPortRoleEntry;
+use Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxSMSTInstanceEntry;
+use Parley\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
+use Parley\Snmp\Mib\RstpMib;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
 final class SpanningTreeTest extends TestCase

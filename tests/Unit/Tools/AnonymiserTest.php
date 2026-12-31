@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Tools;
+namespace Parley\Tests\Unit\Tools;
 
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
-use OpenSolutions\Parley\Tools\Anonymiser;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
+use Parley\Tools\Anonymiser;
 use PHPUnit\Framework\TestCase;
 
 final class AnonymiserTest extends TestCase

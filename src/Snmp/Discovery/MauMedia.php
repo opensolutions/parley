@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Jack;
-use OpenSolutions\Parley\Network\Media;
-use OpenSolutions\Parley\Network\MediaAvailability;
-use OpenSolutions\Parley\Network\MediaStatus;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfJackEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauAutoNegAdminStatus;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauEntry;
+use Parley\Network\Jack;
+use Parley\Network\Media;
+use Parley\Network\MediaAvailability;
+use Parley\Network\MediaStatus;
+use Parley\Snmp\Mib\MauMib\IfJackEntry;
+use Parley\Snmp\Mib\MauMib\IfMauAutoNegAdminStatus;
+use Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
+use Parley\Snmp\Mib\MauMib\IfMauEntry;
 
 /**
  * From MAU-MIB, where a medium attachment unit (MAU) is a transceiver or fixed port

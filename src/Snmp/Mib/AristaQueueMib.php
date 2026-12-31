@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\AristaQueueMib\AristaEgressQueueEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\AristaQueueMib\AristaEgressQueueEntry;
 
 /**
  * ARISTA-QUEUE-MIB

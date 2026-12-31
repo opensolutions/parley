@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Network;
+namespace Parley\Tests\Unit\Network;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Link;
-use OpenSolutions\Parley\Network\Neighbour;
-use OpenSolutions\Parley\Network\NeighbourProtocol;
-use OpenSolutions\Parley\Network\Topology;
+use Parley\Network\Device;
+use Parley\Network\Link;
+use Parley\Network\Neighbour;
+use Parley\Network\NeighbourProtocol;
+use Parley\Network\Topology;
 use PHPUnit\Framework\TestCase;
 
 final class TopologyTest extends TestCase

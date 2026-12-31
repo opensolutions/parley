@@ -12,10 +12,10 @@ planned.
 [OSS_SNMP](https://github.com/opensolutions/OSS_SNMP), which you should use for now.
 
 ```php
-use OpenSolutions\Parley\Network\InterfaceKind;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Security\Auth;
-use OpenSolutions\Parley\Snmp\Security\Priv;
+use Parley\Network\InterfaceKind;
+use Parley\Snmp\Client;
+use Parley\Snmp\Security\Auth;
+use Parley\Snmp\Security\Priv;
 
 $switch = Client::v2c('192.0.2.1', community: 'public')->device();
 $switch = Client::v3('192.0.2.1', user: 'nms', auth: Auth::sha256('...'), priv: Priv::aes128('...'))->device();
@@ -54,7 +54,7 @@ foreach ($if->neighbours as $neighbour) {       // from LLDP and CDP
 Arista's eAPI gives you the same thing:
 
 ```php
-$switch = \OpenSolutions\Parley\Eapi\Client::https('192.0.2.1', username: 'nms', password: '...')->device();
+$switch = \Parley\Eapi\Client::https('192.0.2.1', username: 'nms', password: '...')->device();
 ```
 
 Interfaces come as a collection with filters such as `physical()`, `lags()`, `ofKind()`, `up()`, `enabled()` and `filter()`.
@@ -130,7 +130,7 @@ echo $client->engine()->boots;              // the SNMP agent itself
 $client->set(['1.3.6.1.2.1.1.6.0' => 'Dublin']);        // the only thing here that changes a device
 ```
 
-All exceptions extend `OpenSolutions\Parley\Exception\ParleyException`.
+All exceptions extend `Parley\Exception\ParleyException`.
 
 ## Requirements
 

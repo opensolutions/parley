@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib;
+namespace Parley\Snmp\Mib\Ieee8023LagMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\Row;
 
 /**
  * dot3adDrniAdminGatewayConvServiceMapEntry

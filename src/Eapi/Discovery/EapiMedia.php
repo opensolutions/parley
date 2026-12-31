@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\Media;
+use Parley\Network\Media;
 
 /**
  * From: show interfaces status

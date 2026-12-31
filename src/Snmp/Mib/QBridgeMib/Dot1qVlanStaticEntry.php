@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\QBridgeMib;
+namespace Parley\Snmp\Mib\QBridgeMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\RowStatus;
 
 /**
  * dot1qVlanStaticEntry

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp;
+namespace Parley\Tests\Unit\Snmp;
 
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

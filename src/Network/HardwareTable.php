@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * One of the tables in a switch's chips, such as for MAC addresses, routes or access lists. When one is full, the switch cannot do more

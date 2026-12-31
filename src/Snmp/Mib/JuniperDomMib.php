@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
-use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
+use Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
 
 /**
  * JUNIPER-DOM-MIB

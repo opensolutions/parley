@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Lacp;
-use OpenSolutions\Parley\Network\LacpState;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\LacpState as MibLacpState;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
+use Parley\Network\Lacp;
+use Parley\Network\LacpState;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
+use Parley\Snmp\Mib\Ieee8023LagMib\LacpState as MibLacpState;
+use Parley\Snmp\Type\RowStatus;
 
 /**
  * Finds link aggregation groups

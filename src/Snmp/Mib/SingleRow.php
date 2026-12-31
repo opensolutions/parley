@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Transport\Transport;
-use OpenSolutions\Parley\Snmp\Value;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Transport\Transport;
+use Parley\Snmp\Value;
 
 /**
  * The values of one row, all fetched together

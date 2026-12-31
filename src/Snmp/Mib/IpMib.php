@@ -4,14 +4,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpAddrEntry;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpAddressEntry;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpAddressPrefixEntry;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpNetToMediaEntry;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpNetToPhysicalEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\IpMib\IpAddrEntry;
+use Parley\Snmp\Mib\IpMib\IpAddressEntry;
+use Parley\Snmp\Mib\IpMib\IpAddressPrefixEntry;
+use Parley\Snmp\Mib\IpMib\IpNetToMediaEntry;
+use Parley\Snmp\Mib\IpMib\IpNetToPhysicalEntry;
 
 /**
  * IP-MIB

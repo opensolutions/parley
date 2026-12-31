@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Lane;
-use OpenSolutions\Parley\Network\Reading;
-use OpenSolutions\Parley\Network\Transceiver;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxDDMLaneEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxDigitalDiagMonitorEntry;
+use Parley\Network\Lane;
+use Parley\Network\Reading;
+use Parley\Network\Transceiver;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxDDMLaneEntry;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxDigitalDiagMonitorEntry;
 
 /**
  * SR OS has these as they are within the transceiver (SFF-8472): temperature in 1/256ths of a degree, voltage in units of 100

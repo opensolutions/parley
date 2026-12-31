@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxDDMLaneEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxDigitalDiagMonitorEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraPortMib\TmnxPortEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxDDMLaneEntry;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxDigitalDiagMonitorEntry;
+use Parley\Snmp\Mib\TimetraPortMib\TmnxPortEntry;
 
 /**
  * TIMETRA-PORT-MIB

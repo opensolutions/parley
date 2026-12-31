@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp;
+namespace Parley\Snmp;
 
 /**
  * A value as returned by a device, before a MIB gives it any meaning

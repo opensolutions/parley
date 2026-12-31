@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * A MAC address that a switch knows the location of

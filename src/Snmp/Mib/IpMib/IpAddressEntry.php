@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\IpMib;
+namespace Parley\Snmp\Mib\IpMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * ipAddressEntry

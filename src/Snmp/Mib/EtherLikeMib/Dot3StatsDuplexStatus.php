@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\EtherLikeMib;
+namespace Parley\Snmp\Mib\EtherLikeMib;
 
 /**
  * dot3StatsDuplexStatus

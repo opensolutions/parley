@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * A measurement and, if the device has them, its limits. All are in the same unit.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * How busy an interface was, on average, between two times. See Counters::since(). Null is anything that the device does not count,

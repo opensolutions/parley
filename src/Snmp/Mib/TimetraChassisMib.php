@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\TimetraChassisMib\TmnxChassisFanEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraChassisMib\TmnxChassisPowerSupplyEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraChassisMib\TmnxHwEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\TimetraChassisMib\TmnxChassisFanEntry;
+use Parley\Snmp\Mib\TimetraChassisMib\TmnxChassisPowerSupplyEntry;
+use Parley\Snmp\Mib\TimetraChassisMib\TmnxHwEntry;
 
 /**
  * TIMETRA-CHASSIS-MIB

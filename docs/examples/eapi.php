@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Parley\Eapi\Client;
+use Parley\Eapi\Client;
 
 $client = Client::replay(__DIR__ . '/../../tests/fixtures/eapi/arista-7280cr3a');
 $switch = $client->device();

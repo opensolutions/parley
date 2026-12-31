@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\BridgeMib;
+namespace Parley\Snmp\Mib\BridgeMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\Row;
 
 /**
  * dot1dStpPortEntry

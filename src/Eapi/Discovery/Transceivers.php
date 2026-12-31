@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\Lane;
-use OpenSolutions\Parley\Network\Reading;
-use OpenSolutions\Parley\Network\Transceiver;
+use Parley\Network\Lane;
+use Parley\Network\Reading;
+use Parley\Network\Transceiver;
 
 /**
  * @internal

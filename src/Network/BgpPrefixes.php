@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * How many prefixes a session has for one address family. Anything that the device does not say is null.

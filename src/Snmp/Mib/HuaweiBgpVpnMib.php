@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerAddrFamilyEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerSessionExtEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerStatisticEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerAddrFamilyEntry;
+use Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerSessionExtEntry;
+use Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerStatisticEntry;
 
 /**
  * HUAWEI-BGP-VPN-MIB

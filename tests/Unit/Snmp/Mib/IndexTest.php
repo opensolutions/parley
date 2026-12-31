@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Mib;
+namespace Parley\Tests\Unit\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\SnmpException;
-use OpenSolutions\Parley\Snmp\Mib\Index;
+use Parley\Snmp\Exception\SnmpException;
+use Parley\Snmp\Mib\Index;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;

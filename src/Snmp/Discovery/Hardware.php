@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Transceiver;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
-use OpenSolutions\Parley\Snmp\Mib\Table;
+use Parley\Network\Transceiver;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
+use Parley\Snmp\Mib\Table;
 
 /**
  * ENTITY-MIB lists all of a device's hardware, including transceivers and their sensors, as a tree

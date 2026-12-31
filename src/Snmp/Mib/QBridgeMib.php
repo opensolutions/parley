@@ -4,15 +4,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qPortVlanEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qTpFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qFdbEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qPortVlanEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qTpFdbEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
+use Parley\Snmp\Type\PhysAddress;
 
 /**
  * Q-BRIDGE-MIB

@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Jack;
-use OpenSolutions\Parley\Network\MediaAvailability;
-use OpenSolutions\Parley\Network\MediaStatus;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Discovery\MediaType;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
-use OpenSolutions\Parley\Snmp\Mib\IanaMauMib;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfJackEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauEntry;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\Device;
+use Parley\Network\Jack;
+use Parley\Network\MediaAvailability;
+use Parley\Network\MediaStatus;
+use Parley\Snmp\Client;
+use Parley\Snmp\Discovery\MediaType;
+use Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
+use Parley\Snmp\Mib\IanaMauMib;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\MauMib\IfJackEntry;
+use Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
+use Parley\Snmp\Mib\MauMib\IfMauEntry;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

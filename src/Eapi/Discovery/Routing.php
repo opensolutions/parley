@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\ArpEntry;
-use OpenSolutions\Parley\Network\Bgp;
-use OpenSolutions\Parley\Network\BgpPrefixes;
-use OpenSolutions\Parley\Network\BgpSession;
-use OpenSolutions\Parley\Network\BgpState;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\IpAddress;
+use Parley\Network\ArpEntry;
+use Parley\Network\Bgp;
+use Parley\Network\BgpPrefixes;
+use Parley\Network\BgpSession;
+use Parley\Network\BgpState;
+use Parley\Network\Device;
+use Parley\Network\IpAddress;
 
 /**
  * IP addresses, ARP and BGP

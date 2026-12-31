@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Type\EngineId;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
-use OpenSolutions\Parley\Snmp\Value;
+use Parley\Snmp\Type\EngineId;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Value;
 
 /**
  * Converts values to PHP types. These all return null if the device has no value.

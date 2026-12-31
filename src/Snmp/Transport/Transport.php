@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Transport;
+namespace Parley\Snmp\Transport;
 
-use OpenSolutions\Parley\Snmp\Value;
+use Parley\Snmp\Value;
 
 /**
  * How we talk to a device. All OIDs are numeric without a leading dot.

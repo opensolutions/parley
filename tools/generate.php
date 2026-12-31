@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-use OpenSolutions\Parley\Tools\MibGenerator;
+use Parley\Tools\MibGenerator;
 
 require __DIR__ . '/MibGenerator.php';
 

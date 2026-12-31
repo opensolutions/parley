@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\CiscoEnvmonMib\CiscoEnvMonFanStatusEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoEnvmonMib\CiscoEnvMonSupplyStatusEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoEnvmonMib\CiscoEnvMonTemperatureStatusEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\CiscoEnvmonMib\CiscoEnvMonFanStatusEntry;
+use Parley\Snmp\Mib\CiscoEnvmonMib\CiscoEnvMonSupplyStatusEntry;
+use Parley\Snmp\Mib\CiscoEnvmonMib\CiscoEnvMonTemperatureStatusEntry;
 
 /**
  * CISCO-ENVMON-MIB

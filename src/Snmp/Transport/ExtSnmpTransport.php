@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Transport;
+namespace Parley\Snmp\Transport;
 
-use OpenSolutions\Parley\Exception\AuthenticationException;
-use OpenSolutions\Parley\Exception\TimeoutException;
-use OpenSolutions\Parley\Snmp\Exception\SnmpException;
-use OpenSolutions\Parley\Snmp\Security\Auth;
-use OpenSolutions\Parley\Snmp\Security\Priv;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Exception\AuthenticationException;
+use Parley\Exception\TimeoutException;
+use Parley\Snmp\Exception\SnmpException;
+use Parley\Snmp\Security\Auth;
+use Parley\Snmp\Security\Priv;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 
 /**
  * Queries a device using PHP's SNMP extension

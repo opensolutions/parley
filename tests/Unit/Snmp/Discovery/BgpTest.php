@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Bgp;
-use OpenSolutions\Parley\Network\BgpPrefixes;
-use OpenSolutions\Parley\Network\BgpSession;
-use OpenSolutions\Parley\Network\BgpState;
-use OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PeerEntry;
-use OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PrefixGaugesEntry;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4Mib;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4Mib\BgpPeerEntry;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PeerEntry;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PrefixCountersEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2AddrFamilyPrefixEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2Entry;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\Bgp;
+use Parley\Network\BgpPrefixes;
+use Parley\Network\BgpSession;
+use Parley\Network\BgpState;
+use Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PeerEntry;
+use Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PrefixGaugesEntry;
+use Parley\Snmp\Mib\Bgp4Mib;
+use Parley\Snmp\Mib\Bgp4Mib\BgpPeerEntry;
+use Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PeerEntry;
+use Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PrefixCountersEntry;
+use Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2AddrFamilyPrefixEntry;
+use Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2Entry;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

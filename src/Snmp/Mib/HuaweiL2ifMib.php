@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfHybridPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfTrunkPortEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfEntry;
+use Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfHybridPortEntry;
+use Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfTrunkPortEntry;
 
 /**
  * HUAWEI-L2IF-MIB

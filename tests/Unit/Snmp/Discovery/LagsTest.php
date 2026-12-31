@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\CiscoPagpMib\PagpEtherChannelEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfStackEntry;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\Device;
+use Parley\Network\NetworkInterface;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\CiscoPagpMib\PagpEtherChannelEntry;
+use Parley\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\IfMib\IfStackEntry;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
 final class LagsTest extends TestCase

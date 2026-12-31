@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Network;
+namespace Parley\Tests\Unit\Network;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Duplex;
-use OpenSolutions\Parley\Network\HardwareStatus;
-use OpenSolutions\Parley\Network\HardwareTable;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Network\ReadingStatus;
-use OpenSolutions\Parley\Network\StpProtocol;
-use OpenSolutions\Parley\Snmp\Client;
+use Parley\Network\Device;
+use Parley\Network\Duplex;
+use Parley\Network\HardwareStatus;
+use Parley\Network\HardwareTable;
+use Parley\Network\MacTableEntry;
+use Parley\Network\NetworkInterface;
+use Parley\Network\ReadingStatus;
+use Parley\Network\StpProtocol;
+use Parley\Snmp\Client;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Network;
+namespace Parley\Tests\Unit\Network;
 
-use OpenSolutions\Parley\Network\Reading;
-use OpenSolutions\Parley\Network\ReadingStatus;
+use Parley\Network\Reading;
+use Parley\Network\ReadingStatus;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

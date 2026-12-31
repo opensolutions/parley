@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Network;
+namespace Parley\Tests\Unit\Network;
 
-use OpenSolutions\Parley\Network\AdminStatus;
-use OpenSolutions\Parley\Network\Bgp;
-use OpenSolutions\Parley\Network\ConfigChange;
-use OpenSolutions\Parley\Network\Counters;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\DeviceSource;
-use OpenSolutions\Parley\Network\Duplex;
-use OpenSolutions\Parley\Network\ErrorDetail;
-use OpenSolutions\Parley\Network\Health;
-use OpenSolutions\Parley\Network\InterfaceKind;
-use OpenSolutions\Parley\Network\Lacp;
-use OpenSolutions\Parley\Network\Media;
-use OpenSolutions\Parley\Network\Neighbour;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Network\OperStatus;
-use OpenSolutions\Parley\Network\Platform;
-use OpenSolutions\Parley\Network\SpanningTree;
-use OpenSolutions\Parley\Network\System;
-use OpenSolutions\Parley\Network\Transceiver;
-use OpenSolutions\Parley\Network\Vlan;
+use Parley\Network\AdminStatus;
+use Parley\Network\Bgp;
+use Parley\Network\ConfigChange;
+use Parley\Network\Counters;
+use Parley\Network\Device;
+use Parley\Network\DeviceSource;
+use Parley\Network\Duplex;
+use Parley\Network\ErrorDetail;
+use Parley\Network\Health;
+use Parley\Network\InterfaceKind;
+use Parley\Network\Lacp;
+use Parley\Network\Media;
+use Parley\Network\Neighbour;
+use Parley\Network\NetworkInterface;
+use Parley\Network\OperStatus;
+use Parley\Network\Platform;
+use Parley\Network\SpanningTree;
+use Parley\Network\System;
+use Parley\Network\Transceiver;
+use Parley\Network\Vlan;
 
 /**
  * A device which knows nothing of SNMP, as another protocol would provide

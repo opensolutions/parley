@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Transport;
+namespace Parley\Snmp\Transport;
 
-use OpenSolutions\Parley\Snmp\Exception\SnmpException;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Snmp\Exception\SnmpException;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 
 /**
  * Replays the recorded output of:

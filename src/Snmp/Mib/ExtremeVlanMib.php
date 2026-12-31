@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanOpaqueEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
+use Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanOpaqueEntry;
 
 /**
  * EXTREME-VLAN-MIB

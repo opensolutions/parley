@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Exception;
+namespace Parley\Snmp\Exception;
 
-use OpenSolutions\Parley\Exception\ParleyException;
+use Parley\Exception\ParleyException;
 
 /**
  * Anything that goes wrong which is particular to SNMP

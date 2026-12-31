@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Snmp\Client;
+use Parley\Snmp\Client;
 
 /**
  * The bridge MIBs have their own port numbers

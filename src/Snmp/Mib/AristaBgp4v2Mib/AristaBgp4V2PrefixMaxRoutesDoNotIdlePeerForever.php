@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib;
+namespace Parley\Snmp\Mib\AristaBgp4v2Mib;
 
 /**
  * aristaBgp4V2PrefixMaxRoutesDoNotIdlePeerForever

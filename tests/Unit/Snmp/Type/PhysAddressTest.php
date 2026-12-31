@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Type;
+namespace Parley\Tests\Unit\Snmp\Type;
 
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\PhysAddress;
 use PHPUnit\Framework\TestCase;
 
 final class PhysAddressTest extends TestCase

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * An alarm that the device itself has raised, such as with a light on the front. It may not say what it is about.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Exception;
+namespace Parley\Exception;
 
 /**
  * The device rejected the credentials, or they do not have access to what was requested

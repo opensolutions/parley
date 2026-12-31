@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Transport;
+namespace Parley\Snmp\Transport;
 
 /**
  * With Cisco, MIBs from before VLANs have a copy for each VLAN

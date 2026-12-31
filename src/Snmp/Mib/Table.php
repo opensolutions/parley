@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Transport\Transport;
-use OpenSolutions\Parley\Snmp\Value;
+use Parley\Snmp\Transport\Transport;
+use Parley\Snmp\Value;
 
 /**
  * The rows of a table.

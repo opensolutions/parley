@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Tools;
+namespace Parley\Tests\Unit\Tools;
 
-use OpenSolutions\Parley\Snmp\Mib;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
-use OpenSolutions\Parley\Tools\MibGenerator;
+use Parley\Snmp\Mib;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
+use Parley\Tools\MibGenerator;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;

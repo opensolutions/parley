@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\EntityMib;
+namespace Parley\Snmp\Mib\EntityMib;
 
-use OpenSolutions\Parley\Snmp\Mib\IanaEntityMib\IANAPhysicalClass;
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\IanaEntityMib\IANAPhysicalClass;
+use Parley\Snmp\Mib\Row;
 
 /**
  * entPhysicalEntry

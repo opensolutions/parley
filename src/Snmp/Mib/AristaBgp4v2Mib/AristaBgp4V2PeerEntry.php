@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib;
+namespace Parley\Snmp\Mib\AristaBgp4v2Mib;
 
-use OpenSolutions\Parley\Snmp\Mib\InetAddressMib\InetAddressType;
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\InetAddressMib\InetAddressType;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * aristaBgp4V2PeerEntry

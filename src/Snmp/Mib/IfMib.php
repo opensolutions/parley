@@ -4,14 +4,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfRcvAddressEntry;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfStackEntry;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\IfMib\IfRcvAddressEntry;
+use Parley\Snmp\Mib\IfMib\IfStackEntry;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * IF-MIB

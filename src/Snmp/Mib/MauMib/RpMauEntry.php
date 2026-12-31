@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\MauMib;
+namespace Parley\Snmp\Mib\MauMib;
 
-use OpenSolutions\Parley\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
+use Parley\Snmp\Mib\Row;
 
 /**
  * rpMauEntry

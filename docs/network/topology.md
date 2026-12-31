@@ -15,10 +15,10 @@ The second argument is a function which is given a [`Neighbour`](/network/neighb
 This is where your credentials go, and where you decide how far to go. In the example, `$connect` is something like this:
 
 ```php
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Neighbour;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Exception\ParleyException;
+use Parley\Network\Device;
+use Parley\Network\Neighbour;
+use Parley\Snmp\Client;
+use Parley\Exception\ParleyException;
 
 $connect = function (Neighbour $neighbour): ?Device {
     if ($neighbour->addresses === []) {

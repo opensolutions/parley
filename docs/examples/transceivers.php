@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Parley\Network\ReadingStatus;
-use OpenSolutions\Parley\Snmp\Client;
+use Parley\Network\ReadingStatus;
+use Parley\Snmp\Client;
 
 $switch = Client::replay(__DIR__ . '/../../tests/fixtures/devices/juniper-ex4600.txt')->device();
 

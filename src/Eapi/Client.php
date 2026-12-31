@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi;
+namespace Parley\Eapi;
 
-use OpenSolutions\Parley\Eapi\Discovery\Discoverer;
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
-use OpenSolutions\Parley\Eapi\Transport\HttpTransport;
-use OpenSolutions\Parley\Eapi\Transport\ReplayTransport;
-use OpenSolutions\Parley\Eapi\Transport\Transport;
-use OpenSolutions\Parley\Network\Device;
+use Parley\Eapi\Discovery\Discoverer;
+use Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Transport\HttpTransport;
+use Parley\Eapi\Transport\ReplayTransport;
+use Parley\Eapi\Transport\Transport;
+use Parley\Network\Device;
 
 /**
  * A connection to an Arista switch or router, using its own API. This only ever reads.

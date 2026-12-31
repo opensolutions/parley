@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Mib\JuniperCfgmgmtMib\JnxCmCfChgSource;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\JuniperCfgmgmtMib\JnxCmCfChgSource;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * JUNIPER-CFGMGMT-MIB

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * The state of a device's hardware. A list is empty if the device does not say. See also NetworkInterface::$transceiver.

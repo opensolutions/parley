@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp;
+namespace Parley\Snmp;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Snmp\Discovery\Discoverer;
-use OpenSolutions\Parley\Snmp\Mib\Mibs;
-use OpenSolutions\Parley\Snmp\Mib\SnmpFrameworkMib;
-use OpenSolutions\Parley\Snmp\Security\Auth;
-use OpenSolutions\Parley\Snmp\Security\Priv;
-use OpenSolutions\Parley\Snmp\Transport\ExtSnmpTransport;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Transport\Transport;
+use Parley\Network\Device;
+use Parley\Snmp\Discovery\Discoverer;
+use Parley\Snmp\Mib\Mibs;
+use Parley\Snmp\Mib\SnmpFrameworkMib;
+use Parley\Snmp\Security\Auth;
+use Parley\Snmp\Security\Priv;
+use Parley\Snmp\Transport\ExtSnmpTransport;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Transport\Transport;
 
 /**
  * A connection to a device

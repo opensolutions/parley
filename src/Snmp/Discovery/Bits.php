@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
 /**
  * Lists of ports, VLANs, etc. are strings of bytes with one bit for each. The first is the most significant bit.

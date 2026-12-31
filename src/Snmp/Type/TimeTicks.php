@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Type;
+namespace Parley\Snmp\Type;
 
 /**
  * A time in hundredths of a second, usually since the device's SNMP agent started. Wraps after about 497 days.

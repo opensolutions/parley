@@ -4,14 +4,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraServMib;
+namespace Parley\Snmp\Mib\TimetraServMib;
 
-use OpenSolutions\Parley\Snmp\Mib\InetAddressMib\InetAddressType;
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxSvcEvpnMplsTransportType;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\InetAddressMib\InetAddressType;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxSvcEvpnMplsTransportType;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * tlsFdbInfoEntry

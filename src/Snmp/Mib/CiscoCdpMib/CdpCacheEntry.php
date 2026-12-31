@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\CiscoCdpMib;
+namespace Parley\Snmp\Mib\CiscoCdpMib;
 
-use OpenSolutions\Parley\Snmp\Mib\CiscoTc\CiscoNetworkProtocol;
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\CiscoTc\CiscoNetworkProtocol;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * cdpCacheEntry

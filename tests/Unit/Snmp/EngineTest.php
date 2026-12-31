@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp;
+namespace Parley\Tests\Unit\Snmp;
 
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Client;
+use Parley\Snmp\Transport\ReplayTransport;
 use PHPUnit\Framework\TestCase;
 
 final class EngineTest extends TestCase

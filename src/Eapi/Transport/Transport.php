@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Transport;
+namespace Parley\Eapi\Transport;
 
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Exception\CommandException;
 
 /**
  * How commands get to a device

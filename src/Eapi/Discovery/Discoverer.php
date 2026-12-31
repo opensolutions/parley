@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Eapi\Transport\Transport;
-use OpenSolutions\Parley\Network\Bgp;
-use OpenSolutions\Parley\Network\ConfigChange;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\DeviceSource;
-use OpenSolutions\Parley\Network\Health;
-use OpenSolutions\Parley\Network\Lacp;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\Media;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Network\Platform;
-use OpenSolutions\Parley\Network\Queue;
-use OpenSolutions\Parley\Network\SpanningTree;
-use OpenSolutions\Parley\Network\System;
-use OpenSolutions\Parley\Network\Transceiver;
+use Parley\Eapi\Transport\Transport;
+use Parley\Network\Bgp;
+use Parley\Network\ConfigChange;
+use Parley\Network\Device;
+use Parley\Network\DeviceSource;
+use Parley\Network\Health;
+use Parley\Network\Lacp;
+use Parley\Network\MacTableEntry;
+use Parley\Network\Media;
+use Parley\Network\NetworkInterface;
+use Parley\Network\Platform;
+use Parley\Network\Queue;
+use Parley\Network\SpanningTree;
+use Parley\Network\System;
+use Parley\Network\Transceiver;
 
 /**
  * Finds out about a device using eAPI

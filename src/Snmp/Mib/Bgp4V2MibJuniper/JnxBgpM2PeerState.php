@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper;
+namespace Parley\Snmp\Mib\Bgp4V2MibJuniper;
 
 /**
  * jnxBgpM2PeerState

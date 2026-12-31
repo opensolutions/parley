@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\ArpEntry;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\IpAddress;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpAddressType;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpNetToMediaType;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpNetToPhysicalType;
+use Parley\Network\ArpEntry;
+use Parley\Network\Device;
+use Parley\Network\IpAddress;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\IpMib\IpAddressType;
+use Parley\Snmp\Mib\IpMib\IpNetToMediaType;
+use Parley\Snmp\Mib\IpMib\IpNetToPhysicalType;
 
 /**
  * IP-MIB has a newer set of tables which also have IPv6. Some devices only have the older ones, or only have IPv6 in the new ones.

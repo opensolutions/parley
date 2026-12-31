@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib;
+namespace Parley\Snmp\Mib\HuaweiBgpVpnMib;
 
-use OpenSolutions\Parley\Snmp\Mib\InetAddressMib\InetAddressType;
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\InetAddressMib\InetAddressType;
+use Parley\Snmp\Mib\Row;
 
 /**
  * hwBgpPeerSessionExtEntry

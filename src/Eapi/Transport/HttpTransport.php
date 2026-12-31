@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Transport;
+namespace Parley\Eapi\Transport;
 
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
-use OpenSolutions\Parley\Eapi\Exception\EapiException;
-use OpenSolutions\Parley\Exception\AuthenticationException;
-use OpenSolutions\Parley\Exception\TimeoutException;
+use Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Exception\EapiException;
+use Parley\Exception\AuthenticationException;
+use Parley\Exception\TimeoutException;
 
 /**
  * Uses PHP's curl extension. The connection is kept, and so later commands are quicker.

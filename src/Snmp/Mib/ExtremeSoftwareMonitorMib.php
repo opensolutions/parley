@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeCpuMonitorSystemEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeMemoryMonitorSystemEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeCpuMonitorSystemEntry;
+use Parley\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeMemoryMonitorSystemEntry;
 
 /**
  * EXTREME-SOFTWARE-MONITOR-MIB

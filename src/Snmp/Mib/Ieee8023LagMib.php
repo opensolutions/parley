@@ -4,19 +4,19 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggAdminServiceConversationMapEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggConversationAdminLinkEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortDebugEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortListEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortStatsEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adDrniAdminGatewayConvServiceMapEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adDrniEntry;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggAdminServiceConversationMapEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggConversationAdminLinkEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortDebugEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortListEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortStatsEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adDrniAdminGatewayConvServiceMapEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adDrniEntry;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * IEEE8023-LAG-MIB

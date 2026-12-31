@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Mib;
+namespace Parley\Tests\Unit\Snmp\Mib;
 
-use OpenSolutions\Parley\Exception\TimeoutException;
-use OpenSolutions\Parley\Snmp\Mib\IfMib;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Transport\Transport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Exception\TimeoutException;
+use Parley\Snmp\Mib\IfMib;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Transport\Transport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
 final class TableTest extends TestCase

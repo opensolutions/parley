@@ -2,36 +2,36 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Bgp;
-use OpenSolutions\Parley\Network\ConfigChange;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\DeviceSource;
-use OpenSolutions\Parley\Network\Health;
-use OpenSolutions\Parley\Network\InterfaceKind;
-use OpenSolutions\Parley\Network\Lacp;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\Media;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Network\Platform;
-use OpenSolutions\Parley\Network\Queue;
-use OpenSolutions\Parley\Network\Reading;
-use OpenSolutions\Parley\Network\SpanningTree;
-use OpenSolutions\Parley\Network\System;
-use OpenSolutions\Parley\Network\Transceiver;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
-use OpenSolutions\Parley\Snmp\Mib\EntitySensorMib\EntPhySensorEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
-use OpenSolutions\Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
-use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib;
-use OpenSolutions\Parley\Snmp\Mib\Table;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Network\Bgp;
+use Parley\Network\ConfigChange;
+use Parley\Network\Device;
+use Parley\Network\DeviceSource;
+use Parley\Network\Health;
+use Parley\Network\InterfaceKind;
+use Parley\Network\Lacp;
+use Parley\Network\MacTableEntry;
+use Parley\Network\Media;
+use Parley\Network\NetworkInterface;
+use Parley\Network\Platform;
+use Parley\Network\Queue;
+use Parley\Network\Reading;
+use Parley\Network\SpanningTree;
+use Parley\Network\System;
+use Parley\Network\Transceiver;
+use Parley\Snmp\Client;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
+use Parley\Snmp\Mib\EntitySensorMib\EntPhySensorEntry;
+use Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
+use Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
+use Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
+use Parley\Snmp\Mib\Snmpv2Mib;
+use Parley\Snmp\Mib\Table;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * Finds out about a device, however its vendor has chosen to say it, using SNMP.

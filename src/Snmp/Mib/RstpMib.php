@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\RstpMib\Dot1dStpExtPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\RstpMib\Dot1dStpVersion;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\RstpMib\Dot1dStpExtPortEntry;
+use Parley\Snmp\Mib\RstpMib\Dot1dStpVersion;
 
 /**
  * RSTP-MIB

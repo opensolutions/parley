@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\AristaEntitySensorMib;
+namespace Parley\Snmp\Mib\AristaEntitySensorMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\Row;
 
 /**
  * aristaEntSensorThresholdEntry

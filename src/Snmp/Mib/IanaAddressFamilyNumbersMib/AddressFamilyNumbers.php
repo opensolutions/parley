@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\IanaAddressFamilyNumbersMib;
+namespace Parley\Snmp\Mib\IanaAddressFamilyNumbersMib;
 
 /**
  * AddressFamilyNumbers

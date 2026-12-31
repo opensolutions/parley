@@ -26,13 +26,13 @@
     },
     "autoload": {
         "psr-4": {
-            "OpenSolutions\\Parley\\": "src/"
+            "Parley\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "OpenSolutions\\Parley\\Tests\\": "tests/",
-            "OpenSolutions\\Parley\\Tools\\": "tools/"
+            "Parley\\Tests\\": "tests/",
+            "Parley\\Tools\\": "tools/"
         }
     },
     "scripts": {

@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\CiscoBgp4Mib;
+namespace Parley\Snmp\Mib\CiscoBgp4Mib;
 
 /**
  * CbgpSafi

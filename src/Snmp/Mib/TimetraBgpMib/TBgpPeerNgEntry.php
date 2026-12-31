@@ -4,15 +4,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraBgpMib;
+namespace Parley\Snmp\Mib\TimetraBgpMib;
 
-use OpenSolutions\Parley\Snmp\Mib\InetAddressMib\InetAddressType;
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxAdminState;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxBGPFamilyType;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxOperState;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\InetAddressMib\InetAddressType;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxAdminState;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxBGPFamilyType;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxOperState;
+use Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * tBgpPeerNgEntry

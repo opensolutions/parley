@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Network;
+namespace Parley\Tests\Unit\Network;
 
-use OpenSolutions\Parley\Network\Counters;
+use Parley\Network\Counters;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\Queue;
+use Parley\Network\Queue;
 
 /**
  * The queues for what interfaces send

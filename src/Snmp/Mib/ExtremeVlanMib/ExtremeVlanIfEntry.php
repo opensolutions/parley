@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\ExtremeVlanMib;
+namespace Parley\Snmp\Mib\ExtremeVlanMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\RowStatus;
 
 /**
  * extremeVlanIfEntry

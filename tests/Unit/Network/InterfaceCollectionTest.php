@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Network;
+namespace Parley\Tests\Unit\Network;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\InterfaceCollection;
-use OpenSolutions\Parley\Network\InterfaceKind;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
+use Parley\Network\Device;
+use Parley\Network\InterfaceCollection;
+use Parley\Network\InterfaceKind;
+use Parley\Network\NetworkInterface;
+use Parley\Snmp\Client;
+use Parley\Snmp\Transport\ReplayTransport;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

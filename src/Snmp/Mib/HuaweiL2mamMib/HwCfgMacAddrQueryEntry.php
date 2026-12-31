@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\HuaweiL2mamMib;
+namespace Parley\Snmp\Mib\HuaweiL2mamMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\PhysAddress;
 
 /**
  * hwCfgMacAddrQueryEntry

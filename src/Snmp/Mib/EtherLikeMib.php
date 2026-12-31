@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\EtherLikeMib\Dot3HCStatsEntry;
-use OpenSolutions\Parley\Snmp\Mib\EtherLikeMib\Dot3StatsEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\EtherLikeMib\Dot3HCStatsEntry;
+use Parley\Snmp\Mib\EtherLikeMib\Dot3StatsEntry;
 
 /**
  * EtherLike-MIB

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\ArpEntry;
-use OpenSolutions\Parley\Network\IpAddress;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpAddrEntry;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpAddressEntry;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpNetToMediaEntry;
-use OpenSolutions\Parley\Snmp\Mib\IpMib\IpNetToPhysicalEntry;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\ArpEntry;
+use Parley\Network\IpAddress;
+use Parley\Snmp\Mib\IpMib\IpAddrEntry;
+use Parley\Snmp\Mib\IpMib\IpAddressEntry;
+use Parley\Snmp\Mib\IpMib\IpNetToMediaEntry;
+use Parley\Snmp\Mib\IpMib\IpNetToPhysicalEntry;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
 final class IpAddressesTest extends TestCase

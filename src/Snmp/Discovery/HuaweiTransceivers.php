@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Lane;
-use OpenSolutions\Parley\Network\Reading;
-use OpenSolutions\Parley\Network\Transceiver;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
+use Parley\Network\Lane;
+use Parley\Network\Reading;
+use Parley\Network\Transceiver;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
 
 /**
  * Temperatures are in degrees and voltage in millivolts. Power and bias are in different units on different models, although the

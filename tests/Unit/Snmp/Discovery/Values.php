@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\Device;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 
 /**
  * What a made up device returns

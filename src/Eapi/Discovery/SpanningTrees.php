@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\SpanningTree;
-use OpenSolutions\Parley\Network\StpInstance;
-use OpenSolutions\Parley\Network\StpPort;
-use OpenSolutions\Parley\Network\StpProtocol;
-use OpenSolutions\Parley\Network\StpRole;
-use OpenSolutions\Parley\Network\StpState;
+use Parley\Network\Device;
+use Parley\Network\SpanningTree;
+use Parley\Network\StpInstance;
+use Parley\Network\StpPort;
+use Parley\Network\StpProtocol;
+use Parley\Network\StpRole;
+use Parley\Network\StpState;
 
 /**
  * @internal

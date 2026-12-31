@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tools;
+namespace Parley\Tools;
 
 /**
  * Removes anything identifiable from the output of eAPI commands so that it can be used as a test.

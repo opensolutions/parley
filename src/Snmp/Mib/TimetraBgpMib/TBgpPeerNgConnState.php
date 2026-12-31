@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraBgpMib;
+namespace Parley\Snmp\Mib\TimetraBgpMib;
 
 /**
  * tBgpPeerNgConnState

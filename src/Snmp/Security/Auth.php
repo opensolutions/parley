@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Security;
+namespace Parley\Snmp\Security;
 
 /**
  * How an SNMP v3 user is authenticated

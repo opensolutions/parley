@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib;
+namespace Parley\Snmp\Mib\TimetraLldpMib;
 
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpChassisIdSubtype;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpPortIdSubtype;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpSystemCapabilitiesMap;
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\LldpMib\LldpChassisIdSubtype;
+use Parley\Snmp\Mib\LldpMib\LldpPortIdSubtype;
+use Parley\Snmp\Mib\LldpMib\LldpSystemCapabilitiesMap;
+use Parley\Snmp\Mib\Row;
 
 /**
  * tmnxLldpRemEntry

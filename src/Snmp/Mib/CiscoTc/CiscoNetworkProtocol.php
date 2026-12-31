@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\CiscoTc;
+namespace Parley\Snmp\Mib\CiscoTc;
 
 /**
  * CiscoNetworkProtocol

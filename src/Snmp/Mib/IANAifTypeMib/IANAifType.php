@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\IANAifTypeMib;
+namespace Parley\Snmp\Mib\IANAifTypeMib;
 
 /**
  * IANAifType

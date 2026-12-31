@@ -2,32 +2,32 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Exception\TimeoutException;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\Vlan;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVlanMembershipMib\VmMembershipEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VlanTrunkPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeFdbMib\ExtremeFdbMacExosFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanOpaqueEntry;
-use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\JuniperL2aldMib\JnxL2aldVlanEntry;
-use OpenSolutions\Parley\Snmp\Mib\JuniperVlanMib\JnxExVlanEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qTpFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Transport\Transport;
-use OpenSolutions\Parley\Snmp\Transport\VlanTransport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Exception\TimeoutException;
+use Parley\Network\Device;
+use Parley\Network\MacTableEntry;
+use Parley\Network\Vlan;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
+use Parley\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
+use Parley\Snmp\Mib\CiscoVlanMembershipMib\VmMembershipEntry;
+use Parley\Snmp\Mib\CiscoVtpMib\VlanTrunkPortEntry;
+use Parley\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
+use Parley\Snmp\Mib\ExtremeFdbMib\ExtremeFdbMacExosFdbEntry;
+use Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
+use Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanOpaqueEntry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
+use Parley\Snmp\Mib\JuniperL2aldMib\JnxL2aldVlanEntry;
+use Parley\Snmp\Mib\JuniperVlanMib\JnxExVlanEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qTpFdbEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Transport\Transport;
+use Parley\Snmp\Transport\VlanTransport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
 final class VlansTest extends TestCase

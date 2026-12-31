@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Eapi;
+namespace Parley\Tests\Unit\Eapi;
 
-use OpenSolutions\Parley\Eapi\Client;
-use OpenSolutions\Parley\Eapi\Discovery\Commands;
-use OpenSolutions\Parley\Network\AdminStatus;
-use OpenSolutions\Parley\Network\BgpState;
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\HardwareStatus;
-use OpenSolutions\Parley\Network\InterfaceKind;
-use OpenSolutions\Parley\Network\OperStatus;
-use OpenSolutions\Parley\Network\StpProtocol;
-use OpenSolutions\Parley\Network\StpRole;
-use OpenSolutions\Parley\Network\StpState;
+use Parley\Eapi\Client;
+use Parley\Eapi\Discovery\Commands;
+use Parley\Network\AdminStatus;
+use Parley\Network\BgpState;
+use Parley\Network\Capability;
+use Parley\Network\Device;
+use Parley\Network\HardwareStatus;
+use Parley\Network\InterfaceKind;
+use Parley\Network\OperStatus;
+use Parley\Network\StpProtocol;
+use Parley\Network\StpRole;
+use Parley\Network\StpState;
 use PHPUnit\Framework\TestCase;
 
 /**

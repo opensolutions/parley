@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
-use OpenSolutions\Parley\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
+use Parley\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
 
 /**
  * EXTREME-PORT-MIB

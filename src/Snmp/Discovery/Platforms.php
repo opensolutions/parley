@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Platform;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
+use Parley\Network\Platform;
+use Parley\Snmp\Client;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
 
 /**
  * Finds out what a device is from, in order:

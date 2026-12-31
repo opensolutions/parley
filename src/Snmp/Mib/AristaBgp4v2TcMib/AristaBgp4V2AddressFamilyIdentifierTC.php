@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2TcMib;
+namespace Parley\Snmp\Mib\AristaBgp4v2TcMib;
 
 /**
  * AristaBgp4V2AddressFamilyIdentifierTC

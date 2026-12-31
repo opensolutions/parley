@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp;
+namespace Parley\Snmp;
 
-use OpenSolutions\Parley\Snmp\Type\EngineId;
+use Parley\Snmp\Type\EngineId;
 
 /**
  * A device's SNMP agent. Anything that it does not have is null.

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\AdminStatus;
-use OpenSolutions\Parley\Network\Counters;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Duplex;
-use OpenSolutions\Parley\Network\ErrorDetail;
-use OpenSolutions\Parley\Network\InterfaceKind;
-use OpenSolutions\Parley\Network\Lacp;
-use OpenSolutions\Parley\Network\Media;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Network\OperStatus;
-use OpenSolutions\Parley\Network\Transceiver;
+use Parley\Network\AdminStatus;
+use Parley\Network\Counters;
+use Parley\Network\Device;
+use Parley\Network\Duplex;
+use Parley\Network\ErrorDetail;
+use Parley\Network\InterfaceKind;
+use Parley\Network\Lacp;
+use Parley\Network\Media;
+use Parley\Network\NetworkInterface;
+use Parley\Network\OperStatus;
+use Parley\Network\Transceiver;
 
 /**
  * An interface from: show interfaces

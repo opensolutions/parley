@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Vlan;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VlanTrunkPortDynamicStatus;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VlanType;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfPortType;
+use Parley\Network\Device;
+use Parley\Network\Vlan;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\CiscoVtpMib\VlanTrunkPortDynamicStatus;
+use Parley\Snmp\Mib\CiscoVtpMib\VlanType;
+use Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfPortType;
 
 /**
  * Q-BRIDGE-MIB is the standard. Cisco IOS and Extreme do not use it.

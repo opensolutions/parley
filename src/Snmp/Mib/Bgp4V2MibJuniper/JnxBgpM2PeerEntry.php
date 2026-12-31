@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper;
+namespace Parley\Snmp\Mib\Bgp4V2MibJuniper;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * jnxBgpM2PeerEntry

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
-use OpenSolutions\Parley\Eapi\Transport\Transport;
+use Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Transport\Transport;
 
 /**
  * The output of commands, each of which is only run once

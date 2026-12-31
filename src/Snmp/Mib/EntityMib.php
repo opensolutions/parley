@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntAliasMappingEntry;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\EntityMib\EntAliasMappingEntry;
+use Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
 
 /**
  * ENTITY-MIB

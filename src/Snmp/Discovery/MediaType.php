@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Snmp\Mib\IanaMauMib;
+use Parley\Snmp\Mib\IanaMauMib;
 
 /**
  * Names for the values of ifMauType, whichever vendor's they are

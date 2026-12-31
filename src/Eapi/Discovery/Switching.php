@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\Vlan;
+use Parley\Network\Device;
+use Parley\Network\MacTableEntry;
+use Parley\Network\Vlan;
 
 /**
  * VLANs and MAC addresses

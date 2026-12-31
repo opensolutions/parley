@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\HuaweiL2vlanMib;
+namespace Parley\Snmp\Mib\HuaweiL2vlanMib;
 
-use OpenSolutions\Parley\Snmp\Mib\PBridgeMib\EnabledStatus;
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Mib\PBridgeMib\EnabledStatus;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\RowStatus;
 
 /**
  * hwL2VlanMIBEntry

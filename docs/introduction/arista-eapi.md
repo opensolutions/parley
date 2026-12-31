@@ -4,7 +4,7 @@ Arista's switches and routers have an API of their own, over HTTPS. You can use 
 `Device`:
 
 ```php
-use OpenSolutions\Parley\Eapi\Client;
+use Parley\Eapi\Client;
 
 $client = Client::https('192.0.2.1', username: 'nms', password: '...');
 $switch = $client->device();

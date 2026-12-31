@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Bgp;
-use OpenSolutions\Parley\Network\BgpPrefixes;
-use OpenSolutions\Parley\Network\BgpSession;
-use OpenSolutions\Parley\Network\BgpState;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4Mib;
+use Parley\Network\Bgp;
+use Parley\Network\BgpPrefixes;
+use Parley\Network\BgpSession;
+use Parley\Network\BgpState;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\Bgp4Mib;
 
 /**
  * BGP4-MIB, the standard, does not have IPv6. Its replacement was never finished, but Arista and Juniper each have a draft of it.

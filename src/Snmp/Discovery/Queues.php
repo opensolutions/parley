@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Queue;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\AristaQueueMib\PacketType;
+use Parley\Network\Queue;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\AristaQueueMib\PacketType;
 
 /**
  * The queues for what interfaces send. There is no standard MIB for these.

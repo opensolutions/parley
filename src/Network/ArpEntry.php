@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * The MAC address of an IP address, from ARP for IPv4 or neighbour discovery for IPv6

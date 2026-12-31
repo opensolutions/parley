@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Network\Neighbour;
-use OpenSolutions\Parley\Network\NeighbourProtocol;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoCdpMib\CdpCacheEntry;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpLocPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpRemEntry;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpRemManAddrEntry;
+use Parley\Network\Capability;
+use Parley\Network\Neighbour;
+use Parley\Network\NeighbourProtocol;
+use Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
+use Parley\Snmp\Mib\CiscoCdpMib\CdpCacheEntry;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\LldpMib\LldpLocPortEntry;
+use Parley\Snmp\Mib\LldpMib\LldpRemEntry;
+use Parley\Snmp\Mib\LldpMib\LldpRemManAddrEntry;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

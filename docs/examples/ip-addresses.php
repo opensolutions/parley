@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Parley\Snmp\Client;
+use Parley\Snmp\Client;
 
 $router = Client::replay(__DIR__ . '/network/core1.txt')->device();
 

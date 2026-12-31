@@ -3,7 +3,7 @@
 `set()` is the only thing in this library that changes a device. Everything else just reads.
 
 ```php
-use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib;
+use Parley\Snmp\Mib\Snmpv2Mib;
 
 $client->set([
     Snmpv2Mib::OBJECTS['sysContact'] . '.0' => 'noc@example.com',
@@ -16,8 +16,8 @@ The keys are OIDs without a leading dot. Each needs its instance: `.0` for a sin
 Integers and strings are sent as INTEGER and OCTET STRING. For any other type, say which it is:
 
 ```php
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 
 $client->set([$oid => new Value(ValueType::IpAddress, '192.0.2.1')]);
 ```

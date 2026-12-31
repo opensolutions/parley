@@ -4,17 +4,17 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraPortMib;
+namespace Parley\Snmp\Mib\TimetraPortMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Mib\TimetraChassisMib\TmnxAlarmState;
-use OpenSolutions\Parley\Snmp\Mib\TimetraChassisMib\TmnxMDAChanType;
-use OpenSolutions\Parley\Snmp\Mib\TimetraChassisMib\TmnxPortAdminStatus;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TSchedulerMode;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxActionType;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxEnabledDisabled;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\TimetraChassisMib\TmnxAlarmState;
+use Parley\Snmp\Mib\TimetraChassisMib\TmnxMDAChanType;
+use Parley\Snmp\Mib\TimetraChassisMib\TmnxPortAdminStatus;
+use Parley\Snmp\Mib\TimetraTcMib\TSchedulerMode;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxActionType;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxEnabledDisabled;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * tmnxPortEntry

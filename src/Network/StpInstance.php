@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * There is just one spanning tree on most devices, but there can be one for each VLAN or, with MSTP, for each group of them

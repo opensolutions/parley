@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\Lacp;
-use OpenSolutions\Parley\Network\LacpState;
+use Parley\Network\Lacp;
+use Parley\Network\LacpState;
 
 /**
  * Finds link aggregation groups

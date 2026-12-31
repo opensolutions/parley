@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Snmp\Client;
+use Parley\Network\Capability;
+use Parley\Snmp\Client;
 
 $switch = Client::replay(__DIR__ . '/network/core1.txt')->device();
 

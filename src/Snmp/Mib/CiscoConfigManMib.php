@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * CISCO-CONFIG-MAN-MIB

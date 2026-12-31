@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\ConfigChange;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\AristaConfigManMib\ConfigHistoryEventMedium;
-use OpenSolutions\Parley\Snmp\Mib\CiscoConfigManMib;
-use OpenSolutions\Parley\Snmp\Mib\JuniperCfgmgmtMib;
+use Parley\Network\ConfigChange;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\AristaConfigManMib\ConfigHistoryEventMedium;
+use Parley\Snmp\Mib\CiscoConfigManMib;
+use Parley\Snmp\Mib\JuniperCfgmgmtMib;
 
 /**
  * There is no standard MIB for this

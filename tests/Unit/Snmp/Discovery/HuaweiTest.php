@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\BgpPrefixes;
-use OpenSolutions\Parley\Network\BgpState;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\Memory;
-use OpenSolutions\Parley\Network\Processor;
-use OpenSolutions\Parley\Network\Vlan;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerAddrFamilyEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerSessionExtEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerStatisticEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityStateEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwFanStatusEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwPwrStatusEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfHybridPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfTrunkPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2mamMib\HwCfgMacAddrQueryEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2mamMib\HwdbDynFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2vlanMib\HwL2VlanMIBEntry;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\BgpPrefixes;
+use Parley\Network\BgpState;
+use Parley\Network\MacTableEntry;
+use Parley\Network\Memory;
+use Parley\Network\Processor;
+use Parley\Network\Vlan;
+use Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
+use Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerAddrFamilyEntry;
+use Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerSessionExtEntry;
+use Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerStatisticEntry;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityStateEntry;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwFanStatusEntry;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwPwrStatusEntry;
+use Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfEntry;
+use Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfHybridPortEntry;
+use Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfTrunkPortEntry;
+use Parley\Snmp\Mib\HuaweiL2mamMib\HwCfgMacAddrQueryEntry;
+use Parley\Snmp\Mib\HuaweiL2mamMib\HwdbDynFdbEntry;
+use Parley\Snmp\Mib\HuaweiL2vlanMib\HwL2VlanMIBEntry;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
 final class HuaweiTest extends TestCase

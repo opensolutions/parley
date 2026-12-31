@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Network\Neighbour;
-use OpenSolutions\Parley\Network\NeighbourProtocol;
+use Parley\Network\Capability;
+use Parley\Network\Neighbour;
+use Parley\Network\NeighbourProtocol;
 
 /**
  * From LLDP. EOS does not have CDP.

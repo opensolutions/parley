@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Snmp\Client;
+use Parley\Network\Capability;
+use Parley\Network\Device;
+use Parley\Network\MacTableEntry;
+use Parley\Network\NetworkInterface;
+use Parley\Snmp\Client;
 
 $recording = static fn (string $name): Device => Client::replay(__DIR__ . "/network/$name.txt")->device();
 $switch = $recording('edge1');

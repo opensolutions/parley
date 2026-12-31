@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib;
+namespace Parley\Snmp\Mib\HuaweiL2ifMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\Row;
 
 /**
  * hwL2IfHybridPortEntry

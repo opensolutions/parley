@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\Bgp4Mib;
+namespace Parley\Snmp\Mib\Bgp4Mib;
 
 /**
  * bgpPeerState

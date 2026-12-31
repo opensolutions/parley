@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-use OpenSolutions\Parley\Eapi\Client;
-use OpenSolutions\Parley\Eapi\Discovery\Commands;
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
-use OpenSolutions\Parley\Eapi\Transport\ReplayTransport;
-use OpenSolutions\Parley\Exception\ParleyException;
-use OpenSolutions\Parley\Tools\EapiAnonymiser;
+use Parley\Eapi\Client;
+use Parley\Eapi\Discovery\Commands;
+use Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Transport\ReplayTransport;
+use Parley\Exception\ParleyException;
+use Parley\Tools\EapiAnonymiser;
 
 require __DIR__ . '/../vendor/autoload.php';
 

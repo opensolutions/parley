@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\ExtremePortMib;
+namespace Parley\Snmp\Mib\ExtremePortMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\RowStatus;
 
 /**
  * extremePortLoadshare2Entry

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Transport;
+namespace Parley\Eapi\Transport;
 
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
-use OpenSolutions\Parley\Eapi\Exception\EapiException;
+use Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Exception\EapiException;
 
 /**
  * Recorded output rather than a real device: a directory with a file for each command, with - for anything which is not a letter or

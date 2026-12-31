@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper;
+namespace Parley\Snmp\Mib\Bgp4V2MibJuniper;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\Row;
 
 /**
  * jnxBgpM2PrefixCountersEntry

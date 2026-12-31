@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib;
+namespace Parley\Snmp\Mib\Snmpv2Mib;
 
 /**
  * snmpEnableAuthenTraps

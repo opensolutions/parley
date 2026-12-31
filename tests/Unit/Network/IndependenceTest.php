@@ -2,33 +2,33 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Network;
+namespace Parley\Tests\Unit\Network;
 
-use OpenSolutions\Parley\Exception\NoSuchInterfaceException;
-use OpenSolutions\Parley\Network\AdminStatus;
-use OpenSolutions\Parley\Network\BgpState;
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Jack;
-use OpenSolutions\Parley\Network\MediaAvailability;
-use OpenSolutions\Parley\Network\MediaStatus;
-use OpenSolutions\Parley\Network\OperStatus;
-use OpenSolutions\Parley\Network\StpRole;
-use OpenSolutions\Parley\Network\StpState;
-use OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PeerState;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4Mib\BgpPeerState;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PeerState;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dStpPortState;
-use OpenSolutions\Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2State;
-use OpenSolutions\Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxRSTPPortRoleValue;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerState;
-use OpenSolutions\Parley\Snmp\Mib\IanaMauMib\IANAifJackType;
-use OpenSolutions\Parley\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfAdminStatus;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfOperStatus;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpSystemCapabilitiesMap;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauStatus;
-use OpenSolutions\Parley\Snmp\Mib\TimetraBgpMib\TBgpPeerNgConnState;
+use Parley\Exception\NoSuchInterfaceException;
+use Parley\Network\AdminStatus;
+use Parley\Network\BgpState;
+use Parley\Network\Capability;
+use Parley\Network\Device;
+use Parley\Network\Jack;
+use Parley\Network\MediaAvailability;
+use Parley\Network\MediaStatus;
+use Parley\Network\OperStatus;
+use Parley\Network\StpRole;
+use Parley\Network\StpState;
+use Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PeerState;
+use Parley\Snmp\Mib\Bgp4Mib\BgpPeerState;
+use Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PeerState;
+use Parley\Snmp\Mib\BridgeMib\Dot1dStpPortState;
+use Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2State;
+use Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxRSTPPortRoleValue;
+use Parley\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerState;
+use Parley\Snmp\Mib\IanaMauMib\IANAifJackType;
+use Parley\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
+use Parley\Snmp\Mib\IfMib\IfAdminStatus;
+use Parley\Snmp\Mib\IfMib\IfOperStatus;
+use Parley\Snmp\Mib\LldpMib\LldpSystemCapabilitiesMap;
+use Parley\Snmp\Mib\MauMib\IfMauStatus;
+use Parley\Snmp\Mib\TimetraBgpMib\TBgpPeerNgConnState;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -43,7 +43,7 @@ final class IndependenceTest extends TestCase
         self::assertGreaterThan(10, count($files));
 
         foreach ($files as $file) {
-            preg_match_all('/OpenSolutions\\\\Parley\\\\(?!(?:Network|Exception)\b)[\w\\\\]+/', file_get_contents($file), $m);
+            preg_match_all('/Parley\\\\(?!(?:Network|Exception)\b)[\w\\\\]+/', file_get_contents($file), $m);
             self::assertSame([], $m[0], basename($file));
         }
     }
@@ -53,7 +53,7 @@ final class IndependenceTest extends TestCase
         $source = __DIR__ . '/../../../src';
         foreach (['Eapi' => 'Snmp', 'Snmp' => 'Eapi'] as $one => $other) {
             foreach ([...glob("$source/$one/*.php"), ...glob("$source/$one/*/*.php")] as $file) {
-                self::assertStringNotContainsString("OpenSolutions\\Parley\\$other\\", file_get_contents($file), basename($file));
+                self::assertStringNotContainsString("Parley\\$other\\", file_get_contents($file), basename($file));
             }
         }
     }

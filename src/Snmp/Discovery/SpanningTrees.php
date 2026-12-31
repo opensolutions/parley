@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\SpanningTree;
-use OpenSolutions\Parley\Network\StpInstance;
-use OpenSolutions\Parley\Network\StpPort;
-use OpenSolutions\Parley\Network\StpProtocol;
-use OpenSolutions\Parley\Network\StpRole;
-use OpenSolutions\Parley\Network\StpState;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Exception\ParleyException;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib;
-use OpenSolutions\Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxSpanningTreeType;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VlanType;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VtpVlanState;
-use OpenSolutions\Parley\Snmp\Mib\RstpMib\Dot1dStpVersion;
-use OpenSolutions\Parley\Snmp\Transport\VlanTransport;
+use Parley\Network\Device;
+use Parley\Network\SpanningTree;
+use Parley\Network\StpInstance;
+use Parley\Network\StpPort;
+use Parley\Network\StpProtocol;
+use Parley\Network\StpRole;
+use Parley\Network\StpState;
+use Parley\Snmp\Client;
+use Parley\Exception\ParleyException;
+use Parley\Snmp\Mib\BridgeMib;
+use Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxSpanningTreeType;
+use Parley\Snmp\Mib\CiscoVtpMib\VlanType;
+use Parley\Snmp\Mib\CiscoVtpMib\VtpVlanState;
+use Parley\Snmp\Mib\RstpMib\Dot1dStpVersion;
+use Parley\Snmp\Transport\VlanTransport;
 
 /**
  * BRIDGE-MIB has one spanning tree. Cisco have the roles of ports in all of them.

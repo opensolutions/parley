@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Security;
+namespace Parley\Snmp\Security;
 
 /**
  * How SNMP v3 messages are encrypted

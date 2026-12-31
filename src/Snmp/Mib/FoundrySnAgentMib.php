@@ -4,17 +4,17 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentBrdEntry;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentCpuUtilEntry;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentTemp2Entry;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentTempEntry;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnChasFan2Entry;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnChasFanEntry;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupply2Entry;
-use OpenSolutions\Parley\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupplyEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentBrdEntry;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentCpuUtilEntry;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentTemp2Entry;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnAgentTempEntry;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnChasFan2Entry;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnChasFanEntry;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupply2Entry;
+use Parley\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupplyEntry;
 
 /**
  * FOUNDRY-SN-AGENT-MIB

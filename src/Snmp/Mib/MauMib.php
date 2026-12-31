@@ -4,14 +4,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfJackEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\RpJackEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\RpMauEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\MauMib\IfJackEntry;
+use Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
+use Parley\Snmp\Mib\MauMib\IfMauEntry;
+use Parley\Snmp\Mib\MauMib\RpJackEntry;
+use Parley\Snmp\Mib\MauMib\RpMauEntry;
 
 /**
  * MAU-MIB

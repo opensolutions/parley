@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\SnmpException;
+use Parley\Snmp\Exception\SnmpException;
 
 /**
  * Converts between table indexes and the OID suffixes which represent them (RFC 2578, section 7.7)

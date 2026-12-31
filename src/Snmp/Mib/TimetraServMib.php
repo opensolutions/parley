@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\SvcBaseInfoEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\TlsFdbInfoEntry;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\TimetraServMib\SvcBaseInfoEntry;
+use Parley\Snmp\Mib\TimetraServMib\TlsFdbInfoEntry;
+use Parley\Snmp\Type\PhysAddress;
 
 /**
  * TIMETRA-SERV-MIB

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Type;
+namespace Parley\Snmp\Type;
 
 /**
  * A physical address, which is a MAC address for most types of interface

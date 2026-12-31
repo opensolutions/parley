@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2AddrFamilyPrefixEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2Entry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2AddrFamilyPrefixEntry;
+use Parley\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2Entry;
 
 /**
  * CISCO-BGP4-MIB

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Security;
+namespace Parley\Snmp\Security;
 
 /**
  * The authentication protocols supported by PHP's SNMP extension

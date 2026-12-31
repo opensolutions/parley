@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\JuniperMib;
+namespace Parley\Snmp\Mib\JuniperMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * jnxOperatingEntry

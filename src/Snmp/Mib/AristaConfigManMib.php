@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\AristaConfigManMib\AristaCmdHistoryEventEntry;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\AristaConfigManMib\AristaCmdHistoryEventEntry;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * ARISTA-CONFIG-MAN-MIB

@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\ExtremeFdbMib;
+namespace Parley\Snmp\Mib\ExtremeFdbMib;
 
 /**
  * extremeFdbMacExosFdbStatus

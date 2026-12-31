@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\ExtremeFdbMib\ExtremeFdbMacExosFdbEntry;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\ExtremeFdbMib\ExtremeFdbMacExosFdbEntry;
+use Parley\Snmp\Type\PhysAddress;
 
 /**
  * EXTREME-FDB-MIB

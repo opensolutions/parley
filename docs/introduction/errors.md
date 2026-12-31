@@ -1,6 +1,6 @@
 # Errors and timeouts
 
-All exceptions extend `ParleyException`. These are in `OpenSolutions\Parley\Exception`:
+All exceptions extend `ParleyException`. These are in `Parley\Exception`:
 
 | Exception | |
 |---|---|
@@ -8,14 +8,14 @@ All exceptions extend `ParleyException`. These are in `OpenSolutions\Parley\Exce
 | `AuthenticationException` | It rejected the credentials, or they do not have access to what you asked for |
 | `NoSuchInterfaceException` | From `$switch->interface()` |
 
-and these are for SNMP, in `OpenSolutions\Parley\Snmp\Exception`:
+and these are for SNMP, in `Parley\Snmp\Exception`:
 
 | Exception | |
 |---|---|
 | `SnmpException` | Anything else which goes wrong with SNMP |
 | `NoSuchRowException` | When you ask a [MIB](/advanced/mibs) for one row |
 
-Those for Arista's eAPI are in `OpenSolutions\Parley\Eapi\Exception`:
+Those for Arista's eAPI are in `Parley\Eapi\Exception`:
 
 | Exception | |
 |---|---|

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
 /**
  * What was wrong with the packets in an interface's $inErrors and $outErrors. Null is anything that the device does not count.

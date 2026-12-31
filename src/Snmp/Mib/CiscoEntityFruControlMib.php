@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\CiscoEntityFruControlMib\CefcFRUPowerStatusEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoEntityFruControlMib\CefcFanTrayStatusEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\CiscoEntityFruControlMib\CefcFRUPowerStatusEntry;
+use Parley\Snmp\Mib\CiscoEntityFruControlMib\CefcFanTrayStatusEntry;
 
 /**
  * CISCO-ENTITY-FRU-CONTROL-MIB

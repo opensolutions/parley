@@ -4,10 +4,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib;
+namespace Parley\Snmp\Mib\TimetraLldpMib;
 
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpManAddrIfSubtype;
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\LldpMib\LldpManAddrIfSubtype;
+use Parley\Snmp\Mib\Row;
 
 /**
  * tmnxLldpRemManAddrEntry

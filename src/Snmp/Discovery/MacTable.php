@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Exception\TimeoutException;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\MacTableEntry;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VlanType;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VtpVlanState;
-use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qTpFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\Table;
-use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\TlsFdbLocale;
-use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\TlsFdbType;
-use OpenSolutions\Parley\Snmp\Transport\VlanTransport;
+use Parley\Exception\TimeoutException;
+use Parley\Network\Device;
+use Parley\Network\MacTableEntry;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\CiscoVtpMib\VlanType;
+use Parley\Snmp\Mib\CiscoVtpMib\VtpVlanState;
+use Parley\Snmp\Mib\QBridgeMib\Dot1qTpFdbEntry;
+use Parley\Snmp\Mib\Table;
+use Parley\Snmp\Mib\TimetraServMib\TlsFdbLocale;
+use Parley\Snmp\Mib\TimetraServMib\TlsFdbType;
+use Parley\Snmp\Transport\VlanTransport;
 
 /**
  * There are two standard MIBs for this, and vendors do slightly different things with both:

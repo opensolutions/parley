@@ -4,13 +4,13 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityStateEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwFanStatusEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwPwrStatusEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityStateEntry;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwFanStatusEntry;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
+use Parley\Snmp\Mib\HuaweiEntityExtentMib\HwPwrStatusEntry;
 
 /**
  * HUAWEI-ENTITY-EXTENT-MIB

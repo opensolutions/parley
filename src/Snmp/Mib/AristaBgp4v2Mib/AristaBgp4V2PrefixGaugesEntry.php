@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib;
+namespace Parley\Snmp\Mib\AristaBgp4v2Mib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\Row;
 
 /**
  * aristaBgp4V2PrefixGaugesEntry

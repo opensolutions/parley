@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Eapi;
+namespace Parley\Tests\Unit\Eapi;
 
-use OpenSolutions\Parley\Eapi\Client as EapiClient;
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\NetworkInterface;
-use OpenSolutions\Parley\Network\Vlan;
-use OpenSolutions\Parley\Snmp\Client as SnmpClient;
+use Parley\Eapi\Client as EapiClient;
+use Parley\Network\Device;
+use Parley\Network\NetworkInterface;
+use Parley\Network\Vlan;
+use Parley\Snmp\Client as SnmpClient;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

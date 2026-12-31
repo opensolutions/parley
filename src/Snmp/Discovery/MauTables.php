@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfJackEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
-use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauEntry;
-use OpenSolutions\Parley\Snmp\Mib\Table;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\MauMib\IfJackEntry;
+use Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
+use Parley\Snmp\Mib\MauMib\IfMauEntry;
+use Parley\Snmp\Mib\Table;
 
 /**
  * The tables in MAU-MIB, shared so that each column is only requested once

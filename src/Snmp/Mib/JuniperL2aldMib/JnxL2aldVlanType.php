@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\JuniperL2aldMib;
+namespace Parley\Snmp\Mib\JuniperL2aldMib;
 
 /**
  * jnxL2aldVlanType

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Media;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
+use Parley\Network\Media;
+use Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
 
 /**
  * From what a device calls its transceivers, for those which do not support MAU-MIB

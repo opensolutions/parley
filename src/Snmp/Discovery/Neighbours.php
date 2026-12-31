@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Capability;
-use OpenSolutions\Parley\Network\Neighbour;
-use OpenSolutions\Parley\Network\NeighbourProtocol;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\CiscoCdpMib\CdpCacheEntry;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpPortIdSubtype;
-use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpRemEntry;
-use OpenSolutions\Parley\Snmp\Mib\Table;
-use OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
+use Parley\Network\Capability;
+use Parley\Network\Neighbour;
+use Parley\Network\NeighbourProtocol;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\CiscoCdpMib\CdpCacheEntry;
+use Parley\Snmp\Mib\LldpMib\LldpPortIdSubtype;
+use Parley\Snmp\Mib\LldpMib\LldpRemEntry;
+use Parley\Snmp\Mib\Table;
+use Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
 
 /**
  * LLDP is the standard, and CDP is Cisco's

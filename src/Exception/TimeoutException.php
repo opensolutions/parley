@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Exception;
+namespace Parley\Exception;
 
 /**
  * The device did not respond.

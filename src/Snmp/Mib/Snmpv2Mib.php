@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib\SnmpEnableAuthenTraps;
-use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib\SysOREntry;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\Snmpv2Mib\SnmpEnableAuthenTraps;
+use Parley\Snmp\Mib\Snmpv2Mib\SysOREntry;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * SNMPv2-MIB

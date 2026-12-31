@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Mib;
+namespace Parley\Tests\Unit\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib\SnmpEnableAuthenTraps;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\Snmpv2Mib\SnmpEnableAuthenTraps;
 use PHPUnit\Framework\TestCase;
 
 /**

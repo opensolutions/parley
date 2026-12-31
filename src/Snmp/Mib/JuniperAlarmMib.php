@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Mib\JuniperAlarmMib\JnxRedAlarmState;
-use OpenSolutions\Parley\Snmp\Mib\JuniperAlarmMib\JnxYellowAlarmState;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\JuniperAlarmMib\JnxRedAlarmState;
+use Parley\Snmp\Mib\JuniperAlarmMib\JnxYellowAlarmState;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * JUNIPER-ALARM-MIB

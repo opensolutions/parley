@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Discovery;
+namespace Parley\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Duplex;
-use OpenSolutions\Parley\Network\ErrorDetail;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\AristaIfMib\AristaIfEntry;
-use OpenSolutions\Parley\Snmp\Mib\EtherLikeMib\Dot3HCStatsEntry;
-use OpenSolutions\Parley\Snmp\Mib\EtherLikeMib\Dot3StatsDuplexStatus;
-use OpenSolutions\Parley\Snmp\Mib\EtherLikeMib\Dot3StatsEntry;
-use OpenSolutions\Parley\Snmp\Mib\Table;
+use Parley\Network\Duplex;
+use Parley\Network\ErrorDetail;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\AristaIfMib\AristaIfEntry;
+use Parley\Snmp\Mib\EtherLikeMib\Dot3HCStatsEntry;
+use Parley\Snmp\Mib\EtherLikeMib\Dot3StatsDuplexStatus;
+use Parley\Snmp\Mib\EtherLikeMib\Dot3StatsEntry;
+use Parley\Snmp\Mib\Table;
 
 /**
  * What IF-MIB does not have about ports

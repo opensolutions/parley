@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PeerEntry;
-use OpenSolutions\Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PrefixGaugesEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PeerEntry;
+use Parley\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PrefixGaugesEntry;
 
 /**
  * ARISTA-BGP4V2-MIB

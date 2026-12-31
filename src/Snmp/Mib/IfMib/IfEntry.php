@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\IfMib;
+namespace Parley\Snmp\Mib\IfMib;
 
-use OpenSolutions\Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * ifEntry

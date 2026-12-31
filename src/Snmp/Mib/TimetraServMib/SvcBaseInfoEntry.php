@@ -4,15 +4,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraServMib;
+namespace Parley\Snmp\Mib\TimetraServMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\ServiceAdminStatus;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\ServiceOperStatus;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxCreateOrigin;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxEnabledDisabled;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\TimetraTcMib\ServiceAdminStatus;
+use Parley\Snmp\Mib\TimetraTcMib\ServiceOperStatus;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxCreateOrigin;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxEnabledDisabled;
+use Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * svcBaseInfoEntry

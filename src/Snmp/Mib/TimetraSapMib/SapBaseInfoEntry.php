@@ -4,16 +4,16 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\TimetraSapMib;
+namespace Parley\Snmp\Mib\TimetraSapMib;
 
-use OpenSolutions\Parley\Snmp\Mib\Row;
-use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\ServType;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\ServiceAdminStatus;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TAdaptationRule;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TRateType;
-use OpenSolutions\Parley\Snmp\Mib\TimetraTcMib\TmnxBsxAarpServiceRefType;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Mib\Row;
+use Parley\Snmp\Mib\TimetraServMib\ServType;
+use Parley\Snmp\Mib\TimetraTcMib\ServiceAdminStatus;
+use Parley\Snmp\Mib\TimetraTcMib\TAdaptationRule;
+use Parley\Snmp\Mib\TimetraTcMib\TRateType;
+use Parley\Snmp\Mib\TimetraTcMib\TmnxBsxAarpServiceRefType;
+use Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * sapBaseInfoEntry

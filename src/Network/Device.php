@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Network;
+namespace Parley\Network;
 
-use OpenSolutions\Parley\Exception\NoSuchInterfaceException;
+use Parley\Exception\NoSuchInterfaceException;
 
 /**
  * A switch, router, etc.

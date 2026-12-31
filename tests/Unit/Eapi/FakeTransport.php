@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Eapi;
+namespace Parley\Tests\Unit\Eapi;
 
-use OpenSolutions\Parley\Eapi\Exception\CommandException;
-use OpenSolutions\Parley\Eapi\Transport\Transport;
+use Parley\Eapi\Exception\CommandException;
+use Parley\Eapi\Transport\Transport;
 
 final class FakeTransport implements Transport
 {

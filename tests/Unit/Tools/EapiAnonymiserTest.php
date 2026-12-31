@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Tools;
+namespace Parley\Tests\Unit\Tools;
 
-use OpenSolutions\Parley\Tools\EapiAnonymiser;
+use Parley\Tools\EapiAnonymiser;
 use PHPUnit\Framework\TestCase;
 
 final class EapiAnonymiserTest extends TestCase

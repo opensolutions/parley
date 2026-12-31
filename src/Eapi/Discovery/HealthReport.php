@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Eapi\Discovery;
+namespace Parley\Eapi\Discovery;
 
-use OpenSolutions\Parley\Network\HardwarePart;
-use OpenSolutions\Parley\Network\HardwareStatus;
-use OpenSolutions\Parley\Network\HardwareTable;
-use OpenSolutions\Parley\Network\Health;
-use OpenSolutions\Parley\Network\Memory;
-use OpenSolutions\Parley\Network\Processor;
-use OpenSolutions\Parley\Network\Reading;
-use OpenSolutions\Parley\Network\Temperature;
+use Parley\Network\HardwarePart;
+use Parley\Network\HardwareStatus;
+use Parley\Network\HardwareTable;
+use Parley\Network\Health;
+use Parley\Network\Memory;
+use Parley\Network\Processor;
+use Parley\Network\Reading;
+use Parley\Network\Temperature;
 
 /**
  * @internal

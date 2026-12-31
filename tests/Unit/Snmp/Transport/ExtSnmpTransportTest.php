@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Transport;
+namespace Parley\Tests\Unit\Snmp\Transport;
 
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Security\Priv;
+use Parley\Snmp\Client;
+use Parley\Snmp\Security\Priv;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

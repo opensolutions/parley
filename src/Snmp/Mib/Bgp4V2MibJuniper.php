@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PeerEntry;
-use OpenSolutions\Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PrefixCountersEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PeerEntry;
+use Parley\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PrefixCountersEntry;
 
 /**
  * BGP4-V2-MIB-JUNIPER

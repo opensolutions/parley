@@ -4,18 +4,18 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dBaseType;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dStaticEntry;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dStpProtocolSpecification;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
-use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dTpPortEntry;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Type\TimeTicks;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\BridgeMib\Dot1dBasePortEntry;
+use Parley\Snmp\Mib\BridgeMib\Dot1dBaseType;
+use Parley\Snmp\Mib\BridgeMib\Dot1dStaticEntry;
+use Parley\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
+use Parley\Snmp\Mib\BridgeMib\Dot1dStpProtocolSpecification;
+use Parley\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
+use Parley\Snmp\Mib\BridgeMib\Dot1dTpPortEntry;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\TimeTicks;
 
 /**
  * BRIDGE-MIB

@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib;
+namespace Parley\Snmp\Mib\HuaweiL2ifMib;
 
 /**
  * hwL2IfQinqVlanTransMissDrop

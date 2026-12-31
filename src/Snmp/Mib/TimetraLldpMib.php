@@ -4,11 +4,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
-use OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemManAddrEntry;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
+use Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemManAddrEntry;
 
 /**
  * TIMETRA-LLDP-MIB

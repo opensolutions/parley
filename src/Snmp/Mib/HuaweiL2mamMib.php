@@ -4,12 +4,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib;
+namespace Parley\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2mamMib\HwCfgMacAddrQueryEntry;
-use OpenSolutions\Parley\Snmp\Mib\HuaweiL2mamMib\HwdbDynFdbEntry;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\HuaweiL2mamMib\HwCfgMacAddrQueryEntry;
+use Parley\Snmp\Mib\HuaweiL2mamMib\HwdbDynFdbEntry;
+use Parley\Snmp\Type\PhysAddress;
 
 /**
  * HUAWEI-L2MAM-MIB

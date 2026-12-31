@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Discovery;
+namespace Parley\Tests\Unit\Snmp\Discovery;
 
-use OpenSolutions\Parley\Network\Device;
-use OpenSolutions\Parley\Network\Lane;
-use OpenSolutions\Parley\Network\ReadingStatus;
-use OpenSolutions\Parley\Network\Transceiver;
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\CiscoEntitySensorMib\EntSensorThresholdEntry;
-use OpenSolutions\Parley\Snmp\Mib\CiscoEntitySensorMib\EntSensorValueEntry;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntAliasMappingEntry;
-use OpenSolutions\Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
-use OpenSolutions\Parley\Snmp\Mib\EntitySensorMib\EntPhySensorEntry;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
-use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Value;
-use OpenSolutions\Parley\Snmp\ValueType;
+use Parley\Network\Device;
+use Parley\Network\Lane;
+use Parley\Network\ReadingStatus;
+use Parley\Network\Transceiver;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\CiscoEntitySensorMib\EntSensorThresholdEntry;
+use Parley\Snmp\Mib\CiscoEntitySensorMib\EntSensorValueEntry;
+use Parley\Snmp\Mib\EntityMib\EntAliasMappingEntry;
+use Parley\Snmp\Mib\EntityMib\EntPhysicalEntry;
+use Parley\Snmp\Mib\EntitySensorMib\EntPhySensorEntry;
+use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
+use Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Value;
+use Parley\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
 /**

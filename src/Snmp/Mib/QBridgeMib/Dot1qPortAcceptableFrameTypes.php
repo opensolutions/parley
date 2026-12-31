@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\QBridgeMib;
+namespace Parley\Snmp\Mib\QBridgeMib;
 
 /**
  * dot1qPortAcceptableFrameTypes

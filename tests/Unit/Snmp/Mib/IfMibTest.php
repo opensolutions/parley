@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Tests\Unit\Snmp\Mib;
+namespace Parley\Tests\Unit\Snmp\Mib;
 
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
-use OpenSolutions\Parley\Snmp\Mib\IfMib;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfOperStatus;
-use OpenSolutions\Parley\Snmp\Mib\IfMib\IfRcvAddressType;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Snmp\Type\PhysAddress;
-use OpenSolutions\Parley\Snmp\Type\RowStatus;
+use Parley\Snmp\Client;
+use Parley\Snmp\Exception\NoSuchRowException;
+use Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
+use Parley\Snmp\Mib\IfMib;
+use Parley\Snmp\Mib\IfMib\IfOperStatus;
+use Parley\Snmp\Mib\IfMib\IfRcvAddressType;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Snmp\Type\PhysAddress;
+use Parley\Snmp\Type\RowStatus;
 use PHPUnit\Framework\TestCase;
 
 /**

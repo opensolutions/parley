@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\HuaweiL2vlanMib;
+namespace Parley\Snmp\Mib\HuaweiL2vlanMib;
 
 /**
  * hwL2VlanCreateStatus

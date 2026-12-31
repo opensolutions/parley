@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Parley\Snmp\Mib\ExtremePortMib;
+namespace Parley\Snmp\Mib\ExtremePortMib;
 
 /**
  * extremePortLoadshare2AggControlType

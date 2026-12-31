@@ -21,12 +21,12 @@
 
 declare(strict_types=1);
 
-use OpenSolutions\Parley\Snmp\Client;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VlanType;
-use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VtpVlanState;
-use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib;
-use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Parley\Tools\Anonymiser;
+use Parley\Snmp\Client;
+use Parley\Snmp\Mib\CiscoVtpMib\VlanType;
+use Parley\Snmp\Mib\CiscoVtpMib\VtpVlanState;
+use Parley\Snmp\Mib\Snmpv2Mib;
+use Parley\Snmp\Transport\ReplayTransport;
+use Parley\Tools\Anonymiser;
 
 require __DIR__ . '/../vendor/autoload.php';
 
