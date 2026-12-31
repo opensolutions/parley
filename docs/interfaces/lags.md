@@ -23,6 +23,28 @@ foreach ($switch->unattachedLagPorts as $if) {
 
 They could be down, or the other end might not be set up for it. This only works with LACP, and not on Extreme.
 
+## LACP
+
+`$if->lacp` is how a port is getting on with the other end. It is `null` for a port in a static LAG, or in none.
+
+<<< @/examples/port-errors.php#lacp{php}
+
+<<< @/examples/port-errors.txt#lacp{txt}
+
+`ours` is what this end says and `theirs` is what the other end last said. Each has:
+
+| Property | |
+|---|---|
+| `isActive` | It starts the conversation. At least one end has to. |
+| `isFast` | It asks to hear from the other end every second, rather than every 30 seconds |
+| `isSynchronised` | It has put the port in the right LAG |
+| `isCollecting`, `isDistributing` | It is accepting, and sending, packets |
+| `isDefaulted` | It has heard nothing from the other end |
+| `isExpired` | It has stopped hearing from the other end |
+
+`isWorking()` is whether both ends are using the port. There are also `partner`, which is the MAC address of the other end, `partnerKey`,
+`partnerPort`, `pdusReceived` and `pdusSent`.
+
 ## Differences that you can see
 
 We hide nearly all of how vendors differ here, but not:

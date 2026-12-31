@@ -71,6 +71,14 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Monitoring',
+        collapsed: false,
+        items: [
+          { text: 'What is wrong', link: '/monitoring/problems' },
+          { text: 'Rates and graphs', link: '/monitoring/rates' },
+        ],
+      },
+      {
         text: 'Going further',
         collapsed: false,
         items: [

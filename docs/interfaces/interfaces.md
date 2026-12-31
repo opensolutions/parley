@@ -21,6 +21,11 @@ always a name.
 | `lastChange` | When it last went up or down, to within a second or so and in PHP's default timezone |
 | `speed` | In Mbps |
 | `mtu` | |
+| `duplex` | `Duplex::Full` or `Duplex::Half` |
+| `statusChanges` | How often it has gone up or down since the device started. Arista only. |
+| `queues` | See [below](#queues) |
+| `errorDisabledReason` | See [below](#disabled-by-the-device) |
+| `lag`, `lacp` | See [LAGs](/interfaces/lags) |
 | `macAddress` | 00:1b:2c:3d:4e:5f |
 | `media`, `transceiver` | See [transceivers](/hardware/transceivers) |
 | `untaggedVlan`, `taggedVlans` | See [VLANs](/switching/vlans) |
@@ -73,11 +78,54 @@ Each of these has an `in` and an `out`, such as `inOctets` and `outOctets`:
 
 `Octets`, `UnicastPackets`, `MulticastPackets`, `BroadcastPackets`, `Errors`, `Discards`
 
-These are totals since the device started counting. For a rate, ask twice and divide the difference by the time between, calling
-`$client->device()` again to get the new values.
+These are totals since the device started counting. For how busy an interface is, see [rates](/monitoring/rates).
 
 Traffic counters are 64 bit if the device has them. Otherwise they are 32 bit, which wraps in 34 seconds at 1 Gbps.
 
 ::: tip Very large counters are strings
 PHP's integers only go to half of what a 64 bit counter can hold. Those above that are numeric strings, for use with `bcmath` or `gmp`.
 :::
+
+## Errors
+
+`inErrors` is how many packets were bad, and `errorDetail` is what was wrong with them:
+
+<<< @/examples/port-errors.php#errors{php}
+
+<<< @/examples/port-errors.txt#errors{txt}
+
+| Property | | Usual cause |
+|---|---|---|
+| `fcs` | The wrong checksum | A cable, a connector or a transceiver |
+| `symbol` | The signal was not valid | The same |
+| `alignment` | Not a whole number of bytes | The same |
+| `tooLong` | Over the maximum size | A different MTU at the other end |
+| `lateCollisions` | | Half duplex at only one end |
+| `internalIn`, `internalOut` | Any others | |
+
+A few since the device started are normal. What matters is whether there are more than there were, so look again later.
+
+## Queues
+
+`outDiscards` is how many packets an interface has dropped, usually due to congestion. `queues` is which queue they were in, for Arista and
+Juniper:
+
+<<< @/examples/port-errors.php#queues{php}
+
+<<< @/examples/port-errors.txt#queues{txt}
+
+Each also has `packets` and `octets`, which are those sent, and `droppedOctets`. With Arista the `name` is `unicast` or `multicast`. With
+Juniper it is the forwarding class.
+
+## Disabled by the device
+
+A switch can disable a port itself, such as for a loop. `errorDisabledReason` is why, in the vendor's own words, and is `null` if it has
+not:
+
+```php
+if ($if->errorDisabledReason !== null) {
+    echo "{$if->name} was disabled due to {$if->errorDisabledReason}\n";
+}
+```
+
+This is only for Arista and Cisco, and we have not yet seen it on a real device with a port in this state.

@@ -85,7 +85,7 @@ final class Device
         get => $this->source->spanningTree($this);
     }
 
-    /** Temperatures, fans, power supplies, processors and memory */
+    /** Temperatures, fans, power supplies, processors, memory, alarms and hardware tables */
     public Health $health {
         get => $this->source->health();
     }
@@ -93,6 +93,11 @@ final class Device
     /** Null if the device does not have BGP, or does not say */
     public ?Bgp $bgp {
         get => $this->source->bgp();
+    }
+
+    /** Null if the device does not say */
+    public ?ConfigChange $lastConfigChange {
+        get => $this->source->lastConfigChange();
     }
 
     /** @var array<int, NetworkInterface|null> By ifIndex. Those requested on their own, or null if there is no such interface. */
@@ -152,6 +157,21 @@ final class Device
     public function macTableFor(int $vlan): array
     {
         return $this->source->macTable($this, $vlan);
+    }
+
+    /**
+     * Everything that we can see is wrong: failed hardware, alarms, temperatures, hardware tables which are nearly full, ports which
+     * the device has disabled, transceivers outside of their limits, LAGs with ports missing, half duplex and BGP sessions which are
+     * down. Anything that is shut down in the device's config is left out.
+     *
+     * A port which is down is not here unless it is part of a LAG, as we do not know if it should be up. For those see
+     * $interfaces->enabled(). This needs a lot from the device, and so can be slow.
+     *
+     * @return list<Problem>
+     */
+    public function problems(): array
+    {
+        return Problems::find($this);
     }
 
     /**

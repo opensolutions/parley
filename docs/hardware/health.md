@@ -13,6 +13,8 @@
 | `powerSupplies` | A `name` and a `status` |
 | `processors` | A `name` and a `load`, which is a percentage. It is over the last minute if the device has that. |
 | `memory` | A `name`, `used` and `total` in bytes, and `percentUsed` |
+| `alarms` | See [below](#alarms) |
+| `tables` | See [below](#hardware-tables) |
 
 Names are the vendor's own. Each of these is an empty list if the device does not say.
 
@@ -31,4 +33,38 @@ An empty slot for a second power supply is usually on purpose, and so `problems(
 two that work, count those which are `HardwareStatus::Ok`.
 :::
 
-This also does not include temperatures. If the device has limits for them, use the `status` of the reading.
+This is only fans and power supplies. For temperatures, and everything else that is wrong with the device, use
+[`$switch->problems()`](/monitoring/problems).
+
+## Alarms
+
+Juniper switches and routers have a light on the front for alarms, which this is:
+
+```php
+foreach ($switch->health->alarms as $alarm) {
+    echo "{$alarm->count} {$alarm->severity->value} since {$alarm->since?->format('Y-m-d H:i')}\n";
+}
+```
+
+A yellow, or minor, alarm is `Severity::Warning` and a red, or major, one is `Severity::Critical`. Junos does not say over SNMP what they
+are about: use `show chassis alarms` for that.
+
+## Hardware tables
+
+A switch keeps MAC addresses, routes, access lists, etc. in tables in its chips. If one of these fills up then new entries may not work,
+or may be slow, and there is often little else to show why. Arista says how full each is:
+
+<<< @/examples/port-errors.php#tables{php}
+
+<<< @/examples/port-errors.txt#tables{txt}
+
+| Property | |
+|---|---|
+| `name` | The table, in Arista's own words |
+| `feature` | What is using it, or `null` for everything that does |
+| `part` | Which chip, if each has its own |
+| `used`, `free` | Entries. Features which share a table also share what is free. |
+| `percentUsed` | |
+| `highest` | The most that have been used at any time |
+
+[`$switch->problems()`](/monitoring/problems) has any which are at least 80% full.

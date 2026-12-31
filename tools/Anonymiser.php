@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace OpenSolutions\Parley\Tools;
 
 use OpenSolutions\Parley\Network\Neighbour;
+use OpenSolutions\Parley\Snmp\Mib\AristaIfMib\AristaIfEntry;
+use OpenSolutions\Parley\Snmp\Mib\AristaQueueMib\AristaEgressQueueEntry;
 use OpenSolutions\Parley\Snmp\Mib\BridgeMib;
 use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
 use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
@@ -25,6 +27,8 @@ use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortListEntry;
 use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
 use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
 use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
+use OpenSolutions\Parley\Snmp\Mib\JuniperCfgmgmtMib;
+use OpenSolutions\Parley\Snmp\Mib\JuniperCosMib\JnxCosQstatEntry;
 use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpRemEntry;
 use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
 use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauEntry;
@@ -52,7 +56,32 @@ final class Anonymiser
         '1.3.6.1.2.1.31.1.2',       // interface stack
         '1.3.6.1.2.1.26',           // MAU-MIB
         '1.2.840.10006.300.43',     // IEEE8023-LAG-MIB
+        '1.3.6.1.2.1.10.7.2',       // EtherLike-MIB: errors and duplex
+        '1.3.6.1.2.1.10.7.11',      // EtherLike-MIB: the same errors in 64 bits
         '1.3.6.1.6.3.10.2.1',       // SNMP engine
+        '1.3.6.1.4.1.30065.3.6.1.2.1.4', // ARISTA-QUEUE-MIB: sent and dropped
+        '1.3.6.1.4.1.30065.3.6.1.2.1.5',
+        '1.3.6.1.4.1.30065.3.6.1.2.1.6',
+        '1.3.6.1.4.1.30065.3.6.1.2.1.7',
+        '1.3.6.1.4.1.30065.3.9.1.1.1', // ARISTA-CONFIG-MAN-MIB: when it last changed
+        '1.3.6.1.4.1.30065.3.9.1.1.2.1.2', // ARISTA-CONFIG-MAN-MIB: the time, source and destination of each change
+        '1.3.6.1.4.1.30065.3.9.1.1.2.1.4',
+        '1.3.6.1.4.1.30065.3.9.1.1.2.1.5',
+        '1.3.6.1.4.1.30065.3.15.1', // ARISTA-IF-MIB
+        '1.3.6.1.4.1.30065.3.22.1', // ARISTA-HARDWARE-UTILIZATION-MIB
+        '1.3.6.1.4.1.9.9.43.1.1.1', // CISCO-CONFIG-MAN-MIB: when it last changed
+        '1.3.6.1.4.1.9.9.43.1.1.2',
+        '1.3.6.1.4.1.9.9.43.1.1.3',
+        '1.3.6.1.4.1.9.9.548.1.3.1', // CISCO-ERR-DISABLE-MIB
+        '1.3.6.1.4.1.2636.3.4.2',   // JUNIPER-ALARM-MIB
+        self::JUNIPER_CLASSES,      // JUNIPER-COS-MIB: the names of queues
+        '1.3.6.1.4.1.2636.3.15.4.1.7', // JUNIPER-COS-MIB: sent and dropped
+        '1.3.6.1.4.1.2636.3.15.4.1.9',
+        '1.3.6.1.4.1.2636.3.15.4.1.53',
+        '1.3.6.1.4.1.2636.3.15.4.1.55',
+        '1.3.6.1.4.1.2636.3.18.1.2', // JUNIPER-CFGMGMT-MIB: the last change
+        '1.3.6.1.4.1.2636.3.18.1.4',
+        '1.3.6.1.4.1.2636.3.18.1.5',
         '1.3.6.1.4.1.9.9.98.1.1.1', // CISCO-PAGP-MIB
         '1.3.6.1.4.1.1916.1.4.3',   // EXTREME-PORT-MIB's LAGs
         '1.3.6.1.4.1.1916.1.4.13.1', // EXTREME-PORT-MIB's transceivers
@@ -146,6 +175,7 @@ final class Anonymiser
         '1.3.6.1.4.1.2011.5.25.31.1.1.3.1.25', // hwEntityOpticalVenderPn
         '1.3.6.1.4.1.1916.1.4.13.1.1.1', // extremePortMauType
         '1.3.6.1.4.1.1916.1.4.13.1.1.2', // extremePortMauVendorName
+        '1.3.6.1.4.1.30065.3.15.1.1.1.10', // aristaIfErrDisabledReason
     ];
 
     /** The names of VLANs, and of neighbours' interfaces. Any words which are not usual in the name of an interface are replaced. */
@@ -194,6 +224,12 @@ final class Anonymiser
 
     /** After the address in the index are the VLAN and the name of any virtual switch, which is usually 0 */
     private const string HUAWEI_MACS = '1.3.6.1.4.1.2011.5.25.42.2.1.3.1';
+
+    /** jnxCosFcQueueNr, which has the name of a forwarding class in its index */
+    private const string JUNIPER_CLASSES = '1.3.6.1.4.1.2636.3.15.2.1.2';
+
+    /** Those which are there by default. Any others are from the device's config. */
+    private const array DEFAULT_CLASSES = ['best-effort', 'expedited-forwarding', 'assured-forwarding', 'network-control', 'fcoe', 'no-loss', 'mcast'];
 
     /** hrStorageDescr, which also has the names of file systems */
     private const string STORAGE = '1.3.6.1.2.1.25.2.3.1.3';
@@ -252,6 +288,7 @@ final class Anonymiser
             self::instance(Snmpv2Mib::OBJECTS['sysName']) => self::NAME,
             self::instance(Snmpv2Mib::OBJECTS['sysContact']) => 'noc@example.com',
             self::instance(Snmpv2Mib::OBJECTS['sysLocation']) => 'Location',
+            self::instance(JuniperCfgmgmtMib::OBJECTS['jnxCmCfgChgLatestUser']) => 'user1',
             self::instance(SnmpFrameworkMib::OBJECTS['snmpEngineID']) => "\x80\x00\x00\x00\x04" . self::NAME,
         ];
 
@@ -263,6 +300,13 @@ final class Anonymiser
             // those of a virtual switch have its name in the OID
             if (self::isIn($oid, [self::HUAWEI_MACS]) && !str_ends_with($oid, '.1.48')) {
                 continue;
+            }
+
+            if (self::isIn($oid, [self::JUNIPER_CLASSES])) {
+                $name = implode('', array_map(fn (string $id) => chr((int) $id), array_slice(explode('.', $oid), substr_count(self::JUNIPER_CLASSES, '.') + 2)));
+                if (!in_array($name, self::DEFAULT_CLASSES, true)) {
+                    continue;
+                }
             }
 
             $text = $value->type === ValueType::OctetString ? (string) $value->raw : null;
@@ -440,7 +484,18 @@ final class Anonymiser
             ARRAY_FILTER_USE_KEY,
         );
 
-        return [...array_values($columns), ExtremePortCongestionStatsEntry::COLUMNS['pkts']];
+        return [
+            ...array_values($columns),
+            ExtremePortCongestionStatsEntry::COLUMNS['pkts'],
+            AristaEgressQueueEntry::COLUMNS['queuePkts'],
+            AristaEgressQueueEntry::COLUMNS['queueBytes'],
+            JnxCosQstatEntry::COLUMNS['txedPkts'],
+            JnxCosQstatEntry::COLUMNS['txedBytes'],
+            AristaIfEntry::COLUMNS['inPktRate'],
+            AristaIfEntry::COLUMNS['outPktRate'],
+            AristaIfEntry::COLUMNS['inOctetRate'],
+            AristaIfEntry::COLUMNS['outOctetRate'],
+        ];
     }
 
     /** @return list<string> */

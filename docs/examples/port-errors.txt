@@ -1,0 +1,23 @@
+// #region errors
+7 with the wrong checksum
+1 with an invalid signal
+0 too long
+Duplex: full
+Up or down 8 times
+// #endregion errors
+
+// #region lacp
+Working
+The other end is 02:00:00:00:00:94
+We ask for fast, and they ask for slow
+// #endregion lacp
+
+// #region queues
+Queue 1 (unicast) dropped 415732350 packets
+// #endregion queues
+
+// #region tables
+EEDB for Resource1: 33.3% (16384 used, 32768 free)
+InLIF for TunnelTermination: 12.5% (32 used, 224 free)
+FecLevel3 for everything: 7.8% (4099 used, 48329 free)
+// #endregion tables

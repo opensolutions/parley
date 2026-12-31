@@ -1,0 +1,9 @@
+// #region all
+[warning] The device has a warning alarm
+[warning] xe-0/0/23: light received is -0.59 dBm
+// #endregion all
+
+// #region filter
+0 are critical
+Check the light on xe-0/0/23
+// #endregion filter

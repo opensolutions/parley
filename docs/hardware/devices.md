@@ -38,6 +38,28 @@ for 68 years, and `$client->engine()->boots` is how many times the agent has sta
 
 The [vendors](/reference/vendors) page has those that we know.
 
+## Changes to its config
+
+`$switch->lastConfigChange` is when its config was last changed, which is useful to know when to back it up:
+
+```php
+$change = $switch->lastConfigChange;
+
+echo "Changed {$change?->time?->format('Y-m-d H:i')} by {$change?->user}\n";
+
+if ($change?->isSaved === false) {
+    echo "This would be lost if the device restarted\n";
+}
+```
+
+| | Arista | Juniper | Cisco |
+|---|---|---|---|
+| `time` | ✓ | ✓ | ✓ |
+| `user` | `null` | ✓ | `null` |
+| `isSaved` | `true`, or `null` if we do not know | Always `true`, as a commit saves it | ✓ |
+
+For any other vendor `lastConfigChange` is `null`.
+
 ## Everything else
 
 | | |
@@ -46,9 +68,11 @@ The [vendors](/reference/vendors) page has those that we know.
 | `$switch->interface('Gi0/1')` | One of them, by name or ifIndex |
 | `$switch->findInterface('Gi0/1')` | The same, but `null` if there is no such interface |
 | `$switch->lags`, `unattachedLagPorts` | [LAGs](/interfaces/lags) |
-| `$switch->health` | [Temperatures, fans, power supplies, processors and memory](/hardware/health) |
+| `$switch->health` | [Temperatures, fans, power supplies, processors, memory, alarms and hardware tables](/hardware/health) |
 | `$switch->vlans` | [VLANs](/switching/vlans) |
 | `$switch->macTable`, `macTableFor()` | [MAC addresses](/switching/mac-addresses) |
 | `$switch->spanningTree` | [Spanning tree](/switching/spanning-tree) |
 | `$switch->arpTable` | [ARP](/routing/ip-addresses#arp) |
 | `$switch->bgp` | [BGP](/routing/bgp) |
+| `$switch->lastConfigChange` | [Changes to its config](#changes-to-its-config) |
+| `$switch->problems()` | [What is wrong](/monitoring/problems) |

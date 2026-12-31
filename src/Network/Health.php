@@ -15,6 +15,8 @@ final readonly class Health
      * @param list<HardwarePart> $powerSupplies
      * @param list<Processor> $processors
      * @param list<Memory> $memory
+     * @param list<Alarm> $alarms
+     * @param list<HardwareTable> $tables
      */
     public function __construct(
         public array $temperatures = [],
@@ -22,12 +24,14 @@ final readonly class Health
         public array $powerSupplies = [],
         public array $processors = [],
         public array $memory = [],
+        public array $alarms = [],
+        public array $tables = [],
     ) {
     }
 
     /**
      * Fans and power supplies which have failed or have a warning. Those which are off or absent are not included, as that can be
-     * on purpose.
+     * on purpose. For everything that is wrong with the device see Device::problems().
      *
      * @return list<HardwarePart>
      */

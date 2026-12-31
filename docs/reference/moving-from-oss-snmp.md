@@ -45,7 +45,7 @@ Here, `$host` is the old `SNMP` object, `$client` is the new `Client` and `$swit
 | `mtus()` | `mtu` |
 | `physAddresses()` | `macAddress` ⚠️ with colons |
 | `lastChanges(true)` | `lastChange` ⚠️ a `DateTimeImmutable`, not a Unix time |
-| `hcInOctets()`, `inOctets()` | `inOctets`, which is 64 bit if the device has it |
+| `hcInOctets()`, `inOctets()` | `inOctets`, which is 64 bit if the device has it. See also [rates](/monitoring/rates). |
 
 For an array by ifIndex, as before:
 

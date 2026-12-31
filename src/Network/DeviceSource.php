@@ -82,6 +82,11 @@ interface DeviceSource
     public function health(): Health;
 
     /**
+     * Null if the device does not say
+     */
+    public function lastConfigChange(): ?ConfigChange;
+
+    /**
      * Null if the device does not have BGP, or does not say
      */
     public function bgp(): ?Bgp;

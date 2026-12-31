@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace OpenSolutions\Parley\Tests\Unit\Network;
 
 use OpenSolutions\Parley\Network\Device;
+use OpenSolutions\Parley\Network\Duplex;
 use OpenSolutions\Parley\Network\HardwareStatus;
+use OpenSolutions\Parley\Network\HardwareTable;
 use OpenSolutions\Parley\Network\MacTableEntry;
 use OpenSolutions\Parley\Network\NetworkInterface;
 use OpenSolutions\Parley\Network\ReadingStatus;
@@ -60,6 +62,52 @@ final class RecordingsTest extends TestCase
         // the laser has failed
         self::assertSame([[1, -33.98, -22.76, 0.0]], self::lanes($device->interface('Ethernet8')));
         self::assertSame(ReadingStatus::Alarm, $device->interface('Ethernet8')->transceiver?->lanes[0]->rxPower?->status);
+    }
+
+    /**
+     * This has everything that we ask for, other than addresses
+     */
+    public function testArista7280Cr3a(): void
+    {
+        $device = self::device('arista-7280cr3a');
+
+        self::assertSame(['Arista', 'DCS-7280CR3A-24D12', 'EOS', '4.35.7M'], [$device->platform->vendor, $device->platform->model, $device->platform->os, $device->platform->osVersion]);
+        self::assertSame(['physical' => 37, 'lag' => 8, 'loopback' => 1, 'tunnel' => 1], self::kinds($device));
+        self::assertSame(['Ethernet5/1', 'Ethernet7/1', 'Ethernet11/1'], self::lags($device)['Port-Channel3']);
+
+        $if = $device->interface('Ethernet13/1');
+        self::assertSame([7, 1, 0], [$if->errorDetail?->fcs, $if->errorDetail?->symbol, $if->errorDetail?->tooLong]);
+        self::assertSame(Duplex::Full, $if->duplex);
+        self::assertSame(8, $if->statusChanges);
+        self::assertNull($if->errorDisabledReason);
+        self::assertTrue($if->counters->is64Bit);
+
+        // this end asks for fast, but the other does not
+        $lacp = $device->interface('Ethernet1/1')->lacp;
+        self::assertTrue($lacp?->isWorking());
+        self::assertSame([true, false], [$lacp->ours->isFast, $lacp->theirs->isFast]);
+        self::assertSame([379, 313, 6111266, 203907], [$lacp->partnerKey, $lacp->partnerPort, $lacp->pdusReceived, $lacp->pdusSent]);
+        self::assertNull($device->interface('Ethernet19/1')->lacp, 'Not in a LAG');
+
+        self::assertSame([[1, -1.34, 1.78, 44.16], [2, -0.57, 2.22, 44.16], [3, -0.26, 2.08, 43.08], [4, -0.4, 1.94, 43.08]], self::lanes($device->interface('Ethernet1/1')));
+        self::assertCount(42, $device->health->temperatures);
+        self::assertSame(7687, $device->health->fans[0]->speed);
+        self::assertSame([HardwareStatus::Ok, HardwareStatus::Ok], array_column($device->health->powerSupplies, 'status'));
+
+        $queues = $device->interface('Ethernet19/1')->queues;
+        self::assertCount(16, $queues);
+        self::assertSame([1, 'unicast', 415732350], [$queues[1]->number, $queues[1]->name, $queues[1]->droppedPackets]);
+
+        self::assertCount(113, $device->health->tables);
+        $table = array_find($device->health->tables, fn (HardwareTable $table) => $table->feature === 'TunnelTermination');
+        self::assertSame(['InLIF', 32, 224, 32, 12.5], [$table?->name, $table?->used, $table?->free, $table?->highest, $table?->percentUsed]);
+        self::assertNotNull($device->lastConfigChange?->time);
+
+        self::assertSame([1, 10, 30, 70, 999, 3074, 3075, 3076], array_keys($device->vlans));
+        self::assertCount(8, $device->vlans[10]->untagged);
+        self::assertSame(126, self::macs($device->macTable)['Vxlan1']);
+        self::assertSame(['neighbour1', 'Ethernet51/1'], [$device->interface('Ethernet19/1')->neighbours[0]->name, $device->interface('Ethernet19/1')->neighbours[0]->port]);
+        self::assertSame([], $device->problems());
     }
 
     /**
@@ -193,6 +241,17 @@ final class RecordingsTest extends TestCase
         self::assertTrue($device->interface('ge-0/0/2')->canHaveTransceiver);
         self::assertSame([], $device->interface('ge-0/0/2')->transceiver?->lanes);
         self::assertNull($device->interface('ge-0/0/2')->transceiver->temperature);
+
+        // which the transceiver and the front of the switch both say
+        self::assertSame(
+            ['The device has a warning alarm', 'xe-0/0/23: light received is -0.59 dBm'],
+            array_map(strval(...), $device->problems()),
+        );
+        self::assertSame(1445496, $device->interface('ge-0/0/3')->errorDetail?->tooLong);
+        self::assertTrue($device->interface('xe-0/0/15')->lacp?->isWorking(), 'These are from its units');
+        self::assertNull($device->interface('et-0/0/26')->lacp, 'A static LAG');
+        self::assertSame('user1', $device->lastConfigChange?->user);
+        self::assertSame(['best-effort', 273706533], [$device->interface('ge-0/0/3')->queues[0]->name, $device->interface('ge-0/0/3')->queues[0]->droppedPackets]);
 
         $health = $device->health;
         self::assertSame([25, 25], array_column($health->processors, 'load'));

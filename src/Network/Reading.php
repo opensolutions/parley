@@ -6,6 +6,8 @@ namespace OpenSolutions\Parley\Network;
 
 /**
  * A measurement and, if the device has them, its limits. All are in the same unit.
+ *
+ * Some devices have zero, or anything else, for limits that they do not have. Those which contradict each other are null here.
  */
 final readonly class Reading implements \Stringable
 {
@@ -15,14 +17,30 @@ final readonly class Reading implements \Stringable
     /** Null if there are no limits */
     public ?ReadingStatus $status;
 
+    public ?float $lowAlarm;
+    public ?float $lowWarning;
+    public ?float $highWarning;
+    public ?float $highAlarm;
+
     public function __construct(
         public float $value,
         public string $unit,
-        public ?float $lowAlarm = null,
-        public ?float $lowWarning = null,
-        public ?float $highWarning = null,
-        public ?float $highAlarm = null,
+        ?float $lowAlarm = null,
+        ?float $lowWarning = null,
+        ?float $highWarning = null,
+        ?float $highAlarm = null,
     ) {
+        $areInOrder = fn (?float $low, ?float $high) => $low === null || $high === null || $low < $high;
+        $areWarningsUsable = $areInOrder($lowWarning, $highWarning);
+        // if the warnings are nonsense then the alarms may be too
+        $areAlarmsUsable = $areInOrder($lowAlarm, $highAlarm)
+            && ($areWarningsUsable || $areInOrder($lowAlarm, $lowWarning) || $lowAlarm === $lowWarning);
+
+        $this->lowAlarm = $lowAlarm = $areAlarmsUsable ? $lowAlarm : null;
+        $this->highAlarm = $highAlarm = $areAlarmsUsable ? $highAlarm : null;
+        $this->lowWarning = $lowWarning = $areWarningsUsable ? $lowWarning : null;
+        $this->highWarning = $highWarning = $areWarningsUsable ? $highWarning : null;
+
         $this->status = match (true) {
             ($lowAlarm ?? $lowWarning ?? $highWarning ?? $highAlarm) === null => null,
             $lowAlarm !== null && $value <= $lowAlarm, $highAlarm !== null && $value >= $highAlarm => ReadingStatus::Alarm,

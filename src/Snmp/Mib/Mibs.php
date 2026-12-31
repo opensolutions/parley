@@ -47,6 +47,11 @@ final readonly class Mibs
         return new ExtremePortMib($this->transport);
     }
 
+    public function etherLikeMib(): EtherLikeMib
+    {
+        return new EtherLikeMib($this->transport);
+    }
+
     public function entityMib(): EntityMib
     {
         return new EntityMib($this->transport);
@@ -112,6 +117,26 @@ final readonly class Mibs
         return new AristaBgp4v2Mib($this->transport);
     }
 
+    public function aristaConfigManMib(): AristaConfigManMib
+    {
+        return new AristaConfigManMib($this->transport);
+    }
+
+    public function aristaHardwareUtilizationMib(): AristaHardwareUtilizationMib
+    {
+        return new AristaHardwareUtilizationMib($this->transport);
+    }
+
+    public function aristaIfMib(): AristaIfMib
+    {
+        return new AristaIfMib($this->transport);
+    }
+
+    public function aristaQueueMib(): AristaQueueMib
+    {
+        return new AristaQueueMib($this->transport);
+    }
+
     public function ciscoBgp4Mib(): CiscoBgp4Mib
     {
         return new CiscoBgp4Mib($this->transport);
@@ -120,6 +145,16 @@ final readonly class Mibs
     public function ciscoCdpMib(): CiscoCdpMib
     {
         return new CiscoCdpMib($this->transport);
+    }
+
+    public function ciscoConfigManMib(): CiscoConfigManMib
+    {
+        return new CiscoConfigManMib($this->transport);
+    }
+
+    public function ciscoErrDisableMib(): CiscoErrDisableMib
+    {
+        return new CiscoErrDisableMib($this->transport);
     }
 
     public function ciscoEnhancedMempoolMib(): CiscoEnhancedMempoolMib
@@ -265,6 +300,21 @@ final readonly class Mibs
     public function foundrySnAgentMib(): FoundrySnAgentMib
     {
         return new FoundrySnAgentMib($this->transport);
+    }
+
+    public function juniperAlarmMib(): JuniperAlarmMib
+    {
+        return new JuniperAlarmMib($this->transport);
+    }
+
+    public function juniperCfgmgmtMib(): JuniperCfgmgmtMib
+    {
+        return new JuniperCfgmgmtMib($this->transport);
+    }
+
+    public function juniperCosMib(): JuniperCosMib
+    {
+        return new JuniperCosMib($this->transport);
     }
 
     public function juniperMib(): JuniperMib

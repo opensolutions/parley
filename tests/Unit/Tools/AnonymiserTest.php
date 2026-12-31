@@ -37,6 +37,11 @@ final class AnonymiserTest extends TestCase
             '1.2.840.10006.300.43.1.2.1.1.3.1' => $string(self::MAC),
             '1.2.840.10006.300.43.1.2.1.1.13.1' => new Value(ValueType::Integer, 100),
             '1.2.840.10006.300.43.1.2.1.1.21.1' => $string("\xBC"),
+            '1.3.6.1.4.1.2636.3.18.1.5.0' => $string('secret person'),
+            // the name of a queue is in these: secret, and best-effort
+            '1.3.6.1.4.1.2636.3.15.2.1.2.6.115.101.99.114.101.116' => new Value(ValueType::Integer, 1),
+            '1.3.6.1.4.1.2636.3.15.2.1.2.11.98.101.115.116.45.101.102.102.111.114.116' => new Value(ValueType::Integer, 0),
+            '1.3.6.1.4.1.30065.3.15.1.1.1.5.1' => new Value(ValueType::Counter64, 123456789),
             '1.3.6.1.4.1.1916.1.4.1.1' => new Value(ValueType::Integer, 1),
             '1.3.6.1.4.1.1916.1.4.14.1.1.1' => new Value(ValueType::Counter64, 123456789),
         ]);
@@ -52,6 +57,8 @@ final class AnonymiserTest extends TestCase
 
         $raw = fn (string $oid) => $values[$oid]->raw ?? null;
         self::assertNull($raw('1.3.6.1.4.1.1916.1.4.1.1'), 'Numbers are only kept from where we know that they are safe');
+        self::assertNull($raw('1.3.6.1.4.1.2636.3.15.2.1.2.6.115.101.99.114.101.116'));
+        self::assertSame(0, $raw('1.3.6.1.4.1.2636.3.15.2.1.2.11.98.101.115.116.45.101.102.102.111.114.116'));
         self::assertSame('SecretOS on device01 (device01), 192.0.2.1, 02:00:00:00:00:00, S/N X', $raw('1.3.6.1.2.1.1.1.0'));
         self::assertSame('1.3.6.1.4.1.30065.1.1', $raw('1.3.6.1.2.1.1.2.0'));
         self::assertSame(0, $raw('1.3.6.1.4.1.1916.1.4.14.1.1.1'), 'Counters are kept, but not their values');

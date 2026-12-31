@@ -28,6 +28,25 @@ final class ReadingTest extends TestCase
         self::assertSame(ReadingStatus::Alarm, new Reading(-30.0, 'dBm', lowAlarm: -14)->status, 'Just some of them');
     }
 
+    /**
+     * These are from real devices
+     *
+     * @param array{?float, ?float, ?float, ?float} $limits
+     * @param array{?float, ?float, ?float, ?float} $expected
+     */
+    #[TestWith([[0, 0, 0, 0], [null, null, null, null]])]
+    #[TestWith([[-3276.8, -3276.8, -3276.8, -3276.8], [null, null, null, null]])]
+    #[TestWith([[-3276.8, -3276.8, -3276.8, 91], [-3276.8, null, null, 91.0]], 'The alarms are real')]
+    #[TestWith([[7, 0, 0, 13], [null, null, null, null]], 'All of these are nonsense')]
+    #[TestWith([[-14, -14, 2, 2], [-14.0, -14.0, 2.0, 2.0]], 'The same for both is fine')]
+    #[TestWith([[null, null, 60, 70], [null, null, 60.0, 70.0]])]
+    public function testLimitsWhichContradictEachOtherAreIgnored(array $limits, array $expected): void
+    {
+        $reading = new Reading(35, 'C', ...$limits);
+
+        self::assertSame($expected, [$reading->lowAlarm, $reading->lowWarning, $reading->highWarning, $reading->highAlarm]);
+    }
+
     #[TestWith([1.0, 0.0])]
     #[TestWith([0.5, -3.01])]
     #[TestWith([2.0, 3.01])]

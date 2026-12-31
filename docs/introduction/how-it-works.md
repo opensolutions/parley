@@ -28,7 +28,10 @@ ask it. It is worth using `?->` when you read values.
 | What it is, and how long it has been up | [Devices](/hardware/devices) |
 | Whether its fans, power supplies, etc. are working | [Health](/hardware/health) |
 | Light levels | [Transceivers](/hardware/transceivers) |
-| Which ports are up, and how busy they are | [Interfaces](/interfaces/interfaces) |
+| **What is wrong with it** | [Problems](/monitoring/problems) |
+| Which ports are up | [Interfaces](/interfaces/interfaces) |
+| How busy they are | [Rates and graphs](/monitoring/rates) |
+| Why a port has errors | [Errors](/interfaces/interfaces#errors) |
 | What is in a port channel | [LAGs](/interfaces/lags) |
 | Which ports are in a VLAN | [VLANs](/switching/vlans) |
 | **Which port something is plugged in to** | [MAC addresses](/switching/mac-addresses) |

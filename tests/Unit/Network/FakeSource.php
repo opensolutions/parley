@@ -6,10 +6,15 @@ namespace OpenSolutions\Parley\Tests\Unit\Network;
 
 use OpenSolutions\Parley\Network\AdminStatus;
 use OpenSolutions\Parley\Network\Bgp;
+use OpenSolutions\Parley\Network\ConfigChange;
+use OpenSolutions\Parley\Network\Counters;
 use OpenSolutions\Parley\Network\Device;
 use OpenSolutions\Parley\Network\DeviceSource;
+use OpenSolutions\Parley\Network\Duplex;
+use OpenSolutions\Parley\Network\ErrorDetail;
 use OpenSolutions\Parley\Network\Health;
 use OpenSolutions\Parley\Network\InterfaceKind;
+use OpenSolutions\Parley\Network\Lacp;
 use OpenSolutions\Parley\Network\Media;
 use OpenSolutions\Parley\Network\Neighbour;
 use OpenSolutions\Parley\Network\NetworkInterface;
@@ -100,6 +105,13 @@ final readonly class FakeSource implements DeviceSource
                 public ?int $outErrors = null,
                 public ?int $inDiscards = null,
                 public ?int $outDiscards = null,
+                public Counters $counters = new Counters(0),
+                public ?ErrorDetail $errorDetail = null,
+                public array $queues = [],
+                public ?Duplex $duplex = null,
+                public ?int $statusChanges = null,
+                public ?string $errorDisabledReason = null,
+                public ?Lacp $lacp = null,
                 public ?Media $media = null,
                 public ?Transceiver $transceiver = null,
                 public ?bool $canHaveTransceiver = null,
@@ -162,6 +174,11 @@ final readonly class FakeSource implements DeviceSource
     public function health(): Health
     {
         return new Health();
+    }
+
+    public function lastConfigChange(): ?ConfigChange
+    {
+        return null;
     }
 
     public function bgp(): ?Bgp

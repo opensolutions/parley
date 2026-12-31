@@ -42,10 +42,13 @@ If you can, also tell us what the CLI says about its LAGs, VLANs, neighbours and
 | | |
 |---|---|
 | `Platforms` | Recognises devices from their description or object ID |
-| `HealthReport` | Temperatures, fans, power supplies, processors and memory |
+| `HealthReport` | Temperatures, fans, power supplies, processors, memory, alarms and hardware tables |
+| `PortDetails` | Errors, duplex and ports that the device has disabled |
+| `Queues` | What each queue of an interface has sent and dropped |
+| `ConfigChanges` | When the config was last changed |
 | `SensorTransceivers`, `JuniperTransceivers`, etc. | Light levels |
 | `MediaType` | The vendors' own types of transceiver |
-| `Lags` | LAGs, for those which do not use either of the standard ways |
+| `Lags` | LAGs, for those which do not use either of the standard ways, and LACP |
 | `Vlans`, `MacTable`, `SpanningTrees` | Switching |
 | `IpAddresses`, `BgpSessions` | Routing |
 | `Neighbours` | LLDP and CDP |
@@ -65,6 +68,8 @@ python3 -m venv tools/.venv && tools/.venv/bin/pip install pysmi==2.0.1
 php tools/download-mibs.php
 php tools/generate.php
 ```
+
+Three of Arista's have to be downloaded by hand first: `tools/download-mibs.php` says which, and where from.
 
 The MIBs themselves are not in the repository, as they have their own copyright.
 

@@ -64,7 +64,12 @@ foreach ($switch->macTable as $entry) {      // or macTableFor(10), which is qui
 }
 
 $switch->health->temperatures;              // and fans, powerSupplies, processors and memory
-$switch->health->problems();                // fans and power supplies which have failed
+$switch->health->alarms;                    // on the front of it
+$switch->health->tables;                    // how full those in its chips are
+
+foreach ($switch->problems() as $problem) {     // failed hardware, bad light, LAGs with ports missing, BGP sessions down, etc.
+    echo "{$problem->severity->value}: {$problem->description}\n";
+}
 
 $switch->spanningTree?->isRoot();
 $switch->unattachedLagPorts;                // which should be in a LAG but are not
@@ -96,6 +101,16 @@ This is the same for every vendor. Anything that the device does not have is `nu
 
 Everything is requested from the device when you first use it, and is then kept so that it all agrees. For new values, call
 `device()` again.
+
+Interfaces only count, so for how busy one is ask twice:
+
+```php
+$before = $client->device()->interface('ae1')->counters;    // which you can keep in a cache, or as JSON
+sleep(60);
+$rates = $client->device()->interface('ae1')->counters->since($before);
+
+echo "{$rates?->inBps} bps in, {$rates?->outUtilisation}% out\n";
+```
 
 Everything in the MIBs that we support is also available, using the names from the MIBs:
 

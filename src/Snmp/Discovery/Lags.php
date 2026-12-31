@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Parley\Snmp\Discovery;
 
+use OpenSolutions\Parley\Network\Lacp;
+use OpenSolutions\Parley\Network\LacpState;
 use OpenSolutions\Parley\Snmp\Client;
 use OpenSolutions\Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
+use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\LacpState as MibLacpState;
 use OpenSolutions\Parley\Snmp\Type\RowStatus;
 
 /**
@@ -60,6 +63,63 @@ final class Lags
         }
 
         return $ports;
+    }
+
+    /**
+     * @param array<int, int> $parents What each subinterface is part of, all by ifIndex
+     * @return array<int, Lacp> Ports which are in a LAG that uses this, or should be, by ifIndex
+     */
+    public static function lacp(Client $client, array $parents): array
+    {
+        $mib = $client->mibs()->ieee8023LagMib();
+        $statistics = $mib->dot3adAggPortStatsTable();
+
+        $found = [];
+        foreach ($mib->dot3adAggPortTable() as $port) {
+            // with Junos these are units of the port, each of which says the same
+            $ifIndex = $parents[$port->index] ?? $port->index;
+
+            // static LAGs can be here too but do not have a state, and ports which are not in a LAG can have one to themselves
+            if (
+                isset($found[$ifIndex]) || $port->aggregateOrIndividual !== true || $port->attachedAggID === $port->index
+                || ($port->actorOperState ?? []) === []
+            ) {
+                continue;
+            }
+
+            $partner = (string) $port->partnerOperSystemID;
+            $hasPartner = !in_array($partner, ['', '00:00:00:00:00:00'], true);
+            $counts = $statistics->row($port->index);
+            $found[$ifIndex] = new Lacp(
+                self::lacpState($port->actorOperState),
+                self::lacpState($port->partnerOperState ?? []),
+                $hasPartner ? $partner : null,
+                $hasPartner ? $port->partnerOperKey : null,
+                $hasPartner ? $port->partnerOperPort : null,
+                $counts->lacpdUsRx,
+                $counts->lacpdUsTx,
+            );
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param list<MibLacpState> $bits
+     */
+    private static function lacpState(array $bits): LacpState
+    {
+        $has = fn (MibLacpState $bit) => in_array($bit, $bits, true);
+
+        return new LacpState(
+            $has(MibLacpState::lacpActivity),
+            $has(MibLacpState::lacpTimeout),
+            $has(MibLacpState::synchronization),
+            $has(MibLacpState::collecting),
+            $has(MibLacpState::distributing),
+            $has(MibLacpState::defaulted),
+            $has(MibLacpState::expired),
+        );
     }
 
     /**

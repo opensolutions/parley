@@ -2,6 +2,11 @@
 
 /**
  * Downloads the MIBs which net-snmp does not include, for generate.php. Some are only imported by the others.
+ *
+ * These are not there. Download them from https://www.arista.com/en/support/product-documentation/arista-snmp-mibs into .mibs:
+ * ARISTA-CONFIG-MAN-MIB, ARISTA-HARDWARE-UTILIZATION-MIB and ARISTA-QUEUE-MIB
+ *
+ * To get just some of those here, give their names. For example: cisco/CISCO-VTP-MIB
  */
 
 declare(strict_types=1);
@@ -77,12 +82,20 @@ const MIBS = [
     'ATM-TC-MIB',
     'brocade/FOUNDRY-SN-AGENT-MIB',
     'brocade/FOUNDRY-SN-ROOT-MIB',
+    'EtherLike-MIB',
+    'arista/ARISTA-IF-MIB',
+    'cisco/CISCO-CONFIG-MAN-MIB',
+    'cisco/CISCO-ERR-DISABLE-MIB',
+    'cisco/CISCO-PRIVATE-VLAN-MIB',
+    'juniper/junos/JUNIPER-ALARM-MIB',
+    'juniper/junos/JUNIPER-CFGMGMT-MIB',
+    'juniper/junos/JUNIPER-COS-MIB',
     'IEEE8021-PAE-MIB',
 ];
 
 is_dir(__DIR__ . '/.mibs') || mkdir(__DIR__ . '/.mibs');
 
-foreach (MIBS as $mib) {
+foreach (array_slice($argv, 1) ?: MIBS as $mib) {
     $contents = file_get_contents('https://raw.githubusercontent.com/librenms/librenms/' . COMMIT . "/mibs/$mib");
     if ($contents === false) {
         exit(1);

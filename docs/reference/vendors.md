@@ -5,19 +5,27 @@
 - **✓** works with a recording of a real device, which we test with every change
 - **○** is written from the vendor's MIBs, and has not been checked by us on a real device
 - **✗** is something that the device does not say over SNMP
+- **–** is something that we do not ask it for
 
 | | Arista | Cisco IOS | Extreme | Juniper | Huawei | Nokia SR OS |
 |---|---|---|---|---|---|---|
 | [Interfaces](/interfaces/interfaces) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
 | [LAGs](/interfaces/lags) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
+| [LACP detail](/interfaces/lags#lacp) | ✓ | ✓ | ✗ | ✓ | ○ | ○ |
+| [Errors and duplex](/interfaces/interfaces#errors) | ✓ | ○ | ○ | ✓ | ○ | ○ |
+| [Ports it has disabled](/interfaces/interfaces#disabled-by-the-device) | ○ | ○ | – | – | – | – |
+| [Alarms](/hardware/health#alarms) | – | – | – | ✓ | – | – |
+| [Hardware tables](/hardware/health#hardware-tables) | ✓ | – | – | – | – | – |
+| [Queues](/interfaces/interfaces#queues) | ✓ | – | – | ✓ | – | – |
+| [Changes to its config](/hardware/devices#changes-to-its-config) | ✓ | ○ | – | ✓ | – | – |
 | [Light levels](/hardware/transceivers) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
 | [Limits for those](/hardware/transceivers#readings) | ✓ | ✓ | ✗ | ✓ | ○ | ○ |
 | [Media status and auto-negotiation](/hardware/transceivers#media) | ✓ | ✗ | ✓ | ✗ | ○ | ○ |
-| [Health](/hardware/health) | ○ | ✓ | ✓ | ✓ | ○ | ○ |
-| [VLANs](/switching/vlans) | ○ | ✓ | ✓ | ✓ | ○ | ○ |
-| [MAC addresses](/switching/mac-addresses) | ○ | ✓ | ✓ | ✓ | ○ | ○ |
+| [Health](/hardware/health) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
+| [VLANs](/switching/vlans) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
+| [MAC addresses](/switching/mac-addresses) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
 | [Spanning tree](/switching/spanning-tree) | ○ | ✓ | ○ | ✓ | ○ | ○ |
-| [Neighbours](/network/neighbours) | ○ | ✓ | ✓ | ✓ | ○ | ○ |
+| [Neighbours](/network/neighbours) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
 | [IP addresses and ARP](/routing/ip-addresses) | ○ | ○ | ○ | ○ | ○ | ○ |
 | [BGP](/routing/bgp), including IPv6 | ○ | ○ | IPv4 only ○ | ○ | ○ | ○ |
 
@@ -34,6 +42,7 @@ BGP with IPv4.
 | Juniper EX4600, Junos 20.4 | LAGs |
 | Cisco Catalyst 3560-X, IOS 15.2 | LAGs |
 | Extreme X670-G2, EXOS 22.6 | LAGs and light levels |
+| Arista 7280CR3A, EOS 4.35 | Nothing yet |
 | Arista 7280SR, EOS 4.18 | Nothing, as this is a public recording. It only has some of what is above. |
 
 Models and versions differ, even from the same vendor.
@@ -62,6 +71,11 @@ Models and versions differ, even from the same vendor.
 - [VLANs](/switching/vlans#differences-that-you-can-see) are the tags which services use, and [MAC addresses](/switching/mac-addresses#nokia-sr-os)
   are those of its VPLS services.
 - SR Linux is recognised, but only what is in the standard MIBs would work.
+
+## Brocade and Foundry
+
+- [Health](/hardware/health) is from Foundry's own MIB, for IronWare. We have only checked that against public recordings of a CER and a
+  stack of ICX.
 
 ## Recognised
 

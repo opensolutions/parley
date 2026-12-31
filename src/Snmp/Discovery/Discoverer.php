@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace OpenSolutions\Parley\Snmp\Discovery;
 
 use OpenSolutions\Parley\Network\Bgp;
+use OpenSolutions\Parley\Network\ConfigChange;
 use OpenSolutions\Parley\Network\Device;
 use OpenSolutions\Parley\Network\DeviceSource;
 use OpenSolutions\Parley\Network\Health;
 use OpenSolutions\Parley\Network\InterfaceKind;
+use OpenSolutions\Parley\Network\Lacp;
 use OpenSolutions\Parley\Network\MacTableEntry;
 use OpenSolutions\Parley\Network\Media;
 use OpenSolutions\Parley\Network\NetworkInterface;
 use OpenSolutions\Parley\Network\Platform;
+use OpenSolutions\Parley\Network\Queue;
 use OpenSolutions\Parley\Network\Reading;
 use OpenSolutions\Parley\Network\SpanningTree;
 use OpenSolutions\Parley\Network\System;
@@ -145,7 +148,9 @@ final class Discoverer implements DeviceSource
     public function interface(Device $device, int $ifIndex): ?NetworkInterface
     {
         try {
-            return new SnmpInterface($device, $this, $this->client->mibs()->ifMib()->ifEntry($ifIndex));
+            $readAt = microtime(true);
+
+            return new SnmpInterface($device, $this, $this->client->mibs()->ifMib()->ifEntry($ifIndex), $readAt);
         } catch (NoSuchRowException) {
             return null;
         }
@@ -238,6 +243,50 @@ final class Discoverer implements DeviceSource
     public function health(): Health
     {
         return $this->once(__FUNCTION__, fn () => HealthReport::find($this->client, $this));
+    }
+
+    public function lastConfigChange(): ?ConfigChange
+    {
+        return $this->once(__FUNCTION__, fn () => ConfigChanges::last($this->client, $this));
+    }
+
+    /**
+     * @return array<int, Lacp> By ifIndex
+     */
+    public function lacp(): array
+    {
+        return $this->once(__FUNCTION__, fn () => Lags::lacp($this->client, $this->parents()));
+    }
+
+    /**
+     * @return array<int, list<Queue>> By ifIndex
+     */
+    public function queues(): array
+    {
+        return $this->once(__FUNCTION__, fn () => Queues::find($this->client, $this));
+    }
+
+    public function portDetails(): PortDetails
+    {
+        return $this->once(__FUNCTION__, fn () => new PortDetails($this->client, $this));
+    }
+
+    /**
+     * When the counters of all interfaces were requested, as a Unix time. This has to be called just before the first of them is.
+     */
+    public function countersReadAt(): float
+    {
+        return $this->once(__FUNCTION__, fn () => microtime(true));
+    }
+
+    /**
+     * As a Unix time
+     */
+    public function startedAt(): ?float
+    {
+        $uptime = $this->systemMib()->sysUpTime();
+
+        return $uptime === null ? null : $this->systemAskedAt - $uptime->seconds;
     }
 
     public function bgp(): ?Bgp

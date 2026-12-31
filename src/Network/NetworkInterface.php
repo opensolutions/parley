@@ -77,6 +77,27 @@ abstract class NetworkInterface
     /** On Extreme, those dropped due to congestion */
     abstract public int|string|null $outDiscards { get; }
 
+    /** All of the above that are counted, as of one time. See this for how to get rates. */
+    abstract public Counters $counters { get; }
+
+    /** What was wrong with those in $inErrors and $outErrors. Null if the device does not say, or this is a subinterface. */
+    abstract public ?ErrorDetail $errorDetail { get; }
+
+    /** @var list<Queue> For what it sends. Empty if the device does not say. */
+    abstract public array $queues { get; }
+
+    /** Null if the device does not say, or this is a subinterface */
+    abstract public ?Duplex $duplex { get; }
+
+    /** How often it has gone up or down since the device started. Few devices say. */
+    abstract public ?int $statusChanges { get; }
+
+    /** Why the device itself has disabled this, in its own words. Null if it has not, or does not say. */
+    abstract public ?string $errorDisabledReason { get; }
+
+    /** Null if this is not a port in a LAG which uses LACP */
+    abstract public ?Lacp $lacp { get; }
+
     /** The type of port or transceiver, if the device says */
     abstract public ?Media $media { get; }
 

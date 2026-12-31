@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Parley\Snmp\Discovery;
 
+use OpenSolutions\Parley\Network\Alarm;
 use OpenSolutions\Parley\Network\HardwarePart;
 use OpenSolutions\Parley\Network\HardwareStatus;
+use OpenSolutions\Parley\Network\HardwareTable;
 use OpenSolutions\Parley\Network\Health;
 use OpenSolutions\Parley\Network\Memory;
 use OpenSolutions\Parley\Network\Processor;
 use OpenSolutions\Parley\Network\Reading;
+use OpenSolutions\Parley\Network\Severity;
 use OpenSolutions\Parley\Network\Temperature;
 use OpenSolutions\Parley\Snmp\Client;
 use OpenSolutions\Parley\Snmp\Mib\CiscoEntityFruControlMib\CefcFanTrayOperStatus;
@@ -28,6 +31,9 @@ use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityFanPresent;
 use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityFanState;
 use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityPwrPresent;
 use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwEntityPwrState;
+use OpenSolutions\Parley\Snmp\Mib\JuniperAlarmMib;
+use OpenSolutions\Parley\Snmp\Mib\JuniperAlarmMib\JnxRedAlarmState;
+use OpenSolutions\Parley\Snmp\Mib\JuniperAlarmMib\JnxYellowAlarmState;
 use OpenSolutions\Parley\Snmp\Mib\JuniperMib\JnxOperatingEntry;
 use OpenSolutions\Parley\Snmp\Mib\JuniperMib\JnxOperatingState;
 use OpenSolutions\Parley\Snmp\Mib\Table;
@@ -67,7 +73,52 @@ final class HealthReport
             $health->powerSupplies ?: self::parts($client, $discoverer, $states, 'powerSupply'),
             $health->processors ?: self::processors($client),
             array_values(array_filter($health->memory ?: self::memory($client), fn (Memory $memory) => $memory->total > 0)),
+            $discoverer->isFrom(Discoverer::JUNIPER) ? self::juniperAlarms($client, $discoverer) : [],
+            $discoverer->isFrom(Discoverer::ARISTA) ? self::aristaTables($client) : [],
         );
+    }
+
+    /**
+     * @return list<HardwareTable>
+     */
+    private static function aristaTables(Client $client): array
+    {
+        $tables = [];
+        foreach ($client->mibs()->aristaHardwareUtilizationMib()->aristaHardwareUtilizationTable()->valid('inUseEntries') as $row) {
+            // the maximum is for if nothing else used it, and so is not the same as these two together
+            if ($row->freeEntries !== null && $row->inUseEntries + $row->freeEntries > 0) {
+                $tables[] = new HardwareTable(
+                    $row->resource,
+                    $row->feature === '' ? null : $row->feature,
+                    $row->forwardingElement === '' ? null : $row->forwardingElement,
+                    (int) $row->inUseEntries,
+                    $row->freeEntries,
+                    $row->highWatermark,
+                );
+            }
+        }
+
+        return $tables;
+    }
+
+    /**
+     * Those which light up the front of it. What they are about is not in any MIB.
+     *
+     * @return list<Alarm>
+     */
+    private static function juniperAlarms(Client $client, Discoverer $discoverer): array
+    {
+        $mib = new JuniperAlarmMib($client->fetch(JuniperAlarmMib::OBJECTS));
+
+        $alarms = [];
+        if ($mib->jnxRedAlarmState() === JnxRedAlarmState::on) {
+            $alarms[] = new Alarm(Severity::Critical, $mib->jnxRedAlarmCount(), $discoverer->time($mib->jnxRedAlarmLastChange()));
+        }
+        if ($mib->jnxYellowAlarmState() === JnxYellowAlarmState::on) {
+            $alarms[] = new Alarm(Severity::Warning, $mib->jnxYellowAlarmCount(), $discoverer->time($mib->jnxYellowAlarmLastChange()));
+        }
+
+        return $alarms;
     }
 
     /**
