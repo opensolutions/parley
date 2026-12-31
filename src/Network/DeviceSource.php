@@ -16,6 +16,8 @@ interface DeviceSource
 {
     public function system(): System;
 
+    public function platform(): Platform;
+
     /**
      * @return array<int, NetworkInterface> All of them, by ifIndex
      */

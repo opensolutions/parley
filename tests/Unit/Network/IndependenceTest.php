@@ -40,6 +40,7 @@ final class IndependenceTest extends TestCase
         $device = new Device(new FakeSource(['et1' => 1, 'et2' => 2, 'ae1' => 3, 'ae1.10' => 4], [4 => 3], [3 => [1, 2]]));
 
         self::assertSame('switch1', $device->name);
+        self::assertSame('Example Networks', $device->platform->vendor);
         self::assertSame(['et1', 'et2'], $device->interfaces->physical()->up()->pluck('name'));
         self::assertSame(['ae1'], $device->interfaces->lags()->pluck('name'));
         self::assertSame(['et1', 'et2'], $device->interface('ae1')->members->pluck('name'));

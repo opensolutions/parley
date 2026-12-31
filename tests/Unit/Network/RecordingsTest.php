@@ -8,6 +8,7 @@ use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Network\ReadingStatus;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -159,6 +160,24 @@ final class RecordingsTest extends TestCase
         }
         self::assertSame([[1, -40.04, null, 0.0]], self::lanes($device->interface('xe-0/0/1:1')));
         self::assertCount(4, self::lanes($device->interface('et-0/0/2')));
+    }
+
+    /**
+     * The description of both Junipers has been changed. Serial numbers are not recorded.
+     */
+    #[TestWith(['arista-7280', 'Arista', 'DCS-7280SR-48C6', 'EOS', '4.18.0F', null])]
+    #[TestWith(['cisco', 'Cisco Systems', 'WS-C3560X-24T-L', 'IOS', '15.2(4)E10', '2020-03-31'])]
+    #[TestWith(['extreme', 'Extreme Networks', 'X670G2-48x-4q', 'ExtremeXOS', '22.6.1.4', '2018-09-06'])]
+    #[TestWith(['juniper-ex4600', 'Juniper Networks', 'EX4600-40F', 'JUNOS', '20.4R3.8', null])]
+    #[TestWith(['juniper-mx204', 'Juniper Networks', 'MX204', 'JUNOS', '23.4R2-S5.6', null])]
+    public function testPlatforms(string $name, string $vendor, string $model, string $os, string $version, ?string $date): void
+    {
+        $platform = self::device($name)->platform;
+
+        self::assertSame(
+            [$vendor, $model, $os, $version, $date, null],
+            [$platform->vendor, $platform->model, $platform->os, $platform->osVersion, $platform->osDate?->format('Y-m-d'), $platform->serialNumber],
+        );
     }
 
     private static function device(string $name): Device

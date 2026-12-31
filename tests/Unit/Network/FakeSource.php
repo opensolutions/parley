@@ -11,6 +11,7 @@ use OpenSolutions\Snmp\Network\InterfaceKind;
 use OpenSolutions\Snmp\Network\Media;
 use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Network\OperStatus;
+use OpenSolutions\Snmp\Network\Platform;
 use OpenSolutions\Snmp\Network\System;
 use OpenSolutions\Snmp\Network\Transceiver;
 
@@ -31,6 +32,11 @@ final readonly class FakeSource implements DeviceSource
     public function system(): System
     {
         return new System('switch1', 'A switch', 60, null, null);
+    }
+
+    public function platform(): Platform
+    {
+        return new Platform('Example Networks', 'EX-1');
     }
 
     public function interfaces(Device $device): array

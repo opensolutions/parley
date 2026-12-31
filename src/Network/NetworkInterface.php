@@ -32,7 +32,10 @@ abstract class NetworkInterface
 
     abstract public ?OperStatus $operStatus { get; }
 
-    /** When it last went up or down, to within a second or so. Null if we do not know, such as if it was before a restart. */
+    /**
+     * When it last went up or down, to within a second or so and in PHP's default timezone. Null if we do not know, such as if
+     * it was before a restart.
+     */
     abstract public ?\DateTimeImmutable $lastChange { get; }
 
     /** In Mbps */

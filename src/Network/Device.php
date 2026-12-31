@@ -23,6 +23,11 @@ final class Device
         get => $this->source->system();
     }
 
+    /** What it is: vendor, model, software version, serial number, etc. */
+    public Platform $platform {
+        get => $this->source->platform();
+    }
+
     /** By ifIndex */
     public InterfaceCollection $interfaces {
         get {

@@ -106,6 +106,25 @@ final class DeviceTest extends TestCase
         }
     }
 
+    public function testLastChangeIsInTheDefaultTimezone(): void
+    {
+        $original = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+
+        try {
+            $lastChange = new Client(new ReplayTransport([
+                '1.3.6.1.2.1.1.3.0' => new Value(ValueType::TimeTicks, 100_000),
+                IfEntry::COLUMNS['index'] . '.5' => new Value(ValueType::Integer, 5),
+                IfEntry::COLUMNS['lastChange'] . '.5' => new Value(ValueType::TimeTicks, 40_000),
+            ]))->device()->interface(5)->lastChange;
+
+            self::assertSame('Asia/Tokyo', $lastChange?->getTimezone()->getName());
+            self::assertEqualsWithDelta(time() - 600, $lastChange->getTimestamp(), 2);
+        } finally {
+            date_default_timezone_set($original);
+        }
+    }
+
     public function testALagWithAMemberWhichDoesNotExist(): void
     {
         $device = new Device(new FakeSource(['ae1' => 1, 'et1' => 2], lags: [1 => [2, 99], 98 => [2]]));

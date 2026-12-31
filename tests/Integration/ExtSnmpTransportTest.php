@@ -89,6 +89,7 @@ final class ExtSnmpTransportTest extends TestCase
         self::assertGreaterThan(0, $engine->boots);
         self::assertEqualsWithDelta($system->uptime, $engine->time, 5);
         // net-snmp's enterprise number is 8072, and the first bit is always set
+        self::assertSame('Linux', $client->device()->platform->os);
         self::assertStringStartsWith('80001f88', (string) $engine->id);
     }
 

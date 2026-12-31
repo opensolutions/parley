@@ -15,6 +15,7 @@ use OpenSolutions\Snmp\Network\DeviceSource;
 use OpenSolutions\Snmp\Network\InterfaceKind;
 use OpenSolutions\Snmp\Network\Media;
 use OpenSolutions\Snmp\Network\NetworkInterface;
+use OpenSolutions\Snmp\Network\Platform;
 use OpenSolutions\Snmp\Network\System;
 use OpenSolutions\Snmp\Network\Transceiver;
 use OpenSolutions\Snmp\Type\TimeTicks;
@@ -56,6 +57,11 @@ final class Discoverer implements DeviceSource
         });
     }
 
+    public function platform(): Platform
+    {
+        return $this->once(__FUNCTION__, fn () => Platforms::find($this->client, $this->system()->description ?? '', $this->objectId()));
+    }
+
     /** The vendor's OID for this type of device */
     public function objectId(): string
     {
@@ -81,7 +87,8 @@ final class Discoverer implements DeviceSource
             $time -= 2 ** 32 / 100;
         }
 
-        return new \DateTimeImmutable('@' . (int) round($time));
+        // a date made from a Unix time is otherwise always in UTC
+        return new \DateTimeImmutable('@' . (int) round($time))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
     }
 
     /**

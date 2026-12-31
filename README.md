@@ -15,7 +15,12 @@ $switch = Client::v2c('192.0.2.1', community: 'public')->device();
 $switch = Client::v3('192.0.2.1', user: 'nms', auth: Auth::sha256('...'), priv: Priv::aes128('...'))->device();
 
 echo $switch->name;
-echo $switch->system->uptime;                        // in seconds
+echo $switch->system->uptime;               // in seconds
+
+$switch->platform->vendor;                  // Juniper Networks
+$switch->platform->model;                   // EX4600-40F
+$switch->platform->os;                      // JUNOS
+$switch->platform->osVersion;               // 20.4R3.8. See also osDate and serialNumber.
 
 foreach ($switch->interfaces->physical()->up() as $if) {
     echo "{$if->name}: {$if->alias}\n";
