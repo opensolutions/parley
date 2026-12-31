@@ -19,7 +19,7 @@ Each MIB has:
 
 `$client->engine()` is the device's SNMP agent, from SNMP-FRAMEWORK-MIB.
 
-The [`Mibs`](https://github.com/opensolutions/snmp/blob/main/src/Mib/Mibs.php) class lists them all. For some vendors' MIBs, we only
+The [`Mibs`](https://github.com/opensolutions/parley/blob/main/src/Snmp/Mib/Mibs.php) class lists them all. For some vendors' MIBs, we only
 include the tables which are useful.
 
 ## Names

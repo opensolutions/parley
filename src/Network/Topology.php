@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Network;
+namespace OpenSolutions\Parley\Network;
 
 /**
  * A network, found by asking each device for its neighbours. For example:

@@ -15,10 +15,10 @@ The second argument is a function which is given a [`Neighbour`](/network/neighb
 This is where your credentials go, and where you decide how far to go. In the example, `$connect` is something like this:
 
 ```php
-use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Exception\SnmpException;
-use OpenSolutions\Snmp\Network\Device;
-use OpenSolutions\Snmp\Network\Neighbour;
+use OpenSolutions\Parley\Network\Device;
+use OpenSolutions\Parley\Network\Neighbour;
+use OpenSolutions\Parley\Snmp\Client;
+use OpenSolutions\Parley\Exception\ParleyException;
 
 $connect = function (Neighbour $neighbour): ?Device {
     if ($neighbour->addresses === []) {
@@ -30,7 +30,7 @@ $connect = function (Neighbour $neighbour): ?Device {
         $device->name;      // connecting does not send anything, so ask for something
 
         return $device;
-    } catch (SnmpException) {
+    } catch (ParleyException) {
         return null;        // it is still in the links, as something that we could not ask
     }
 };

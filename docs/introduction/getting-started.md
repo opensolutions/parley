@@ -13,8 +13,8 @@ the `php-snmp` package.
 The library is not on Packagist yet, so tell Composer where it is:
 
 ```sh
-composer config repositories.snmp vcs https://github.com/opensolutions/snmp
-composer require opensolutions/snmp:dev-main
+composer config repositories.parley vcs https://github.com/opensolutions/parley
+composer require opensolutions/parley:dev-main
 ```
 
 ## Connecting

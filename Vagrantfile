@@ -25,7 +25,7 @@ Vagrant.configure(2) do |config|
   config.vm.hostname = "snmp"
 
   config.vm.provider "parallels" do |prl|
-    prl.name = "opensolutions-snmp"
+    prl.name = "opensolutions-parley"
     prl.memory = 1024
     prl.cpus = 1
   end

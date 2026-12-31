@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Snmp\Client;
+use OpenSolutions\Parley\Snmp\Client;
 
 $client = Client::replay(__DIR__ . '/../../tests/fixtures/devices/juniper-ex4600.txt');
 

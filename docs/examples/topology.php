@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Network\Capability;
-use OpenSolutions\Snmp\Network\Device;
-use OpenSolutions\Snmp\Network\Neighbour;
-use OpenSolutions\Snmp\Network\Topology;
+use OpenSolutions\Parley\Network\Capability;
+use OpenSolutions\Parley\Network\Device;
+use OpenSolutions\Parley\Network\Neighbour;
+use OpenSolutions\Parley\Network\Topology;
+use OpenSolutions\Parley\Snmp\Client;
 
 $core = Client::replay(__DIR__ . '/network/core1.txt')->device();
 $connect = static fn (Neighbour $neighbour): ?Device

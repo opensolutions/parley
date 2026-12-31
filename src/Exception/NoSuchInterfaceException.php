@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Exception;
+namespace OpenSolutions\Parley\Exception;
 
-final class NoSuchInterfaceException extends SnmpException
+final class NoSuchInterfaceException extends ParleyException
 {
 }

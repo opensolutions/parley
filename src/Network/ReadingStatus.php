@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Network;
+namespace OpenSolutions\Parley\Network;
 
 /**
  * How a reading compares to its limits

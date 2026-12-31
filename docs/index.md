@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: opensolutions/snmp
+  name: Parley
   text: SNMP without the SNMP
   tagline: A PHP library for people who HATE SNMP, MIBs and OIDs!
   actions:

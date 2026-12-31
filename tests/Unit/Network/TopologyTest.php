@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Network;
+namespace OpenSolutions\Parley\Tests\Unit\Network;
 
-use OpenSolutions\Snmp\Network\Device;
-use OpenSolutions\Snmp\Network\Link;
-use OpenSolutions\Snmp\Network\Neighbour;
-use OpenSolutions\Snmp\Network\NeighbourProtocol;
-use OpenSolutions\Snmp\Network\Topology;
+use OpenSolutions\Parley\Network\Device;
+use OpenSolutions\Parley\Network\Link;
+use OpenSolutions\Parley\Network\Neighbour;
+use OpenSolutions\Parley\Network\NeighbourProtocol;
+use OpenSolutions\Parley\Network\Topology;
 use PHPUnit\Framework\TestCase;
 
 final class TopologyTest extends TestCase

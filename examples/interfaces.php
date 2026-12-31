@@ -12,8 +12,8 @@
 
 declare(strict_types=1);
 
-use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Network\InterfaceKind;
+use OpenSolutions\Parley\Network\InterfaceKind;
+use OpenSolutions\Parley\Snmp\Client;
 
 require __DIR__ . '/../vendor/autoload.php';
 

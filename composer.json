@@ -1,11 +1,14 @@
 {
-    "name": "opensolutions/snmp",
-    "description": "A PHP SNMP library for people who HATE SNMP, MIBs and OIDs!",
+    "name": "opensolutions/parley",
+    "description": "Ask any network device the same questions, over SNMP. For people who HATE SNMP, MIBs and OIDs!",
     "keywords": [
         "snmp",
         "mib",
         "network",
-        "monitoring"
+        "monitoring",
+        "lldp",
+        "switch",
+        "router"
     ],
     "type": "library",
     "license": "MPL-2.0",
@@ -20,13 +23,13 @@
     },
     "autoload": {
         "psr-4": {
-            "OpenSolutions\\Snmp\\": "src/"
+            "OpenSolutions\\Parley\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "OpenSolutions\\Snmp\\Tests\\": "tests/",
-            "OpenSolutions\\Snmp\\Tools\\": "tools/"
+            "OpenSolutions\\Parley\\Tests\\": "tests/",
+            "OpenSolutions\\Parley\\Tools\\": "tools/"
         }
     },
     "scripts": {

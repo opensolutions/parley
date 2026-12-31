@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Network;
+namespace OpenSolutions\Parley\Tests\Unit\Network;
 
-use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Network\Device;
-use OpenSolutions\Snmp\Network\HardwareStatus;
-use OpenSolutions\Snmp\Network\MacTableEntry;
-use OpenSolutions\Snmp\Network\NetworkInterface;
-use OpenSolutions\Snmp\Network\ReadingStatus;
-use OpenSolutions\Snmp\Network\StpProtocol;
+use OpenSolutions\Parley\Network\Device;
+use OpenSolutions\Parley\Network\HardwareStatus;
+use OpenSolutions\Parley\Network\MacTableEntry;
+use OpenSolutions\Parley\Network\NetworkInterface;
+use OpenSolutions\Parley\Network\ReadingStatus;
+use OpenSolutions\Parley\Network\StpProtocol;
+use OpenSolutions\Parley\Snmp\Client;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

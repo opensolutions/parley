@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Integration;
+namespace OpenSolutions\Parley\Tests\Integration;
 
-use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Exception\AuthenticationException;
-use OpenSolutions\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Snmp\Exception\SnmpException;
-use OpenSolutions\Snmp\Exception\TimeoutException;
-use OpenSolutions\Snmp\Mib\IANAifTypeMib\IANAifType;
-use OpenSolutions\Snmp\Mib\IfMib\IfOperStatus;
-use OpenSolutions\Snmp\Mib\Snmpv2Mib;
-use OpenSolutions\Snmp\Security\Auth;
-use OpenSolutions\Snmp\Security\Priv;
-use OpenSolutions\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Snmp\Transport\VlanTransport;
-use OpenSolutions\Snmp\ValueType;
+use OpenSolutions\Parley\Exception\AuthenticationException;
+use OpenSolutions\Parley\Exception\TimeoutException;
+use OpenSolutions\Parley\Snmp\Client;
+use OpenSolutions\Parley\Snmp\Exception\NoSuchRowException;
+use OpenSolutions\Parley\Snmp\Exception\SnmpException;
+use OpenSolutions\Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
+use OpenSolutions\Parley\Snmp\Mib\IfMib\IfOperStatus;
+use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib;
+use OpenSolutions\Parley\Snmp\Security\Auth;
+use OpenSolutions\Parley\Snmp\Security\Priv;
+use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
+use OpenSolutions\Parley\Snmp\Transport\VlanTransport;
+use OpenSolutions\Parley\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;

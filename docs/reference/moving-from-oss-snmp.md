@@ -19,7 +19,7 @@ namespaces, so you can have both installed and move a piece at a time.
 | `setSecName()`, `setAuthProtocol()`, etc. | `Client::v3()`. See [connecting](/introduction/getting-started#connecting). |
 | `setTimeout()`, in microseconds | `timeout:`, in seconds |
 | `disableCache()` | `$client->device()` again |
-| `OSS_SNMP\Exception` | [`SnmpException`](/introduction/errors) |
+| `OSS_SNMP\Exception` | [`ParleyException`](/introduction/errors) |
 
 ## Devices
 
@@ -85,4 +85,4 @@ If you have stored the numbers for a status, those are still in the MIB:
 ## What is not here
 
 Asterisk, VDSL2 and the routing table, and there are no plans for them. If you need one, please
-[open an issue](https://github.com/opensolutions/snmp/issues).
+[open an issue](https://github.com/opensolutions/parley/issues).

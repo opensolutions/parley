@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Generates the classes in src/Mib from MIB files.
+ * Generates the classes in src/Snmp/Mib from MIB files.
  *
  *     php tools/generate.php [directory of MIB files]
  *
@@ -17,14 +17,14 @@
 
 declare(strict_types=1);
 
-use OpenSolutions\Snmp\Tools\MibGenerator;
+use OpenSolutions\Parley\Tools\MibGenerator;
 
 require __DIR__ . '/MibGenerator.php';
 
 $mibDirectory = realpath($argv[1] ?? '/usr/share/snmp/mibs') ?: exit("No such directory: $argv[1]\n");
 $mibs = require __DIR__ . '/mibs.php';
 
-$json = sys_get_temp_dir() . '/opensolutions-snmp-' . getmypid();
+$json = sys_get_temp_dir() . '/opensolutions-parley-' . getmypid();
 mkdir($json);
 
 $process = proc_open([
@@ -44,6 +44,6 @@ foreach (glob("$json/*.json") as $file) {
 }
 rmdir($json);
 
-foreach (new MibGenerator($modules, dirname(__DIR__) . '/src/Mib')->generate($mibs) as $line) {
+foreach (new MibGenerator($modules, dirname(__DIR__) . '/src/Snmp/Mib')->generate($mibs) as $line) {
     echo "$line\n";
 }

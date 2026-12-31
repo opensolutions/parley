@@ -1,15 +1,18 @@
-# opensolutions/snmp
+# Parley
 
-A PHP SNMP library for people who HATE SNMP, MIBs and OIDs!
+A PHP library which asks any network device the same questions, and gets the same kind of answers, whoever made it. It uses SNMP, and
+is for people who HATE SNMP, MIBs and OIDs!
+
+A parley is a talk between sides which do not speak the same language. Other protocols, such as gNMI and Arista's eAPI, are planned.
 
 **This is in early development and the API will change.** It is the successor to
 [OSS_SNMP](https://github.com/opensolutions/OSS_SNMP), which you should use for now.
 
 ```php
-use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Network\InterfaceKind;
-use OpenSolutions\Snmp\Security\Auth;
-use OpenSolutions\Snmp\Security\Priv;
+use OpenSolutions\Parley\Network\InterfaceKind;
+use OpenSolutions\Parley\Snmp\Client;
+use OpenSolutions\Parley\Snmp\Security\Auth;
+use OpenSolutions\Parley\Snmp\Security\Priv;
 
 $switch = Client::v2c('192.0.2.1', community: 'public')->device();
 $switch = Client::v3('192.0.2.1', user: 'nms', auth: Auth::sha256('...'), priv: Priv::aes128('...'))->device();
@@ -103,7 +106,7 @@ echo $client->engine()->boots;              // the SNMP agent itself
 $client->set(['1.3.6.1.2.1.1.6.0' => 'Dublin']);        // the only thing here that changes a device
 ```
 
-All exceptions extend `OpenSolutions\Snmp\Exception\SnmpException`.
+All exceptions extend `OpenSolutions\Parley\Exception\ParleyException`.
 
 ## Requirements
 
@@ -113,10 +116,10 @@ PHP 8.4 and its SNMP extension.
 
 There are three layers, each of which only uses those below it:
 
-- `Network` is the model: devices, interfaces, transceivers, etc. It knows nothing of SNMP. Another protocol would implement
-  `DeviceSource` and extend `NetworkInterface`.
-- `Discovery` implements those using SNMP. Anything specific to a vendor is here.
-- `Mib` is what is in the MIBs. The classes which say so are generated from MIB files by `tools/generate.php`.
+- `Network` is the model: devices, interfaces, transceivers, etc. It knows nothing of SNMP. Another protocol would have its own
+  namespace beside `Snmp`, implement `DeviceSource` and extend `NetworkInterface`.
+- `Snmp\Discovery` implements those using SNMP. Anything specific to a vendor is here.
+- `Snmp\Mib` is what is in the MIBs. The classes which say so are generated from MIB files by `tools/generate.php`.
 
 `vagrant up` gives you a VM with the SNMP extension and an SNMP agent to query:
 

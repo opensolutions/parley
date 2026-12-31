@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-use OpenSolutions\Snmp\Client;
+use OpenSolutions\Parley\Snmp\Client;
 
 $switch = Client::replay(__DIR__ . '/network/edge1.txt')->device();
 

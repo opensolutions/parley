@@ -1,6 +1,6 @@
 name: Documentation
 
-# Every change is built, which also checks the links. Those to main are then published at opensolutions.github.io/snmp/.
+# Every change is built, which also checks the links. Those to main are then published at opensolutions.github.io/parley/.
 on:
   push:
     branches: [main]

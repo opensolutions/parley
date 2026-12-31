@@ -9,15 +9,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 // #region v2c
-use OpenSolutions\Snmp\Client;
+use OpenSolutions\Parley\Snmp\Client;
 
 $client = Client::v2c('192.0.2.1', community: 'public');
 $switch = $client->device();
 // #endregion v2c
 
 // #region v3
-use OpenSolutions\Snmp\Security\Auth;
-use OpenSolutions\Snmp\Security\Priv;
+use OpenSolutions\Parley\Snmp\Security\Auth;
+use OpenSolutions\Parley\Snmp\Security\Priv;
 
 $client = Client::v3(
     '192.0.2.1',

@@ -2,40 +2,40 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tools;
+namespace OpenSolutions\Parley\Tools;
 
-use OpenSolutions\Snmp\Mib\BridgeMib;
-use OpenSolutions\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
-use OpenSolutions\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
-use OpenSolutions\Snmp\Mib\CiscoCdpMib\CdpCacheEntry;
-use OpenSolutions\Snmp\Mib\CiscoStpExtensionsMib\StpxSMSTInstanceEntry;
-use OpenSolutions\Snmp\Mib\CiscoVtpMib\VlanTrunkPortEntry;
-use OpenSolutions\Snmp\Mib\ExtremeFdbMib\ExtremeFdbMacExosFdbEntry;
-use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
-use OpenSolutions\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeCpuMonitorSystemEntry;
-use OpenSolutions\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeMemoryMonitorSystemEntry;
-use OpenSolutions\Snmp\Mib\ExtremeVlanMib\ExtremeVlanOpaqueEntry;
-use OpenSolutions\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
-use OpenSolutions\Snmp\Mib\HuaweiL2ifMib\HwL2IfHybridPortEntry;
-use OpenSolutions\Snmp\Mib\HuaweiL2ifMib\HwL2IfTrunkPortEntry;
-use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggEntry;
-use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
-use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortListEntry;
-use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
-use OpenSolutions\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
-use OpenSolutions\Snmp\Mib\LldpMib\LldpRemEntry;
-use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegEntry;
-use OpenSolutions\Snmp\Mib\MauMib\IfMauEntry;
-use OpenSolutions\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
-use OpenSolutions\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
-use OpenSolutions\Snmp\Mib\SnmpFrameworkMib;
-use OpenSolutions\Snmp\Mib\Snmpv2Mib;
-use OpenSolutions\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
-use OpenSolutions\Snmp\Mib\TimetraServMib\TlsFdbInfoEntry;
-use OpenSolutions\Snmp\Network\Neighbour;
-use OpenSolutions\Snmp\Value;
-use OpenSolutions\Snmp\ValueType;
+use OpenSolutions\Parley\Network\Neighbour;
+use OpenSolutions\Parley\Snmp\Mib\BridgeMib;
+use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
+use OpenSolutions\Parley\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
+use OpenSolutions\Parley\Snmp\Mib\CiscoCdpMib\CdpCacheEntry;
+use OpenSolutions\Parley\Snmp\Mib\CiscoStpExtensionsMib\StpxSMSTInstanceEntry;
+use OpenSolutions\Parley\Snmp\Mib\CiscoVtpMib\VlanTrunkPortEntry;
+use OpenSolutions\Parley\Snmp\Mib\ExtremeFdbMib\ExtremeFdbMacExosFdbEntry;
+use OpenSolutions\Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
+use OpenSolutions\Parley\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeCpuMonitorSystemEntry;
+use OpenSolutions\Parley\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeMemoryMonitorSystemEntry;
+use OpenSolutions\Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanOpaqueEntry;
+use OpenSolutions\Parley\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
+use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfHybridPortEntry;
+use OpenSolutions\Parley\Snmp\Mib\HuaweiL2ifMib\HwL2IfTrunkPortEntry;
+use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggEntry;
+use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
+use OpenSolutions\Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortListEntry;
+use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
+use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
+use OpenSolutions\Parley\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
+use OpenSolutions\Parley\Snmp\Mib\LldpMib\LldpRemEntry;
+use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
+use OpenSolutions\Parley\Snmp\Mib\MauMib\IfMauEntry;
+use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
+use OpenSolutions\Parley\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
+use OpenSolutions\Parley\Snmp\Mib\SnmpFrameworkMib;
+use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib;
+use OpenSolutions\Parley\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
+use OpenSolutions\Parley\Snmp\Mib\TimetraServMib\TlsFdbInfoEntry;
+use OpenSolutions\Parley\Snmp\Value;
+use OpenSolutions\Parley\Snmp\ValueType;
 
 /**
  * Removes anything identifiable from a recording of a device so that it can be used as a test.

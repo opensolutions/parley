@@ -1,13 +1,13 @@
 import { defineConfig } from 'vitepress'
 
-const repository = 'https://github.com/opensolutions/snmp'
+const repository = 'https://github.com/opensolutions/parley'
 
 export default defineConfig({
-  title: 'opensolutions/snmp',
+  title: 'Parley',
   description: 'A PHP SNMP library for people who HATE SNMP, MIBs and OIDs!',
 
-  // the site is at opensolutions.github.io/snmp/
-  base: '/snmp/',
+  // the site is at opensolutions.github.io/parley/
+  base: '/parley/',
   cleanUrls: true,
   lastUpdated: true,
 

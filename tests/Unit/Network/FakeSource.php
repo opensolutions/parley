@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Network;
+namespace OpenSolutions\Parley\Tests\Unit\Network;
 
-use OpenSolutions\Snmp\Network\AdminStatus;
-use OpenSolutions\Snmp\Network\Bgp;
-use OpenSolutions\Snmp\Network\Device;
-use OpenSolutions\Snmp\Network\DeviceSource;
-use OpenSolutions\Snmp\Network\Health;
-use OpenSolutions\Snmp\Network\InterfaceKind;
-use OpenSolutions\Snmp\Network\Media;
-use OpenSolutions\Snmp\Network\Neighbour;
-use OpenSolutions\Snmp\Network\NetworkInterface;
-use OpenSolutions\Snmp\Network\OperStatus;
-use OpenSolutions\Snmp\Network\Platform;
-use OpenSolutions\Snmp\Network\SpanningTree;
-use OpenSolutions\Snmp\Network\System;
-use OpenSolutions\Snmp\Network\Transceiver;
-use OpenSolutions\Snmp\Network\Vlan;
+use OpenSolutions\Parley\Network\AdminStatus;
+use OpenSolutions\Parley\Network\Bgp;
+use OpenSolutions\Parley\Network\Device;
+use OpenSolutions\Parley\Network\DeviceSource;
+use OpenSolutions\Parley\Network\Health;
+use OpenSolutions\Parley\Network\InterfaceKind;
+use OpenSolutions\Parley\Network\Media;
+use OpenSolutions\Parley\Network\Neighbour;
+use OpenSolutions\Parley\Network\NetworkInterface;
+use OpenSolutions\Parley\Network\OperStatus;
+use OpenSolutions\Parley\Network\Platform;
+use OpenSolutions\Parley\Network\SpanningTree;
+use OpenSolutions\Parley\Network\System;
+use OpenSolutions\Parley\Network\Transceiver;
+use OpenSolutions\Parley\Network\Vlan;
 
 /**
  * A device which knows nothing of SNMP, as another protocol would provide

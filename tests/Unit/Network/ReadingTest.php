@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Network;
+namespace OpenSolutions\Parley\Tests\Unit\Network;
 
-use OpenSolutions\Snmp\Network\Reading;
-use OpenSolutions\Snmp\Network\ReadingStatus;
+use OpenSolutions\Parley\Network\Reading;
+use OpenSolutions\Parley\Network\ReadingStatus;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

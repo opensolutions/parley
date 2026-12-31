@@ -25,7 +25,7 @@ repository. Our own are [anonymised](/reference/contributing#adding-a-device).
 It makes this easier if your own code takes a `Device`, rather than making the connection itself:
 
 ```php
-use OpenSolutions\Snmp\Network\Device;
+use OpenSolutions\Parley\Network\Device;
 
 final class PortReport
 {

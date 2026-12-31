@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Integration;
+namespace OpenSolutions\Parley\Tests\Integration;
 
-use OpenSolutions\Snmp\Client;
+use OpenSolutions\Parley\Snmp\Client;
 use PHPUnit\Framework\TestCase;
 
 final class DocsTest extends TestCase

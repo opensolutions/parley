@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Network;
+namespace OpenSolutions\Parley\Tests\Unit\Network;
 
-use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Exception\NoSuchInterfaceException;
-use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
-use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Snmp\Mib\Snmpv2Mib;
-use OpenSolutions\Snmp\Network\Device;
-use OpenSolutions\Snmp\Network\InterfaceKind;
-use OpenSolutions\Snmp\Network\NetworkInterface;
-use OpenSolutions\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Snmp\Value;
-use OpenSolutions\Snmp\ValueType;
+use OpenSolutions\Parley\Exception\NoSuchInterfaceException;
+use OpenSolutions\Parley\Network\Device;
+use OpenSolutions\Parley\Network\InterfaceKind;
+use OpenSolutions\Parley\Network\NetworkInterface;
+use OpenSolutions\Parley\Snmp\Client;
+use OpenSolutions\Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
+use OpenSolutions\Parley\Snmp\Mib\IfMib\IfEntry;
+use OpenSolutions\Parley\Snmp\Mib\Snmpv2Mib;
+use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
+use OpenSolutions\Parley\Snmp\Value;
+use OpenSolutions\Parley\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 

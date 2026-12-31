@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Tools;
+namespace OpenSolutions\Parley\Tests\Unit\Tools;
 
-use OpenSolutions\Snmp\Mib;
-use OpenSolutions\Snmp\Tools\MibGenerator;
-use OpenSolutions\Snmp\Transport\ReplayTransport;
-use OpenSolutions\Snmp\Type\PhysAddress;
-use OpenSolutions\Snmp\Value;
-use OpenSolutions\Snmp\ValueType;
+use OpenSolutions\Parley\Snmp\Mib;
+use OpenSolutions\Parley\Snmp\Transport\ReplayTransport;
+use OpenSolutions\Parley\Snmp\Type\PhysAddress;
+use OpenSolutions\Parley\Snmp\Value;
+use OpenSolutions\Parley\Snmp\ValueType;
+use OpenSolutions\Parley\Tools\MibGenerator;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +23,7 @@ final class MibGeneratorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/opensolutions-snmp-test-' . bin2hex(random_bytes(8));
+        $this->directory = sys_get_temp_dir() . '/opensolutions-parley-test-' . bin2hex(random_bytes(8));
         mkdir($this->directory);
     }
 

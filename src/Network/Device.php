@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Network;
+namespace OpenSolutions\Parley\Network;
 
-use OpenSolutions\Snmp\Exception\NoSuchInterfaceException;
+use OpenSolutions\Parley\Exception\NoSuchInterfaceException;
 
 /**
  * A switch, router, etc.

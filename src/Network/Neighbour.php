@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Network;
+namespace OpenSolutions\Parley\Network;
 
 /**
  * What is at the other end of a cable, as it announces itself using LLDP or CDP. Anything that it does not say is null.

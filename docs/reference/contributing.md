@@ -37,7 +37,7 @@ If you can, also tell us what the CLI says about its LAGs, VLANs, neighbours and
 
 ## Adding a vendor
 
-`src/Discovery` is the only place for anything specific to a vendor:
+`src/Snmp/Discovery` is the only place for anything specific to a vendor:
 
 | | |
 |---|---|
@@ -54,7 +54,7 @@ Only ask for a vendor's own tables on that vendor's devices, so that others are 
 
 ## Adding a MIB
 
-The classes in `src/Mib` which say so are generated, so do not edit them. To add one:
+The classes in `src/Snmp/Mib` which say so are generated, so do not edit them. To add one:
 
 1. If it does not come with net-snmp, add it to `tools/download-mibs.php`, along with any that it imports.
 2. Add it to `tools/mibs.php`. For a large one, list just the tables that are useful.
@@ -75,8 +75,8 @@ There are three layers, each of which only uses those below it:
 | | |
 |---|---|
 | `Network` | The model: devices, interfaces, transceivers, etc. It knows nothing of SNMP. |
-| `Discovery` | Fills in that model using SNMP |
-| `Mib` | What is in the MIBs |
+| `Snmp\Discovery` | Fills in that model using SNMP |
+| `Snmp\Mib` | What is in the MIBs |
 
 Another protocol would implement `DeviceSource` and extend `NetworkInterface`.
 

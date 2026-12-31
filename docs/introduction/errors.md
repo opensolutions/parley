@@ -1,12 +1,18 @@
 # Errors and timeouts
 
-All exceptions extend `OpenSolutions\Snmp\Exception\SnmpException`:
+All exceptions extend `ParleyException`. These are in `OpenSolutions\Parley\Exception`:
 
 | Exception | |
 |---|---|
 | `TimeoutException` | The device did not respond |
-| `AuthenticationException` | It rejected the v3 credentials, or they do not have access to what you asked for |
+| `AuthenticationException` | It rejected the credentials, or they do not have access to what you asked for |
 | `NoSuchInterfaceException` | From `$switch->interface()` |
+
+and these are for SNMP, in `OpenSolutions\Parley\Snmp\Exception`:
+
+| Exception | |
+|---|---|
+| `SnmpException` | Anything else which goes wrong with SNMP |
 | `NoSuchRowException` | When you ask a [MIB](/advanced/mibs) for one row |
 
 Mistakes in your own code, such as encryption without authentication, are PHP's `InvalidArgumentException`.

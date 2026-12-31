@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Exception;
+namespace OpenSolutions\Parley\Exception;
 
 /**
- * The device rejected the SNMP v3 credentials, or they do not have access to what was requested
+ * The device rejected the credentials, or they do not have access to what was requested
  */
-final class AuthenticationException extends SnmpException
+final class AuthenticationException extends ParleyException
 {
 }
