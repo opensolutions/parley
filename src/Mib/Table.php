@@ -73,7 +73,16 @@ final class Table implements \IteratorAggregate, \Countable, ValueSource
      */
     private function indexes(): array
     {
-        return $this->column(array_values($this->row::COLUMNS)[0]);
+        foreach ($this->row::COLUMNS as $name => $oid) {
+            $values = $this->column($oid);
+
+            // some devices do not return an index as a column, even if the MIB says that it is one
+            if ($values !== [] || !isset($this->row::INDEX[$name])) {
+                return $values;
+            }
+        }
+
+        return [];
     }
 
     /**

@@ -41,4 +41,34 @@ final readonly class Mibs
     {
         return new MauMib($this->transport);
     }
+
+    public function extremePortMib(): ExtremePortMib
+    {
+        return new ExtremePortMib($this->transport);
+    }
+
+    public function entityMib(): EntityMib
+    {
+        return new EntityMib($this->transport);
+    }
+
+    public function entitySensorMib(): EntitySensorMib
+    {
+        return new EntitySensorMib($this->transport);
+    }
+
+    public function aristaEntitySensorMib(): AristaEntitySensorMib
+    {
+        return new AristaEntitySensorMib($this->transport);
+    }
+
+    public function ciscoEntitySensorMib(): CiscoEntitySensorMib
+    {
+        return new CiscoEntitySensorMib($this->transport);
+    }
+
+    public function juniperDomMib(): JuniperDomMib
+    {
+        return new JuniperDomMib($this->transport);
+    }
 }

@@ -52,19 +52,19 @@ final class ExtSnmpTransportTest extends TestCase
     public function testEveryVersionAndSecurityLevel(\Closure $client): void
     {
         $client = $client();
-        $interfaces = iterator_to_array($client->interfaces());
+        $interfaces = iterator_to_array($client->mibs()->ifMib()->ifTable());
 
         self::assertCount($client->mibs()->ifMib()->ifNumber(), $interfaces);
         self::assertSame('lo', $interfaces[1]->name);
         self::assertSame(IfOperStatus::up, $interfaces[1]->operStatus);
         self::assertSame(IANAifType::softwareLoopback, $interfaces[1]->type);
-        self::assertSame('lo', $client->interface(1)->name, 'A single row, including objects that the agent lacks');
+        self::assertSame('lo', $client->mibs()->ifMib()->ifEntry(1)->name, 'A single row, including objects that the agent lacks');
     }
 
     public function testOnlyV1Lacks64BitCounters(): void
     {
-        self::assertNull(Client::v1(self::HOST, 'public')->interface(1)->hcInOctets);
-        self::assertIsInt(Client::v2c(self::HOST, 'public')->interface(1)->hcInOctets);
+        self::assertNull(Client::v1(self::HOST, 'public')->mibs()->ifMib()->ifEntry(1)->hcInOctets);
+        self::assertIsInt(Client::v2c(self::HOST, 'public')->mibs()->ifMib()->ifEntry(1)->hcInOctets);
     }
 
     #[TestWith(['localhost'])]
@@ -72,14 +72,14 @@ final class ExtSnmpTransportTest extends TestCase
     #[TestWith(['[::1]'])]
     public function testHosts(string $host): void
     {
-        self::assertSame('lo', Client::v2c($host, 'public')->interface(1)->name);
+        self::assertSame('lo', Client::v2c($host, 'public')->mibs()->ifMib()->ifEntry(1)->name);
     }
 
     public function testSystemAndEngine(): void
     {
         $client = Client::v2c(self::HOST, 'public');
-        $system = $client->system();
-        $engine = $client->engine();
+        $system = $client->device()->system;
+        $engine = $client->device()->engine;
 
         self::assertStringStartsWith('Linux ', $system->description);
         self::assertSame(gethostname(), $system->name);
@@ -163,7 +163,7 @@ final class ExtSnmpTransportTest extends TestCase
     public function testARowWhichDoesNotExist(): void
     {
         $this->expectException(NoSuchRowException::class);
-        Client::v2c(self::HOST, 'public')->interface(99);
+        Client::v2c(self::HOST, 'public')->mibs()->ifMib()->ifEntry(99);
     }
 
     public function testAWrongCommunityIsATimeout(): void

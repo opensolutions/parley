@@ -10,33 +10,40 @@ use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Security\Auth;
 use OpenSolutions\Snmp\Security\Priv;
 
-$router01 = Client::v2c('192.0.2.1', community: 'public');
-$router01 = Client::v3('192.0.2.1', user: 'nms', auth: Auth::sha256('...'), priv: Priv::aes128('...'));
+$switch = Client::v2c('192.0.2.1', community: 'public')->device();
+$switch = Client::v3('192.0.2.1', user: 'nms', auth: Auth::sha256('...'), priv: Priv::aes128('...'))->device();
 
-echo $router01->system()->name;
-echo $router01->system()->uptime?->seconds;
-echo $router01->engine()->boots;
+echo $switch->name;
+echo $switch->system->uptime?->seconds;
 
-foreach ($router01->interfaces() as $if) {
+foreach ($switch->interfaces() as $if) {
     echo "{$if->name} is {$if->operStatus?->name}\n";
 }
 
-echo $router01->interface(12)->alias;
+$if = $switch->interface('et-0/0/26');      // or by ifIndex
 
-foreach ($router01->lags() as $lag) {
-    echo "{$lag->interface->name}: ", implode(', ', array_map(fn ($if) => $if->name, $lag->members)), "\n";
+$if->kind;                                  // physical, lag, subinterface, vlan...
+$if->lag?->name;                            // ae1
+$if->media?->type;                          // 40GBASE-SR4
+
+foreach ($if->transceiver->lanes ?? [] as $lane) {
+    echo "{$lane->rxPower} is {$lane->rxPower?->status?->name}\n";     // -2.68 dBm is ok
 }
 
-echo $router01->media(12)?->type;       // 10GBASE-LR
+foreach ($switch->interface('ae1')->members as $port) {
+    echo $port->name;
+}
 ```
 
-`system()` and `engine()` fetch all of their values in one request. `interfaces()` requests each column, for all rows, when you
-first use it. Call them again for new values. Anything that the device does not have is `null`.
+This is the same for every vendor. Anything that the device does not have is `null`.
 
-Everything else in the MIBs that we support is also available, using the names from the MIBs:
+Everything is requested from the device when you first use it, and is then kept so that it all agrees. For new values, call
+`device()` again.
+
+Everything in the MIBs that we support is also available, using the names from the MIBs:
 
 ```php
-echo $router01->mibs()->snmpv2Mib()->snmpInPkts();
+echo Client::v2c('192.0.2.1', community: 'public')->mibs()->snmpv2Mib()->snmpInPkts();
 ```
 
 All exceptions extend `OpenSolutions\Snmp\Exception\SnmpException`.
@@ -47,7 +54,11 @@ PHP 8.4 and its SNMP extension.
 
 ## Development
 
-The classes in `src/Mib` which say so are generated from MIB files by `tools/generate.php`.
+There are three layers, each of which only uses those below it:
+
+- `Network` is the model: devices, interfaces, transceivers, etc.
+- `Discovery` finds out about these from each vendor's devices. Anything specific to a vendor is here.
+- `Mib` is what is in the MIBs. The classes which say so are generated from MIB files by `tools/generate.php`.
 
 `vagrant up` gives you a VM with the SNMP extension and an SNMP agent to query:
 

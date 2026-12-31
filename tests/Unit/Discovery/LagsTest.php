@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Device;
+namespace OpenSolutions\Snmp\Tests\Unit\Discovery;
 
 use OpenSolutions\Snmp\Client;
+use OpenSolutions\Snmp\Network\Device;
+use OpenSolutions\Snmp\Network\NetworkInterface;
+use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
 use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
 use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
 use OpenSolutions\Snmp\Mib\IfMib\IfStackEntry;
@@ -13,7 +16,7 @@ use OpenSolutions\Snmp\Value;
 use OpenSolutions\Snmp\ValueType;
 use PHPUnit\Framework\TestCase;
 
-final class LagTest extends TestCase
+final class LagsTest extends TestCase
 {
     private const int LAG = 161;
     private const int ETHERNET = 6;
@@ -64,19 +67,54 @@ final class LagTest extends TestCase
         self::assertSame(['po1' => ['et1'], 'po2' => ['et3']], self::names($device));
     }
 
+    /**
+     * That is: enable sharing 49 grouping 49,53 / enable sharing 8 grouping 8
+     */
+    public function testExtremeUsesTheMasterPortForTheLag(): void
+    {
+        $integer = fn (int $value) => new Value(ValueType::Integer, $value);
+        $status = ExtremePortLoadshare2Entry::COLUMNS['status'];
+        $algorithm = ExtremePortLoadshare2Entry::COLUMNS['algorithm'];
+
+        $values = ['1.3.6.1.2.1.1.2.0' => new Value(ValueType::ObjectIdentifier, '1.3.6.1.4.1.1916.2.206')];
+        foreach ([1008, 1049, 1053] as $ifIndex) {
+            $values[IfEntry::COLUMNS['index'] . ".$ifIndex"] = $integer($ifIndex);
+            $values[IfEntry::COLUMNS['type'] . ".$ifIndex"] = $integer(self::ETHERNET);
+        }
+        foreach (['1049.1049' => 1, '1049.1053' => 1, '1049.1054' => 2, '1008.1008' => 1] as $index => $rowStatus) {
+            $values["$algorithm.$index"] = $integer(7);
+            $values["$status.$index"] = $integer($rowStatus);
+        }
+        $ports = fn (Device $device) => array_map(fn ($lag) => array_keys($lag->members), $device->lags());
+
+        self::assertSame([1008 => [1008], 1049 => [1049, 1053]], $ports(new Client(new ReplayTransport($values))->device()));
+
+        // whether or not the master is also listed as a member of itself
+        unset($values["$algorithm.1049.1049"], $values["$status.1049.1049"]);
+        self::assertSame([1008 => [1008], 1049 => [1049, 1053]], $ports(new Client(new ReplayTransport($values))->device()));
+    }
+
+    public function testVendorTablesAreOnlyRequestedFromThatVendor(): void
+    {
+        $transport = new ReplayTransport(['1.3.6.1.2.1.1.2.0' => new Value(ValueType::ObjectIdentifier, '1.3.6.1.4.1.9.1.1')]);
+        new Client($transport)->device()->lags();
+
+        self::assertSame([], preg_grep('/1\.3\.6\.1\.4\.1\.1916/', $transport->queries));
+    }
+
     public function testADeviceWithoutLags(): void
     {
-        self::assertSame([], new Client(new ReplayTransport([]))->lags());
+        self::assertSame([], new Client(new ReplayTransport([]))->device()->lags());
     }
 
     /**
      * @return array<string, list<string>>
      */
-    private static function names(Client $device): array
+    private static function names(Device $device): array
     {
         $names = [];
         foreach ($device->lags() as $lag) {
-            $names[$lag->interface->name] = array_values(array_map(fn (IfEntry $if) => $if->name, $lag->members));
+            $names[$lag->name] = array_values(array_map(fn (NetworkInterface $if) => $if->name, $lag->members));
         }
 
         return $names;
@@ -86,7 +124,7 @@ final class LagTest extends TestCase
      * @param array<int, array{int, bool}> $lacp By port: what it is attached to and if it can be aggregated
      * @param list<array{0: int, 1: int, 2?: int}> $stack The higher and lower interfaces, and the status if not active
      */
-    private static function device(array $lacp = [], array $stack = []): Client
+    private static function device(array $lacp = [], array $stack = []): Device
     {
         $integer = fn (int $value) => new Value(ValueType::Integer, $value);
         $values = [];
@@ -108,6 +146,6 @@ final class LagTest extends TestCase
             $values[IfStackEntry::COLUMNS['status'] . ".$higher.$lower"] = $integer($layers[2] ?? 1);
         }
 
-        return new Client(new ReplayTransport($values));
+        return new Client(new ReplayTransport($values))->device();
     }
 }

@@ -118,6 +118,40 @@ final class MibGeneratorTest extends TestCase
         self::assertStringContainsString("function $method(): $class", file_get_contents("$this->directory/Mibs.php"));
     }
 
+    public function testJustSomeTables(): void
+    {
+        $this->generate(self::modules(), ['TEST-MIB' => ['macTable']]);
+
+        $class = file_get_contents("$this->directory/TestMib.php");
+        self::assertStringContainsString('function macTable()', $class);
+        self::assertStringNotContainsString('function thingTable()', $class);
+        self::assertStringNotContainsString('function testCounter()', $class);
+        self::assertFileDoesNotExist("$this->directory/TestMib/ThingEntry.php");
+    }
+
+    public function testATableWhichDoesNotExist(): void
+    {
+        $this->expectExceptionObject(new \LogicException('TEST-MIB does not have nopeTable'));
+        $this->generate(self::modules(), ['TEST-MIB' => ['nopeTable']]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testDateAndTime(): void
+    {
+        $module = self::minimalModule();
+        $module['x']['syntax']['type'] = 'DateAndTime';
+        $this->generate(['TEST-MIB' => $module], ['TEST-MIB']);
+        require "$this->directory/TestMib.php";
+
+        $get = fn (string $bytes) => new Mib\TestMib(new ReplayTransport(['1.9.0' => new Value(ValueType::OctetString, $bytes)]))
+            ->x()?->format('Y-m-d H:i:s.v P');
+
+        self::assertSame('2026-12-30 17:05:09.300 +01:30', $get("\x07\xEA\x0C\x1E\x11\x05\x09\x03+\x01\x1E"));
+        self::assertStringStartsWith('2026-12-30 17:05:09.300', $get("\x07\xEA\x0C\x1E\x11\x05\x09\x03"));
+        self::assertNull($get(str_repeat("\0", 8)), 'All zeros is never');
+        self::assertNull($get(''));
+    }
+
     public function testAnUnknownTypeIsAnErrorRatherThanAGuess(): void
     {
         $modules = self::modules();

@@ -30,7 +30,7 @@ mkdir($json);
 $process = proc_open([
     __DIR__ . '/.venv/bin/mibdump', '--quiet', '--rebuild', '--generate-mib-texts', '--destination-format=json',
     "--mib-source=file://$mibDirectory", '--mib-source=file://' . __DIR__ . '/.mibs',
-    "--mib-searcher=$json", "--destination-directory=$json", ...$mibs,
+    "--mib-searcher=$json", "--destination-directory=$json", ...array_map(fn ($key, $value) => is_array($value) ? $key : $value, array_keys($mibs), $mibs),
 ], [], $pipes);
 
 if ($process === false || proc_close($process) !== 0) {

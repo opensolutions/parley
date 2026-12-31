@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Device;
+namespace OpenSolutions\Snmp\Discovery;
 
 use OpenSolutions\Snmp\Mib\IanaMauMib;
 
@@ -38,6 +38,26 @@ final class MediaType
         '1.3.6.1.4.1.1916.3.1.1.18' => '10GBaseCX',
         '1.3.6.1.4.1.1916.3.1.1.19' => '10GBaseT',
         '1.3.6.1.4.1.1916.3.1.1.20' => '40GBaseX',
+        '1.3.6.1.4.1.1916.3.1.1.21' => '100GBaseX',
+        '1.3.6.1.4.1.1916.3.1.1.22' => '40GBasePSM4',
+        '1.3.6.1.4.1.1916.3.1.1.23' => '100GBaseSR4',
+        '1.3.6.1.4.1.1916.3.1.1.24' => '100GBaseCR4',
+        '1.3.6.1.4.1.1916.3.1.1.25' => '100GBaseCWDM4',
+        '1.3.6.1.4.1.1916.3.1.1.32' => '100GBasePSM4',
+        '1.3.6.1.4.1.1916.3.1.1.33' => '100GBaseSWDM4',
+        '1.3.6.1.4.1.1916.3.1.1.34' => '25GBaseSR',
+        '1.3.6.1.4.1.1916.3.1.1.35' => '25GBaseESR',
+        '1.3.6.1.4.1.1916.3.1.1.36' => '25GBaseLR',
+        '1.3.6.1.4.1.1916.3.1.1.37' => '25GBaseCR4',
+        '1.3.6.1.4.1.1916.3.1.1.38' => '100GBaseCWDM4Lite',
+        '1.3.6.1.4.1.1916.3.1.1.39' => '100GBaseBIDI',
+        '1.3.6.1.4.1.1916.3.1.1.40' => '10GBaseBX10U',
+        '1.3.6.1.4.1.1916.3.1.1.41' => '10GBaseBX10D',
+        '1.3.6.1.4.1.1916.3.1.1.42' => '10GBaseBX40U',
+        '1.3.6.1.4.1.1916.3.1.1.43' => '10GBaseBX40D',
+        '1.3.6.1.4.1.1916.3.1.1.44' => '100GBase4WDM10KM',
+        '1.3.6.1.4.1.1916.3.1.1.45' => '100GBase4WDM20KM',
+        '1.3.6.1.4.1.1916.3.1.1.46' => '100GBase4WDM40KM',
 
         // ARISTA-MAU-MIB
         '1.3.6.1.4.1.30065.3.4.1.1' => '10GbaseCR',
@@ -91,6 +111,23 @@ final class MediaType
         }
 
         return $name === null ? null : self::format($name);
+    }
+
+    /**
+     * From what vendors call transceivers. For example: SFP+-10G-LR, QSFP+-40G-SR4, SFP-LX10, 1000BaseLX SFP
+     */
+    public static function fromDescription(string $description): ?string
+    {
+        if (preg_match('/\b(\d+G?base-?\w+)\b/i', $description, $m) === 1) {
+            return self::format(str_replace('-', '', $m[1]));
+        }
+
+        // those without a speed are 1G
+        if (preg_match('/\b[QCX]?S?FP\w*\+?(?:-DD)?-(?:(\d+)G(?:BASE)?-)?([A-Z]+\d*(?:-\d+)?)\b/', $description, $m) === 1) {
+            return ($m[1] === '' ? '1000' : "$m[1]G") . "BASE-$m[2]";
+        }
+
+        return null;
     }
 
     /**

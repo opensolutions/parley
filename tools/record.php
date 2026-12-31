@@ -8,6 +8,10 @@
  *     php tools/record.php arista-7280 -v2c -c public 192.0.2.1
  *     php tools/record.php arista-7280 -v3 -l authPriv -u nms -a SHA -A ... -x AES -X ... 192.0.2.1
  *
+ * To anonymise an existing original again, just give its name:
+ *
+ *     php tools/record.php arista-7280
+ *
  * The original goes in recordings, which is not in git. The anonymised copy goes in tests/fixtures/devices.
  */
 
@@ -19,8 +23,8 @@ use OpenSolutions\Snmp\Transport\ReplayTransport;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-if ($argc < 3 || preg_match('/^[a-z0-9][a-z0-9.-]*$/', $argv[1]) !== 1) {
-    exit("Usage: php {$argv[0]} <name, in lower case> <options for snmpwalk> <host>\n");
+if ($argc < 2 || preg_match('/^[a-z0-9][a-z0-9.-]*$/', $argv[1]) !== 1) {
+    exit("Usage: php {$argv[0]} <name, in lower case> [<options for snmpwalk> <host>]\n");
 }
 
 $name = $argv[1];
@@ -31,20 +35,22 @@ foreach ([$original, $anonymised] as $file) {
     is_dir(dirname($file)) || mkdir(dirname($file), recursive: true);
 }
 
-$output = '';
+if ($argc > 2) {
+    $output = '';
 
-foreach (Anonymiser::SUBTREES as $oid) {
-    echo "Walking .$oid\n";
-    // some devices return things out of order, which -Cc allows
-    $process = proc_open(['snmpwalk', '-m', '', '-Onx', '-Cc', ...array_slice($argv, 2), ".$oid"], [1 => ['pipe', 'w'], 2 => STDERR], $pipes);
-    $output .= stream_get_contents($pipes[1]);
-    if (proc_close($process) !== 0) {
-        exit("snmpwalk failed\n");
+    foreach (Anonymiser::SUBTREES as $oid) {
+        echo "Walking .$oid\n";
+        // some devices return things out of order, which -Cc allows
+        $process = proc_open(['snmpwalk', '-m', '', '-Onx', '-Cc', ...array_slice($argv, 2), ".$oid"], [1 => ['pipe', 'w'], 2 => STDERR], $pipes);
+        $output .= stream_get_contents($pipes[1]);
+        if (proc_close($process) !== 0) {
+            exit("snmpwalk failed\n");
+        }
     }
-}
 
-file_put_contents($original, $output);
-chmod($original, 0600);
+    file_put_contents($original, $output);
+    chmod($original, 0600);
+}
 
 $anonymiser = new Anonymiser();
 $values = $anonymiser->anonymise(ReplayTransport::fromFile($original)->walk('1'));
@@ -52,6 +58,10 @@ if (!isset($values[Snmpv2Mib::OBJECTS['sysDescr'] . '.0'], $values[Snmpv2Mib::OB
     exit("The recording is incomplete: $original\n");
 }
 file_put_contents($anonymised, Anonymiser::format($values));
+
+if ($anonymiser->replaced !== []) {
+    echo "\nThese words in the names of interfaces were replaced:\n\n    ", implode("\n    ", $anonymiser->replaced), "\n";
+}
 
 echo "\nThis is all of the text that was kept. Please check that none of it identifies you or your customers:\n\n";
 foreach (array_keys($anonymiser->text) as $text) {

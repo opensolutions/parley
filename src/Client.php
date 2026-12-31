@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Snmp;
 
-use OpenSolutions\Snmp\Device\Engine;
-use OpenSolutions\Snmp\Device\Lag;
-use OpenSolutions\Snmp\Device\Media;
-use OpenSolutions\Snmp\Device\System;
-use OpenSolutions\Snmp\Exception\NoSuchRowException;
-use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
+use OpenSolutions\Snmp\Discovery\Discoverer;
 use OpenSolutions\Snmp\Mib\Mibs;
-use OpenSolutions\Snmp\Mib\Table;
+use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Security\Auth;
 use OpenSolutions\Snmp\Security\Priv;
 use OpenSolutions\Snmp\Transport\ExtSnmpTransport;
@@ -19,7 +14,7 @@ use OpenSolutions\Snmp\Transport\ReplayTransport;
 use OpenSolutions\Snmp\Transport\Transport;
 
 /**
- * An SNMP device.
+ * A connection to a device
  *
  * Hosts can be a name, an IPv4 address or an IPv6 address. Timeouts are in seconds and are per attempt.
  */
@@ -77,65 +72,11 @@ final class Client
     }
 
     /**
-     * The device's name, description, uptime, etc. as of now
+     * The device, its interfaces, etc. as of now. Get it again for new values.
      */
-    public function system(): System
+    public function device(): Device
     {
-        return new System($this->transport);
-    }
-
-    /**
-     * The device's SNMP agent as of now
-     */
-    public function engine(): Engine
-    {
-        return new Engine($this->transport);
-    }
-
-    /**
-     * All interfaces by ifIndex. Only the columns that you use are requested from the device.
-     *
-     * @return Table<IfEntry>
-     */
-    public function interfaces(): Table
-    {
-        return $this->mibs()->ifMib()->ifTable();
-    }
-
-    /**
-     * @throws NoSuchRowException
-     */
-    public function interface(int $ifIndex): IfEntry
-    {
-        return $this->mibs()->ifMib()->ifEntry($ifIndex);
-    }
-
-    /**
-     * Link aggregation groups. Also known as port channels, bundles, trunks, aggregated Ethernet...
-     *
-     * @return array<int, Lag> By the ifIndex of the LAG
-     */
-    public function lags(): array
-    {
-        return Lag::all($this);
-    }
-
-    /**
-     * The type of port or transceiver that each interface has, for those where the device says
-     *
-     * @return array<int, Media> By ifIndex
-     */
-    public function allMedia(): array
-    {
-        return Media::all($this->transport);
-    }
-
-    /**
-     * The type of port or transceiver that an interface has, or null if the device does not say
-     */
-    public function media(int $ifIndex): ?Media
-    {
-        return Media::all($this->transport, $ifIndex)[$ifIndex] ?? null;
+        return new Device(new Discoverer($this));
     }
 
     /**

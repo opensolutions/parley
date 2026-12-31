@@ -34,9 +34,11 @@ final class MibGenerator
         'IpAddress' => ['string', 'string', 'ip'],
         // SNMPv2-TC. pysmi does not output this module.
         'AutonomousType' => ['string', 'string', 'oid'],
+        'DateAndTime' => ['\DateTimeImmutable', 'dateAndTime', null],
         'DisplayString' => ['string', 'string', 'string'],
         'PhysAddress' => ['PhysAddress', 'physAddress', 'string'],
         'MacAddress' => ['PhysAddress', 'physAddress', 'string:6'],
+        'RowPointer' => ['string', 'string', 'oid'],
         'RowStatus' => ['RowStatus', 'enum', 'int'],
         'TestAndIncr' => ['int', 'int', 'int'],
         'TimeStamp' => ['TimeTicks', 'timeTicks', 'int'],
@@ -65,14 +67,15 @@ final class MibGenerator
     }
 
     /**
-     * @param list<string> $mibs
+     * @param array<int|string, string|list<string>> $mibs See mibs.php
      * @return list<string> What was done
      */
     public function generate(array $mibs): array
     {
         $accessors = '';
-        foreach ($mibs as $module) {
-            $this->mib($module);
+        foreach ($mibs as $key => $value) {
+            [$module, $only] = is_array($value) ? [$key, $value] : [$value, null];
+            $this->mib($module, $only);
             $class = self::className($module);
             if ($this->nodes($module, 'scalar') === [] && $this->nodes($module, 'table') === []) {
                 continue; // just types
@@ -102,14 +105,17 @@ final class MibGenerator
         return $this->log;
     }
 
-    private function mib(string $module): void
+    /**
+     * @param list<string>|null $only Just these tables
+     */
+    private function mib(string $module, ?array $only): void
     {
         $class = self::className($module);
         $uses = [];
         $body = $oids = '';
         $tables = [];
 
-        foreach ($this->nodes($module, 'scalar') as $name => $object) {
+        foreach ($only === null ? $this->nodes($module, 'scalar') : [] as $name => $object) {
             if (!self::isReadable($object) || $object['status'] === 'obsolete') {
                 $this->log[] = "Skipped $name: " . ($object['status'] === 'obsolete' ? 'obsolete' : $object['maxaccess']);
                 continue;
@@ -121,7 +127,16 @@ final class MibGenerator
                 . "    public function $name(): $type\n    {\n        return $call;\n    }\n";
         }
 
+        $unknown = array_diff($only ?? [], array_keys($this->nodes($module, 'table')));
+        if ($unknown !== []) {
+            throw new LogicException("$module does not have " . implode(', ', $unknown));
+        }
+
         foreach ($this->nodes($module, 'table') as $name => $table) {
+            if ($only !== null && !in_array($name, $only, true)) {
+                continue;
+            }
+
             if ($table['status'] !== 'current') {
                 $this->log[] = "Skipped $name: {$table['status']}";
                 continue;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Device;
+namespace OpenSolutions\Snmp\Discovery;
 
 use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifJackType;
 use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
@@ -11,20 +11,19 @@ use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegAdminStatus;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauStatus;
-use OpenSolutions\Snmp\Mib\Table;
-use OpenSolutions\Snmp\Transport\Transport;
+use OpenSolutions\Snmp\Network\Media;
 
 /**
- * The type of port or transceiver that an interface has. MAU-MIB calls this a medium attachment unit (MAU).
+ * From MAU-MIB, where a medium attachment unit (MAU) is a transceiver or fixed port
+ *
+ * @internal
  */
-final class Media
+final class MauMedia implements Media
 {
-    /** For example: 10GBASE-LR. Null if there is none, or if we do not know it in which case see $rawType. */
     public ?string $type {
         get => $this->rawType === null ? null : MediaType::name($this->rawType);
     }
 
-    /** As returned by the device, which is usually an OID. Null if there is none. */
     public ?string $rawType {
         get => in_array($this->mau->type, ['0.0', '0', ''], true) ? null : $this->mau->type;
     }
@@ -33,12 +32,10 @@ final class Media
         get => $this->mau->status;
     }
 
-    /** Whether there is a link and, if not, perhaps why */
     public ?IANAifMauMediaAvailable $available {
         get => $this->mau->mediaAvailable;
     }
 
-    /** The type of connector */
     public ?IANAifJackType $jack {
         get => $this->jackEntry->type;
     }
@@ -48,7 +45,7 @@ final class Media
     }
 
     public ?bool $autoNegotiationEnabled {
-        get => match ($this->autoNeg->adminStatus) {
+        get => match ($this->autoNegotiation->adminStatus) {
             IfMauAutoNegAdminStatus::enabled => true,
             IfMauAutoNegAdminStatus::disabled => false,
             null => null,
@@ -58,26 +55,21 @@ final class Media
     private function __construct(
         private readonly IfMauEntry $mau,
         private readonly IfJackEntry $jackEntry,
-        private readonly IfMauAutoNegEntry $autoNeg,
+        private readonly IfMauAutoNegEntry $autoNegotiation,
     ) {
     }
 
     /**
-     * @return array<int, self> By ifIndex
-     * @internal
+     * An interface can have more than one MAU in theory, and so this is the first
      */
-    public static function all(Transport $transport, ?int $ifIndex = null): array
+    public static function find(MauTables $tables, int $ifIndex): ?self
     {
-        $only = (string) $ifIndex;
-        $jacks = new Table($transport, IfJackEntry::class, $only);
-        $autoNeg = new Table($transport, IfMauAutoNegEntry::class, $only);
-
-        $media = [];
-        foreach (new Table($transport, IfMauEntry::class, $only) as $index => $mau) {
-            // an interface can have more than one in theory. The first is the interesting one.
-            $media[$mau->ifIndex] ??= new self($mau, $jacks->row("$index.1"), $autoNeg->row($index));
+        foreach ($tables->mau as $index => $mau) {
+            if ($mau->ifIndex === $ifIndex) {
+                return new self($mau, $tables->jacks->row("$index.1"), $tables->autoNegotiation->row($index));
+            }
         }
 
-        return $media;
+        return null;
     }
 }

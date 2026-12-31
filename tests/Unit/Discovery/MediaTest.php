@@ -2,17 +2,20 @@
 
 declare(strict_types=1);
 
-namespace OpenSolutions\Snmp\Tests\Unit\Device;
+namespace OpenSolutions\Snmp\Tests\Unit\Discovery;
 
 use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Device\MediaType;
+use OpenSolutions\Snmp\Discovery\MediaType;
+use OpenSolutions\Snmp\Mib\EntityMib\EntPhysicalEntry;
 use OpenSolutions\Snmp\Mib\IanaMauMib;
 use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifJackType;
 use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
+use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfJackEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauStatus;
+use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Transport\ReplayTransport;
 use OpenSolutions\Snmp\Value;
 use OpenSolutions\Snmp\ValueType;
@@ -48,10 +51,23 @@ final class MediaTest extends TestCase
         self::assertSame($names, array_unique($names));
     }
 
-    public function testMedia(): void
+    #[TestWith(['SFP+-10G-LR @ 0/0/1', '10GBASE-LR'], 'Juniper')]
+    #[TestWith(['QSFP+-40G-SR4 @ 0/0/24', '40GBASE-SR4'])]
+    #[TestWith(['QSFP28-100G-AOC-1M @ 0/0/0', '100GBASE-AOC'])]
+    #[TestWith(['SFP-LX10 @ 0/0/3', '1000BASE-LX10'])]
+    #[TestWith(['SFP-T @ 0/0/2', '1000BASE-T'])]
+    #[TestWith(['1000BaseLX SFP', '1000BASE-LX'], 'Cisco')]
+    #[TestWith(['DWDM-5494 SFP', null])]
+    #[TestWith(['PIC: 8XSFPP PIC @ 0/1/*', null])]
+    #[TestWith(['', null])]
+    public function testNamesFromDescriptions(string $description, ?string $name): void
     {
-        $device = self::device();
-        $media = $device->media(12);
+        self::assertSame($name, MediaType::fromDescription($description));
+    }
+
+    public function testMauMib(): void
+    {
+        $media = self::device()->interface(12)->media;
 
         self::assertSame('10GBASE-LR', $media?->type);
         self::assertSame('1.3.6.1.2.1.26.4.35', $media->rawType);
@@ -64,58 +80,58 @@ final class MediaTest extends TestCase
 
     public function testEmptyAndUnknownTypes(): void
     {
-        $empty = self::device()->media(1);
+        $empty = self::device()->interface(1)->media;
         self::assertNotNull($empty);
         self::assertNull($empty->type);
         self::assertNull($empty->rawType, '0.0 is nothing');
         self::assertNull($empty->jack);
         self::assertNull($empty->autoNegotiationEnabled);
 
-        $unknown = self::device()->media(120);
+        $unknown = self::device()->interface(120)->media;
         self::assertNull($unknown?->type);
         self::assertSame('1.3.6.1.4.1.99999.1', $unknown?->rawType);
+
+        self::assertNull(self::device()->interface(2)->media, 'Not 12 or 120');
     }
 
-    public function testOneInterfaceOnlyRequestsThatInterface(): void
+    public function testHardware(): void
     {
-        $transport = self::transport();
-        $device = new Client($transport);
+        $string = fn (string $value) => new Value(ValueType::OctetString, $value);
+        $values = [IfEntry::COLUMNS['descr'] . '.7' => $string('xe-0/0/1')];
+        foreach ([5 => ['SFP+-10G-LR @ 0/0/1', '740-021309'], 6 => ['SFP+-10G-SR @ 0/0/2', '']] as $i => [$descr, $model]) {
+            $values[EntPhysicalEntry::COLUMNS['descr'] . ".$i"] = $string($descr);
+            $values[EntPhysicalEntry::COLUMNS['modelName'] . ".$i"] = $string($model);
+        }
+        $media = new Client(new ReplayTransport($values))->device()->interface(7)->media;
 
-        self::assertNull($device->media(2), 'Not 12 or 120');
-        self::assertSame('10GBASE-LR', $device->media(12)?->type);
-        self::assertStringEndsWith('.12', $transport->queries[count($transport->queries) - 1]);
+        self::assertSame('10GBASE-LR', $media?->type);
+        self::assertSame('SFP+-10G-LR @ 0/0/1', $media->rawType);
+        self::assertNull($media->status);
     }
 
-    public function testAllInterfaces(): void
+    private static function device(): Device
     {
-        $transport = self::transport();
-        $types = array_map(fn ($media) => $media->type, new Client($transport)->allMedia());
-
-        self::assertSame([1 => null, 12 => '10GBASE-LR', 120 => null], $types);
-        self::assertCount(2, $transport->queries, 'Only what is used, for all interfaces at once');
+        return new Client(new ReplayTransport(self::values()))->device();
     }
 
-    private static function device(): Client
-    {
-        return new Client(self::transport());
-    }
-
-    private static function transport(): ReplayTransport
+    /** @return array<string, Value> */
+    private static function values(): array
     {
         $integer = fn (int $value) => new Value(ValueType::Integer, $value);
-        $values = [];
+        $values = [IfEntry::COLUMNS['index'] . '.2' => $integer(2)];
 
         foreach ([1 => '0.0', 12 => '1.3.6.1.2.1.26.4.35', 120 => '1.3.6.1.4.1.99999.1'] as $ifIndex => $type) {
+            $values[IfEntry::COLUMNS['index'] . ".$ifIndex"] = $integer($ifIndex);
             $values[IfMauEntry::COLUMNS['ifIndex'] . ".$ifIndex.1"] = $integer($ifIndex);
             $values[IfMauEntry::COLUMNS['type'] . ".$ifIndex.1"] = new Value(ValueType::ObjectIdentifier, $type);
         }
 
-        return new ReplayTransport($values + [
+        return $values + [
             IfMauEntry::COLUMNS['status'] . '.12.1' => $integer(3),
             IfMauEntry::COLUMNS['mediaAvailable'] . '.12.1' => $integer(3),
             IfMauEntry::COLUMNS['autoNegSupported'] . '.12.1' => $integer(1),
             IfJackEntry::COLUMNS['type'] . '.12.1.1' => $integer(IANAifJackType::fiberLC->value),
             IfMauAutoNegEntry::COLUMNS['adminStatus'] . '.12.1' => $integer(2),
-        ]);
+        ];
     }
 }

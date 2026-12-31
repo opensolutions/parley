@@ -1,14 +1,13 @@
 <?php
 
 /**
- * Lists a device's interfaces which are up:
+ * Lists a device's physical interfaces and LAGs which are up:
  *
  *     php examples/interfaces.php <host> <community>
  *
  * or uses a recording, for which the SNMP extension is not needed:
  *
- *     snmpwalk -v2c -c <community> -m '' -Onx <host> .1.3.6.1.2.1 > recordings/router01.txt
- *     php examples/interfaces.php recordings/router01.txt
+ *     php examples/interfaces.php tests/fixtures/devices/juniper-ex4600.txt
  */
 
 declare(strict_types=1);
@@ -18,24 +17,31 @@ use OpenSolutions\Snmp\Mib\IfMib\IfOperStatus;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-$router01 = match ($argc) {
+$client = match ($argc) {
     2 => Client::replay($argv[1]),
     3 => Client::v2c($argv[1], $argv[2]),
     default => exit("Usage: php {$argv[0]} <host> <community> | <recording>\n"),
 };
+$switch = $client->device();
 
-echo "{$router01->system()->name} has these interfaces up:\n\n";
+echo "$switch->name\n\n";
 
-foreach ($router01->interfaces() as $if) {
-    if ($if->operStatus === IfOperStatus::up) {
-        printf(
-            "%4d  %-12s %-20s %6d Mbps  %-17s  in: %s\n",
-            $if->index,
-            $if->name,
-            $if->type?->name ?? "unknown ({$if->raw('type')})",
-            $if->highSpeed,
-            $if->physAddress ?? '-',
-            $if->hcInOctets,
-        );
+foreach ($switch->interfaces() as $if) {
+    if ($if->operStatus !== IfOperStatus::up || !($if->isPhysical() || $if->isLag())) {
+        continue;
     }
+
+    printf("%-18s %6d Mbps  %-14s", $if->name, $if->speed, $if->media?->type ?? '-');
+
+    if ($if->isLag()) {
+        echo '  members: ', implode(', ', array_map(fn ($member) => $member->name, $if->members));
+    } elseif ($if->lag !== null) {
+        echo "  in {$if->lag->name}";
+    }
+
+    foreach ($if->transceiver->lanes ?? [] as $lane) {
+        echo "  rx $lane->rxPower";
+    }
+
+    echo "\n";
 }

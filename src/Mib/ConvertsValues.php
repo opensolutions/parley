@@ -91,6 +91,27 @@ trait ConvertsValues
         return $bytes === null || $bytes === '' ? null : new PhysAddress($bytes);
     }
 
+    /**
+     * If the device does not say what time zone it is in, this uses PHP's
+     */
+    protected function dateAndTime(string $oid): ?\DateTimeImmutable
+    {
+        $bytes = $this->string($oid);
+        if ($bytes === null || !in_array(strlen($bytes), [8, 11], true)) {
+            return null;
+        }
+
+        $t = unpack('nyear/Cmonth/Cday/Chour/Cminute/Csecond/Ctenth', $bytes);
+        if (!checkdate($t['month'], $t['day'], $t['year'])) {
+            return null; // usually all zeros, meaning never or unknown
+        }
+
+        $time = sprintf('%04d-%02d-%02d %02d:%02d:%02d.%d', $t['year'], $t['month'], $t['day'], $t['hour'], $t['minute'], $t['second'], $t['tenth']);
+        $zone = strlen($bytes) === 11 ? sprintf('%s%02d:%02d', $bytes[8], ord($bytes[9]), ord($bytes[10])) : '';
+
+        return new \DateTimeImmutable($time . $zone);
+    }
+
     protected function engineId(string $oid): ?EngineId
     {
         $bytes = $this->string($oid);

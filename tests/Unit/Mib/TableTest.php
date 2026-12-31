@@ -61,6 +61,16 @@ final class TableTest extends TestCase
         self::assertSame([], iterator_to_array($table));
     }
 
+    public function testAnIndexWhichIsNotReturnedAsAColumn(): void
+    {
+        $transport = new ReplayTransport(['1.3.6.1.2.1.2.2.1.2.7' => new Value(ValueType::OctetString, 'eth0')]);
+        $rows = iterator_to_array(new IfMib($transport)->ifTable());
+
+        self::assertSame([7], array_keys($rows));
+        self::assertSame('eth0', $rows[7]->descr);
+        self::assertSame(['walk ' . self::IF_INDEX, 'walk 1.3.6.1.2.1.2.2.1.2'], $transport->queries);
+    }
+
     public function testAFailedRequestIsNotRememberedAsAnEmptyColumn(): void
     {
         $transport = new class implements Transport {
