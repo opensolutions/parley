@@ -1,0 +1,9 @@
+// #region device
+DCS-7280CR3A-24D12, EOS 4.35.7M
+Ethernet25/1 is 400GBASE-FR4, from Arista Networks
+Ethernet5/1, Ethernet7/1, Ethernet11/1
+// #endregion device
+
+// #region show
+70 days
+// #endregion show

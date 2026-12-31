@@ -48,6 +48,16 @@ final class IndependenceTest extends TestCase
         }
     }
 
+    public function testProtocolsDoNotUseEachOther(): void
+    {
+        $source = __DIR__ . '/../../../src';
+        foreach (['Eapi' => 'Snmp', 'Snmp' => 'Eapi'] as $one => $other) {
+            foreach ([...glob("$source/$one/*.php"), ...glob("$source/$one/*/*.php")] as $file) {
+                self::assertStringNotContainsString("OpenSolutions\\Parley\\$other\\", file_get_contents($file), basename($file));
+            }
+        }
+    }
+
     public function testWithAnotherProtocol(): void
     {
         $device = new Device(new FakeSource(['et1' => 1, 'et2' => 2, 'ae1' => 3, 'ae1.10' => 4], [4 => 3], [3 => [1, 2]]));

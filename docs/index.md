@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Parley
   text: One model for every network device
-  tagline: Vendor and protocol independent access to switches and routers, for PHP. Over SNMP today, with gNMI and eAPI planned.
+  tagline: Vendor and protocol independent access to switches and routers, for PHP. Over SNMP and Arista's eAPI, with gNMI planned.
   actions:
     - theme: brand
       text: Get started

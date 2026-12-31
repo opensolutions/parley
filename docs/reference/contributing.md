@@ -21,6 +21,15 @@ To add just those to a recording that you already have:
 php tools/record.php cisco --vlans -v2c -c <community> <host>
 ```
 
+For an Arista you can also record [their API](/introduction/arista-eapi). It asks for the password:
+
+```sh
+php tools/record-eapi.php arista-7280 <host> <user>
+```
+
+That has a directory for each device, in `recordings/eapi` and `tests/fixtures/eapi`. Add `--insecure` if the switch only has its own
+certificate.
+
 In the copy:
 
 | | |
@@ -30,7 +39,7 @@ In the copy:
 | **Left out** | IP addresses, BGP sessions, serial numbers and anything else that we do not know to be safe |
 | **Kept** | Models, versions, VLAN IDs, hardware health, light levels, and which port each MAC address and neighbour is on |
 
-It then lists all of the text that it kept. **Please read that** before you share the second file, as only you can recognise your
+It then lists all of the text that it kept. **Please read that** before you share the copy, as only you can recognise your
 customers' names.
 
 If you can, also tell us what the CLI says about its LAGs, VLANs, neighbours and light levels, so that we can compare them.
@@ -75,13 +84,14 @@ The MIBs themselves are not in the repository, as they have their own copyright.
 
 ## How it fits together
 
-There are three layers, each of which only uses those below it:
+These are the parts. Each protocol uses the model, and none of them use each other:
 
 | | |
 |---|---|
-| `Network` | The model: devices, interfaces, transceivers, etc. It knows nothing of SNMP. |
+| `Network` | The model: devices, interfaces, transceivers, etc. It knows nothing of any protocol. |
 | `Snmp\Discovery` | Fills in that model using SNMP |
 | `Snmp\Mib` | What is in the MIBs |
+| `Eapi\Discovery` | Fills in that model using Arista's eAPI |
 
 Another protocol would implement `DeviceSource` and extend `NetworkInterface`.
 

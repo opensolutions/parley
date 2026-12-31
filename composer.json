@@ -1,8 +1,10 @@
 {
     "name": "opensolutions/parley",
-    "description": "Vendor and protocol independent access to switches, routers and other network devices, for PHP. Supports SNMP.",
+    "description": "Vendor and protocol independent access to switches, routers and other network devices, for PHP. Supports SNMP and Arista's eAPI.",
     "keywords": [
         "snmp",
+        "eapi",
+        "arista",
         "mib",
         "network",
         "monitoring",
@@ -19,7 +21,8 @@
         "phpunit/phpunit": "^13.5"
     },
     "suggest": {
-        "ext-snmp": "Required to query devices"
+        "ext-curl": "Required to query devices using Arista's eAPI",
+        "ext-snmp": "Required to query devices using SNMP"
     },
     "autoload": {
         "psr-4": {

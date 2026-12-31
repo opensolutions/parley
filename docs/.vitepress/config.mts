@@ -25,6 +25,7 @@ export default defineConfig({
         items: [
           { text: 'Getting started', link: '/introduction/getting-started' },
           { text: 'How it works', link: '/introduction/how-it-works' },
+          { text: 'Arista eAPI', link: '/introduction/arista-eapi' },
           { text: 'Errors and timeouts', link: '/introduction/errors' },
         ],
       },

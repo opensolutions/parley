@@ -7,8 +7,12 @@ The API will change before the first release. For now, use its predecessor,
 
 ## Installing
 
-You need PHP 8.4 or later with its [SNMP extension](https://www.php.net/manual/en/book.snmp.php). On Debian and Ubuntu, that is
-the `php-snmp` package.
+You need PHP 8.4 or later, and an extension for each protocol that you use. On Debian and Ubuntu, these are packages:
+
+| Protocol | Extension | Package |
+|---|---|---|
+| SNMP | [snmp](https://www.php.net/manual/en/book.snmp.php) | `php-snmp` |
+| Arista eAPI | [curl](https://www.php.net/manual/en/book.curl.php) | `php-curl` |
 
 The library is not on Packagist yet, so tell Composer where it is:
 
@@ -18,6 +22,8 @@ composer require opensolutions/parley:dev-main
 ```
 
 ## Connecting
+
+This is for SNMP, which works with any vendor. For Arista you can also use [their own API](/introduction/arista-eapi).
 
 With SNMP v2c:
 

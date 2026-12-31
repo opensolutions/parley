@@ -47,6 +47,14 @@ BGP with IPv4.
 
 Models and versions differ, even from the same vendor.
 
+## Arista
+
+- Everything above is with SNMP. There is also [their own API](/introduction/arista-eapi), which gives the same `Device` and says a little
+  more about some things. We compare the two using recordings of the same 7280CR3A,
+  running EOS 4.35. Other versions may differ.
+- With eAPI, trunk ports, ports in a spanning tree, ports that it has disabled, EVPN sessions and IPv6 are written from Arista's own
+  examples or documentation, as that switch does not use them.
+
 ## Extreme
 
 - A LAG is [also its first physical port](/interfaces/lags#differences-that-you-can-see).

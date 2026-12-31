@@ -15,9 +15,16 @@ and these are for SNMP, in `OpenSolutions\Parley\Snmp\Exception`:
 | `SnmpException` | Anything else which goes wrong with SNMP |
 | `NoSuchRowException` | When you ask a [MIB](/advanced/mibs) for one row |
 
+Those for Arista's eAPI are in `OpenSolutions\Parley\Eapi\Exception`:
+
+| Exception | |
+|---|---|
+| `EapiException` | Anything else which goes wrong with it, including a certificate which is not trusted |
+| `CommandException` | When you use `$client->show()` with a command that the device does not have |
+
 Mistakes in your own code, such as encryption without authentication, are PHP's `InvalidArgumentException`.
 
-::: warning A wrong password can look like a timeout
+::: warning With SNMP, a wrong password can look like a timeout
 Devices do not reply at all if the v1 or v2c community, or the v3 encryption passphrase, is wrong. If a device that you can ping
 times out, check those first, and then if it allows SNMP from your address.
 :::

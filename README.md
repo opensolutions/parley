@@ -5,7 +5,8 @@ Vendor and protocol independent access to switches, routers and other network de
 Parley gives you one consistent model of a device: its interfaces, LAGs, transceivers, VLANs, MAC addresses, neighbours, BGP sessions
 and hardware health. You work with that, and Parley takes care of how each vendor and protocol provides it.
 
-Parley currently supports SNMP. The model does not depend on it, so that others can be added: gNMI and Arista's eAPI are planned.
+Parley supports SNMP, for any vendor, and Arista's eAPI. The model does not depend on either, so that others can be added: gNMI is
+planned.
 
 **This is in early development and the API will change.** It is the successor to
 [OSS_SNMP](https://github.com/opensolutions/OSS_SNMP), which you should use for now.
@@ -48,6 +49,12 @@ $switch->interface('ae1')->members->pluck('name');      // ['et-0/0/26', 'et-0/0
 foreach ($if->neighbours as $neighbour) {       // from LLDP and CDP
     echo "{$neighbour->name} {$neighbour->port}\n";
 }
+```
+
+Arista's eAPI gives you the same thing:
+
+```php
+$switch = \OpenSolutions\Parley\Eapi\Client::https('192.0.2.1', username: 'nms', password: '...')->device();
 ```
 
 Interfaces come as a collection with filters such as `physical()`, `lags()`, `ofKind()`, `up()`, `enabled()` and `filter()`.
@@ -127,15 +134,16 @@ All exceptions extend `OpenSolutions\Parley\Exception\ParleyException`.
 
 ## Requirements
 
-PHP 8.4 and its SNMP extension.
+PHP 8.4, with its SNMP extension for SNMP or its curl extension for eAPI.
 
 ## Development
 
-There are three layers, each of which only uses those below it:
+These are the layers:
 
 - `Network` is the model: devices, interfaces, transceivers, etc. It knows nothing of SNMP. Another protocol would have its own
   namespace beside `Snmp`, implement `DeviceSource` and extend `NetworkInterface`.
 - `Snmp\Discovery` implements those using SNMP. Anything specific to a vendor is here.
+- `Eapi\Discovery` does the same using Arista's eAPI. The protocols do not use each other.
 - `Snmp\Mib` is what is in the MIBs. The classes which say so are generated from MIB files by `tools/generate.php`.
 
 `vagrant up` gives you a VM with the SNMP extension and an SNMP agent to query:
@@ -151,6 +159,7 @@ The unit tests need neither the extension nor a device. The integration tests qu
 To add a real device to the tests, with anything which identifies it removed:
 
     php tools/record.php arista-7280 -v2c -c <community> <host>
+    php tools/record-eapi.php arista-7280 <host> <user>
 
 ## Licence
 
