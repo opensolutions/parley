@@ -11,12 +11,12 @@ use PHPUnit\Framework\TestCase;
 
 final class ReadingTest extends TestCase
 {
-    #[TestWith([-3.0, ReadingStatus::ok])]
-    #[TestWith([-10.0, ReadingStatus::warning])]
-    #[TestWith([-14.0, ReadingStatus::alarm])]
-    #[TestWith([-40.0, ReadingStatus::alarm])]
-    #[TestWith([0.5, ReadingStatus::warning])]
-    #[TestWith([2.0, ReadingStatus::alarm])]
+    #[TestWith([-3.0, ReadingStatus::Ok])]
+    #[TestWith([-10.0, ReadingStatus::Warning])]
+    #[TestWith([-14.0, ReadingStatus::Alarm])]
+    #[TestWith([-40.0, ReadingStatus::Alarm])]
+    #[TestWith([0.5, ReadingStatus::Warning])]
+    #[TestWith([2.0, ReadingStatus::Alarm])]
     public function testStatus(float $value, ReadingStatus $expected): void
     {
         self::assertSame($expected, new Reading($value, 'dBm', -14, -10, 0.5, 2)->status);
@@ -25,7 +25,7 @@ final class ReadingTest extends TestCase
     public function testStatusIsUnknownWithoutLimits(): void
     {
         self::assertNull(new Reading(-3.0, 'dBm')->status);
-        self::assertSame(ReadingStatus::alarm, new Reading(-30.0, 'dBm', lowAlarm: -14)->status, 'Just some of them');
+        self::assertSame(ReadingStatus::Alarm, new Reading(-30.0, 'dBm', lowAlarm: -14)->status, 'Just some of them');
     }
 
     #[TestWith([1.0, 0.0])]

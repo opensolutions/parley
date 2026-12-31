@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 use OpenSolutions\Snmp\Client;
-use OpenSolutions\Snmp\Mib\IfMib\IfOperStatus;
+use OpenSolutions\Snmp\Network\InterfaceKind;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -26,15 +26,11 @@ $switch = $client->device();
 
 echo "$switch->name\n\n";
 
-foreach ($switch->interfaces() as $if) {
-    if ($if->operStatus !== IfOperStatus::up || !($if->isPhysical() || $if->isLag())) {
-        continue;
-    }
-
+foreach ($switch->interfaces->ofKind(InterfaceKind::Physical, InterfaceKind::Lag)->up() as $if) {
     printf("%-18s %6d Mbps  %-14s", $if->name, $if->speed, $if->media?->type ?? '-');
 
     if ($if->isLag()) {
-        echo '  members: ', implode(', ', array_map(fn ($member) => $member->name, $if->members));
+        echo '  members: ', implode(', ', $if->members->pluck('name'));
     } elseif ($if->lag !== null) {
         echo "  in {$if->lag->name}";
     }

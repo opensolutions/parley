@@ -7,9 +7,9 @@ namespace OpenSolutions\Snmp\Network;
 /**
  * How a reading compares to its limits
  */
-enum ReadingStatus
+enum ReadingStatus: string
 {
-    case ok;
-    case warning;
-    case alarm;
+    case Ok = 'ok';
+    case Warning = 'warning';
+    case Alarm = 'alarm';
 }

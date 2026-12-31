@@ -25,9 +25,9 @@ final readonly class Reading implements \Stringable
     ) {
         $this->status = match (true) {
             ($lowAlarm ?? $lowWarning ?? $highWarning ?? $highAlarm) === null => null,
-            $lowAlarm !== null && $value <= $lowAlarm, $highAlarm !== null && $value >= $highAlarm => ReadingStatus::alarm,
-            $lowWarning !== null && $value <= $lowWarning, $highWarning !== null && $value >= $highWarning => ReadingStatus::warning,
-            default => ReadingStatus::ok,
+            $lowAlarm !== null && $value <= $lowAlarm, $highAlarm !== null && $value >= $highAlarm => ReadingStatus::Alarm,
+            $lowWarning !== null && $value <= $lowWarning, $highWarning !== null && $value >= $highWarning => ReadingStatus::Warning,
+            default => ReadingStatus::Ok,
         };
     }
 

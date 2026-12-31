@@ -21,7 +21,7 @@ final class Lags
     public static function find(Client $client, Discoverer $discoverer): array
     {
         $empty = [];
-        foreach ($discoverer->interfaces() as $ifIndex => $interface) {
+        foreach ($discoverer->ifTable() as $ifIndex => $interface) {
             if ($interface->type === IANAifType::ieee8023adLag) {
                 $empty[$ifIndex] = [];
             }
@@ -30,7 +30,7 @@ final class Lags
         // LACP first. The others then add any LAGs which that does not have, such as static ones.
         $lags = self::fromLacp($client)
             + array_intersect_key(self::stack($client), $empty)
-            + self::fromVendor($client, $discoverer->system()->objectId ?? '')
+            + self::fromVendor($client, $discoverer->objectId())
             + $empty;
 
         // with Junos, units of a LAG can also have the type of a LAG. For example, ae2.32767.

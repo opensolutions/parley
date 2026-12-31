@@ -21,7 +21,7 @@ final class DeviceTest extends TestCase
     private const string ROUTER = __DIR__ . '/../../fixtures/router01.txt';
     private const string EX4600 = __DIR__ . '/../../fixtures/devices/juniper-ex4600.txt';
 
-    public function testSystemAndEngineAreOneRequestEach(): void
+    public function testSystemIsOneRequest(): void
     {
         $transport = ReplayTransport::fromFile(self::ROUTER);
         $device = new Client($transport)->device();
@@ -29,20 +29,10 @@ final class DeviceTest extends TestCase
         self::assertSame([], $transport->queries, 'Nothing until it is used');
         self::assertSame('router01', $device->name);
         self::assertSame('Test router, v1', $device->system->description);
-        self::assertSame('1.3.6.1.4.1.8072.3.2.10', $device->system->objectId);
-        self::assertSame(1234.56, $device->system->uptime?->seconds);
+        self::assertSame(1234, $device->system->uptime);
         self::assertSame('noc@example.com', $device->system->contact);
         self::assertSame('', $device->system->location);
-        self::assertSame(6, $device->system->services);
         self::assertCount(1, $transport->queries);
-
-        self::assertSame('80001f8880000aff01', (string) $device->engine->id);
-        self::assertSame([12, 1234, null], [$device->engine->boots, $device->engine->time, $device->engine->maxMessageSize]);
-        self::assertSame(
-            '{"id":"80001f8880000aff01","boots":12,"time":1234,"maxMessageSize":null}',
-            json_encode($device->engine, JSON_THROW_ON_ERROR),
-        );
-        self::assertCount(2, $transport->queries);
     }
 
     public function testSystemIsMadeOfTheFirstObjectsInItsMib(): void
@@ -59,9 +49,8 @@ final class DeviceTest extends TestCase
 
         self::assertNull($device->name);
         self::assertNull($device->system->uptime);
-        self::assertNull($device->engine->id);
-        self::assertSame([], $device->interfaces());
-        self::assertSame([], $device->lags());
+        self::assertTrue($device->interfaces->isEmpty());
+        self::assertTrue($device->lags->isEmpty());
     }
 
     public function testInterfaces(): void
@@ -70,9 +59,9 @@ final class DeviceTest extends TestCase
 
         self::assertSame(
             [1 => 'lo', 2 => 'ge-0/0/1', 10 => 'a "quoted" name'],
-            array_map(fn ($if) => $if->name, $device->interfaces()),
+            $device->interfaces->map(fn ($if) => $if->name),
         );
-        self::assertSame($device->interfaces()[2], $device->interface(2), 'The same object');
+        self::assertSame($device->interfaces[2], $device->interface(2), 'The same object');
         self::assertSame($device->interface(2), $device->interface('ge-0/0/1'));
         self::assertSame($device, $device->interface(2)->device);
     }
@@ -85,9 +74,44 @@ final class DeviceTest extends TestCase
         self::assertSame('ge-0/0/1', $if->name);
         self::assertSame(2, $if->ifIndex);
         self::assertSame(400000, $if->speed);
-        self::assertSame('00:00:5e:00:53:01', (string) $if->macAddress);
+        self::assertSame('00:00:5e:00:53:01', $if->macAddress);
         self::assertSame(PHP_INT_MAX, $if->inOctets, 'The 64 bit counter');
         self::assertCount(1, $transport->queries);
+    }
+
+    /**
+     * That is, relative to the uptime. TimeTicks are hundredths of a second and wrap at 2^32.
+     */
+    #[TestWith([100_000, 40_000, 600])]
+    #[TestWith([100_000, 4_294_967_295, 1000])]
+    #[TestWith([100_000, 4_294_867_296, 2000])]
+    #[TestWith([100_000, 0, null], 'before the agent started')]
+    #[TestWith([null, 40_000, null])]
+    #[TestWith([100_000, null, null])]
+    public function testLastChange(?int $uptime, ?int $lastChange, ?int $secondsAgo): void
+    {
+        $values = [IfEntry::COLUMNS['index'] . '.5' => new Value(ValueType::Integer, 5)];
+        if ($uptime !== null) {
+            $values['1.3.6.1.2.1.1.3.0'] = new Value(ValueType::TimeTicks, $uptime);
+        }
+        if ($lastChange !== null) {
+            $values[IfEntry::COLUMNS['lastChange'] . '.5'] = new Value(ValueType::TimeTicks, $lastChange);
+        }
+        $actual = new Client(new ReplayTransport($values))->device()->interface(5)->lastChange;
+
+        if ($secondsAgo === null) {
+            self::assertNull($actual);
+        } else {
+            self::assertEqualsWithDelta(time() - $secondsAgo, $actual?->getTimestamp(), 2);
+        }
+    }
+
+    public function testALagWithAMemberWhichDoesNotExist(): void
+    {
+        $device = new Device(new FakeSource(['ae1' => 1, 'et1' => 2], lags: [1 => [2, 99], 98 => [2]]));
+
+        self::assertSame(['et1'], $device->interface('ae1')->members->pluck('name'));
+        self::assertSame(['ae1'], $device->lags->pluck('name'));
     }
 
     #[TestWith([99])]
@@ -104,7 +128,10 @@ final class DeviceTest extends TestCase
             self::assertSame("There is no interface $interface", $e->getMessage());
         }
 
-        $device->interfaces();
+        self::assertNull($device->findInterface($interface));
+
+        self::assertCount(3, $device->interfaces);
+        self::assertNull($device->findInterface($interface));
         $this->expectException(NoSuchInterfaceException::class);
         $device->interface($interface);
     }
@@ -126,24 +153,25 @@ final class DeviceTest extends TestCase
         self::assertTrue($ae1->isLag());
         self::assertFalse($ae1->isPhysical());
         self::assertNull($ae1->lag);
-        self::assertSame(['et-0/0/26', 'et-0/0/27'], self::names($ae1->members));
+        self::assertSame(['et-0/0/26', 'et-0/0/27'], $ae1->members->pluck('name'));
 
         $port = $device->interface('et-0/0/26');
         self::assertTrue($port->isPhysical());
         self::assertFalse($port->isLag());
         self::assertSame($ae1, $port->lag);
         self::assertSame($port, $ae1->members[$port->ifIndex]);
-        self::assertSame([], $port->members);
+        self::assertTrue($port->members->isEmpty());
         self::assertNull($port->parent);
-        self::assertSame(['et-0/0/26.0'], self::names($port->subinterfaces));
+        self::assertSame(['et-0/0/26.0'], $port->subinterfaces->pluck('name'));
 
         $unit = $device->interface('ae1.0');
-        self::assertSame(InterfaceKind::subinterface, $unit->kind);
+        self::assertSame(InterfaceKind::Subinterface, $unit->kind);
+        self::assertTrue($unit->isSubinterface());
         self::assertSame($ae1, $unit->parent);
         self::assertNull($unit->transceiver);
         self::assertFalse($unit->canHaveTransceiver);
 
-        self::assertSame($ae1, $device->lags()[$ae1->ifIndex]);
+        self::assertSame($ae1, $device->lags[$ae1->ifIndex]);
     }
 
     public function testOnExtremeALagIsAlsoItsFirstMember(): void
@@ -155,7 +183,13 @@ final class DeviceTest extends TestCase
         self::assertTrue($port->isLag());
         self::assertSame($port, $port->lag);
         self::assertSame($port, $device->interface('1:53')->lag);
-        self::assertSame(['1:49', '1:53'], self::names($port->members));
+        self::assertSame(['1:49', '1:53'], $port->members->pluck('name'));
+
+        self::assertSame(InterfaceKind::Physical, $port->kind);
+        self::assertTrue($port->isKind(InterfaceKind::Lag));
+        self::assertTrue($port->isKind(InterfaceKind::Physical));
+        self::assertFalse($port->isKind(InterfaceKind::Vlan, InterfaceKind::Loopback));
+        self::assertFalse($device->interface('1:53')->isKind(InterfaceKind::Lag));
     }
 
     /**
@@ -166,7 +200,7 @@ final class DeviceTest extends TestCase
         $transport = ReplayTransport::fromFile(self::EX4600);
         $device = new Client($transport)->device();
 
-        foreach ($device->interfaces() as $if) {
+        foreach ($device->interfaces as $if) {
             [$if->kind, $if->lag, $if->members, $if->parent, $if->subinterfaces, $if->media?->type, $if->transceiver?->lanes];
         }
 
@@ -174,23 +208,43 @@ final class DeviceTest extends TestCase
         self::assertLessThan(60, count($transport->queries));
     }
 
-    #[TestWith(['Gi0/1', 6, true, InterfaceKind::physical])]
-    #[TestWith(['em0', 6, false, InterfaceKind::internal])]
-    #[TestWith(['ge.1.1', 117, true, InterfaceKind::physical])]
-    #[TestWith(['ae0', 161, false, InterfaceKind::lag])]
-    #[TestWith(['Vl5', 53, false, InterfaceKind::vlan])]
-    #[TestWith(['Vlan100', 136, false, InterfaceKind::vlan])]
-    #[TestWith(['irb', 142, false, InterfaceKind::vlan])]
-    #[TestWith(['Lo0', 24, false, InterfaceKind::loopback])]
-    #[TestWith(['Tunnel1', 131, false, InterfaceKind::tunnel])]
-    #[TestWith(['Vxlan1', 1, false, InterfaceKind::tunnel])]
-    #[TestWith(['Nu0', 1, false, InterfaceKind::other])]
-    #[TestWith(['vlink', 53, false, InterfaceKind::other])]
+    #[TestWith(['Gi0/1', 6, true, InterfaceKind::Physical])]
+    #[TestWith(['em0', 6, false, InterfaceKind::Internal])]
+    #[TestWith(['ge.1.1', 117, true, InterfaceKind::Physical])]
+    #[TestWith(['ae0', 161, false, InterfaceKind::Lag])]
+    #[TestWith(['Vl5', 53, false, InterfaceKind::Vlan])]
+    #[TestWith(['Vlan100', 136, false, InterfaceKind::Vlan])]
+    #[TestWith(['irb', 142, false, InterfaceKind::Vlan])]
+    #[TestWith(['Lo0', 24, false, InterfaceKind::Loopback])]
+    #[TestWith(['Tunnel1', 131, false, InterfaceKind::Tunnel])]
+    #[TestWith(['Vxlan1', 1, false, InterfaceKind::Tunnel])]
+    #[TestWith(['Nu0', 1, false, InterfaceKind::Other])]
+    #[TestWith(['vlink', 53, false, InterfaceKind::Other])]
     public function testKinds(string $name, int $type, bool $connector, InterfaceKind $expected): void
     {
         $device = self::device([5 => ['name' => $name, 'type' => $type, 'connectorPresent' => $connector ? 1 : 2]]);
 
-        self::assertSame($expected, $device->interface(5)->kind);
+        $if = $device->interface(5);
+        self::assertSame($expected, $if->kind);
+        self::assertSame([
+            $expected === InterfaceKind::Physical,
+            $expected === InterfaceKind::Vlan,
+            $expected === InterfaceKind::Loopback,
+            $expected === InterfaceKind::Tunnel,
+            false,
+        ], [$if->isPhysical(), $if->isVlan(), $if->isLoopback(), $if->isTunnel(), $if->isSubinterface()]);
+    }
+
+    #[TestWith([1, 1, true, true])]
+    #[TestWith([1, 2, true, false])]
+    #[TestWith([2, 2, false, false])]
+    #[TestWith([1, 7, true, false])]
+    #[TestWith([null, null, false, false])]
+    public function testUpAndEnabled(?int $admin, ?int $oper, bool $enabled, bool $up): void
+    {
+        $if = self::device([5 => array_filter(['name' => 'eth0', 'adminStatus' => $admin, 'operStatus' => $oper])])->interface(5);
+
+        self::assertSame([$enabled, $up], [$if->isEnabled(), $if->isUp()]);
     }
 
     /**
@@ -207,14 +261,5 @@ final class DeviceTest extends TestCase
         }
 
         return new Client(new ReplayTransport($values))->device();
-    }
-
-    /**
-     * @param array<int, \OpenSolutions\Snmp\Network\NetworkInterface> $interfaces
-     * @return list<string|null>
-     */
-    private static function names(array $interfaces): array
-    {
-        return array_values(array_map(fn ($if) => $if->name, $interfaces));
     }
 }

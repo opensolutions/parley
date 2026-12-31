@@ -39,8 +39,8 @@ final class LagsTest extends TestCase
         $device = self::device(lacp: [1 => [100, true], 2 => [100, true], 3 => [101, false], 4 => [0, true]]);
 
         self::assertSame(['po1' => ['et1', 'et2'], 'po2' => []], self::names($device));
-        self::assertSame([1, 2], array_keys($device->lags()[100]->members));
-        self::assertSame(100, $device->lags()[100]->ifIndex);
+        self::assertSame([1, 2], array_keys($device->lags[100]->members->all()));
+        self::assertSame(100, $device->lags[100]->ifIndex);
     }
 
     public function testAPortWhichIsItsOwnAggregatorIsNotALag(): void
@@ -85,7 +85,7 @@ final class LagsTest extends TestCase
             $values["$algorithm.$index"] = $integer(7);
             $values["$status.$index"] = $integer($rowStatus);
         }
-        $ports = fn (Device $device) => array_map(fn ($lag) => array_keys($lag->members), $device->lags());
+        $ports = fn (Device $device) => $device->lags->map(fn ($lag) => array_keys($lag->members->all()));
 
         self::assertSame([1008 => [1008], 1049 => [1049, 1053]], $ports(new Client(new ReplayTransport($values))->device()));
 
@@ -97,14 +97,14 @@ final class LagsTest extends TestCase
     public function testVendorTablesAreOnlyRequestedFromThatVendor(): void
     {
         $transport = new ReplayTransport(['1.3.6.1.2.1.1.2.0' => new Value(ValueType::ObjectIdentifier, '1.3.6.1.4.1.9.1.1')]);
-        new Client($transport)->device()->lags();
+        new Client($transport)->device()->lags;
 
         self::assertSame([], preg_grep('/1\.3\.6\.1\.4\.1\.1916/', $transport->queries));
     }
 
     public function testADeviceWithoutLags(): void
     {
-        self::assertSame([], new Client(new ReplayTransport([]))->device()->lags());
+        self::assertTrue(new Client(new ReplayTransport([]))->device()->lags->isEmpty());
     }
 
     /**
@@ -113,8 +113,8 @@ final class LagsTest extends TestCase
     private static function names(Device $device): array
     {
         $names = [];
-        foreach ($device->lags() as $lag) {
-            $names[$lag->name] = array_values(array_map(fn (NetworkInterface $if) => $if->name, $lag->members));
+        foreach ($device->lags as $lag) {
+            $names[$lag->name] = $lag->members->pluck('name');
         }
 
         return $names;

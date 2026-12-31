@@ -8,14 +8,14 @@ use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Discovery\MediaType;
 use OpenSolutions\Snmp\Mib\EntityMib\EntPhysicalEntry;
 use OpenSolutions\Snmp\Mib\IanaMauMib;
-use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifJackType;
-use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
 use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfJackEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauEntry;
-use OpenSolutions\Snmp\Mib\MauMib\IfMauStatus;
 use OpenSolutions\Snmp\Network\Device;
+use OpenSolutions\Snmp\Network\Jack;
+use OpenSolutions\Snmp\Network\MediaAvailability;
+use OpenSolutions\Snmp\Network\MediaStatus;
 use OpenSolutions\Snmp\Transport\ReplayTransport;
 use OpenSolutions\Snmp\Value;
 use OpenSolutions\Snmp\ValueType;
@@ -71,9 +71,9 @@ final class MediaTest extends TestCase
 
         self::assertSame('10GBASE-LR', $media?->type);
         self::assertSame('1.3.6.1.2.1.26.4.35', $media->rawType);
-        self::assertSame(IfMauStatus::operational, $media->status);
-        self::assertSame(IANAifMauMediaAvailable::available, $media->available);
-        self::assertSame(IANAifJackType::fiberLC, $media->jack);
+        self::assertSame(MediaStatus::Operational, $media->status);
+        self::assertSame(MediaAvailability::Available, $media->available);
+        self::assertSame(Jack::FiberLc, $media->jack);
         self::assertTrue($media->autoNegotiationSupported);
         self::assertFalse($media->autoNegotiationEnabled);
     }
@@ -130,7 +130,7 @@ final class MediaTest extends TestCase
             IfMauEntry::COLUMNS['status'] . '.12.1' => $integer(3),
             IfMauEntry::COLUMNS['mediaAvailable'] . '.12.1' => $integer(3),
             IfMauEntry::COLUMNS['autoNegSupported'] . '.12.1' => $integer(1),
-            IfJackEntry::COLUMNS['type'] . '.12.1.1' => $integer(IANAifJackType::fiberLC->value),
+            IfJackEntry::COLUMNS['type'] . '.12.1.1' => $integer(14), // fiberLC
             IfMauAutoNegEntry::COLUMNS['adminStatus'] . '.12.1' => $integer(2),
         ];
     }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Snmp\Discovery;
 
-use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifJackType;
-use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
 use OpenSolutions\Snmp\Mib\MauMib\IfJackEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegAdminStatus;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauEntry;
-use OpenSolutions\Snmp\Mib\MauMib\IfMauStatus;
+use OpenSolutions\Snmp\Network\Jack;
 use OpenSolutions\Snmp\Network\Media;
+use OpenSolutions\Snmp\Network\MediaAvailability;
+use OpenSolutions\Snmp\Network\MediaStatus;
 
 /**
  * From MAU-MIB, where a medium attachment unit (MAU) is a transceiver or fixed port
@@ -28,16 +28,16 @@ final class MauMedia implements Media
         get => in_array($this->mau->type, ['0.0', '0', ''], true) ? null : $this->mau->type;
     }
 
-    public ?IfMauStatus $status {
-        get => $this->mau->status;
+    public ?MediaStatus $status {
+        get => MediaStatus::tryFrom($this->mau->status->name ?? '');
     }
 
-    public ?IANAifMauMediaAvailable $available {
-        get => $this->mau->mediaAvailable;
+    public ?MediaAvailability $available {
+        get => MediaAvailability::tryFrom($this->mau->mediaAvailable->name ?? '');
     }
 
-    public ?IANAifJackType $jack {
-        get => $this->jackEntry->type;
+    public ?Jack $jack {
+        get => Jack::tryFrom($this->jackEntry->type->name ?? '');
     }
 
     public ?bool $autoNegotiationSupported {

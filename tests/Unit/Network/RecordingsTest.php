@@ -50,12 +50,12 @@ final class RecordingsTest extends TestCase
             [3, -0.76, 0.46, 47.26],
             [4, -1.15, 1.59, 44.06],
         ], self::lanes($device->interface('Ethernet49/1')));
-        self::assertSame(ReadingStatus::ok, $qsfp->lanes[0]->rxPower?->status);
+        self::assertSame(ReadingStatus::Ok, $qsfp->lanes[0]->rxPower?->status);
         self::assertSame(-11.6, $qsfp->lanes[0]->rxPower->lowAlarm);
 
         // the laser has failed
         self::assertSame([[1, -33.98, -22.76, 0.0]], self::lanes($device->interface('Ethernet8')));
-        self::assertSame(ReadingStatus::alarm, $device->interface('Ethernet8')->transceiver?->lanes[0]->rxPower?->status);
+        self::assertSame(ReadingStatus::Alarm, $device->interface('Ethernet8')->transceiver?->lanes[0]->rxPower?->status);
     }
 
     /**
@@ -132,7 +132,7 @@ final class RecordingsTest extends TestCase
             [3, -2.63, -0.6, 7.104],
             [4, -2.77, -0.48, 7.039],
         ], self::lanes($device->interface('et-0/0/26')));
-        self::assertSame(ReadingStatus::warning, $device->interface('xe-0/0/23')->transceiver?->lanes[0]->rxPower?->status);
+        self::assertSame(ReadingStatus::Warning, $device->interface('xe-0/0/23')->transceiver?->lanes[0]->rxPower?->status);
 
         // copper, which does not measure anything
         self::assertSame('1000BASE-T', $device->interface('ge-0/0/2')->media?->type);
@@ -171,7 +171,7 @@ final class RecordingsTest extends TestCase
      */
     private static function kinds(Device $device): array
     {
-        return array_count_values(array_values(array_map(fn (NetworkInterface $if) => $if->kind->name, $device->interfaces())));
+        return array_count_values($device->interfaces->map(fn (NetworkInterface $if) => $if->kind->value));
     }
 
     /**
@@ -180,8 +180,8 @@ final class RecordingsTest extends TestCase
     private static function lags(Device $device): array
     {
         $lags = [];
-        foreach ($device->lags() as $lag) {
-            $lags[(string) $lag->name] = array_values(array_map(fn (NetworkInterface $if) => $if->name, $lag->members));
+        foreach ($device->lags as $lag) {
+            $lags[(string) $lag->name] = $lag->members->pluck('name');
         }
 
         return $lags;

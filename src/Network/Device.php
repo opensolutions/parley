@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Snmp\Network;
 
-use OpenSolutions\Snmp\Discovery\Discoverer;
 use OpenSolutions\Snmp\Exception\NoSuchInterfaceException;
-use OpenSolutions\Snmp\Exception\NoSuchRowException;
 
 /**
  * A switch, router, etc.
@@ -22,73 +20,72 @@ final class Device
     }
 
     public System $system {
-        get => $this->discoverer->system();
+        get => $this->source->system();
     }
 
-    public Engine $engine {
-        get => $this->discoverer->engine();
+    /** By ifIndex */
+    public InterfaceCollection $interfaces {
+        get {
+            if ($this->all === null) {
+                $all = [];
+                foreach ($this->source->interfaces($this) as $ifIndex => $interface) {
+                    $all[$ifIndex] = $this->known[$ifIndex] ?? $interface;
+                }
+                $this->all = new InterfaceCollection($all);
+            }
+
+            return $this->all;
+        }
     }
 
-    /** @var array<int, NetworkInterface> By ifIndex. Those that we have so far. */
-    private array $interfaces = [];
+    /** Those interfaces which are LAGs, by ifIndex */
+    public InterfaceCollection $lags {
+        get => $this->collect(array_keys($this->source->lags()));
+    }
 
-    private bool $hasAllInterfaces = false;
+    /** @var array<int, NetworkInterface|null> By ifIndex. Those requested on their own, or null if there is no such interface. */
+    private array $known = [];
+
+    private ?InterfaceCollection $all = null;
 
     /** @internal Use Client::device() */
-    public function __construct(private readonly Discoverer $discoverer)
+    public function __construct(private readonly DeviceSource $source)
     {
-    }
-
-    /**
-     * @return array<int, NetworkInterface> By ifIndex
-     */
-    public function interfaces(): array
-    {
-        if (!$this->hasAllInterfaces) {
-            $all = [];
-            foreach ($this->discoverer->interfaces() as $ifIndex => $row) {
-                $all[$ifIndex] = $this->interfaces[$ifIndex] ??= new NetworkInterface($this, $this->discoverer, $row);
-            }
-            $this->interfaces = $all;
-            $this->hasAllInterfaces = true;
-        }
-
-        return $this->interfaces;
     }
 
     /**
      * One interface. Unless you already have them all, this only requests the values of this one.
      *
      * @param int|string $interface The ifIndex or the name
-     * @throws NoSuchInterfaceException
+     * @throws NoSuchInterfaceException See findInterface() if it might not exist
      */
     public function interface(int|string $interface): NetworkInterface
     {
-        $ifIndex = is_int($interface) ? $interface : $this->discoverer->names()[$interface] ?? null;
-
-        if ($ifIndex !== null && isset($this->interfaces[$ifIndex])) {
-            return $this->interfaces[$ifIndex];
-        }
-
-        if ($ifIndex !== null && !$this->hasAllInterfaces) {
-            try {
-                return $this->interfaces[$ifIndex] = new NetworkInterface($this, $this->discoverer, $this->discoverer->interface($ifIndex));
-            } catch (NoSuchRowException) {
-            }
-        }
-
-        throw new NoSuchInterfaceException("There is no interface $interface");
+        return $this->findInterface($interface) ?? throw new NoSuchInterfaceException("There is no interface $interface");
     }
 
     /**
-     * @return array<int, NetworkInterface> Those which are LAGs, by ifIndex
+     * As interface(), but null if there is no such interface
+     *
+     * @param int|string $interface The ifIndex or the name
      */
-    public function lags(): array
+    public function findInterface(int|string $interface): ?NetworkInterface
     {
-        return array_map($this->linked(...), array_combine(
-            array_keys($this->discoverer->lags()),
-            array_keys($this->discoverer->lags()),
-        ));
+        $ifIndex = is_int($interface) ? $interface : $this->source->names()[$interface] ?? null;
+
+        if ($ifIndex === null) {
+            return null;
+        }
+
+        if ($this->all !== null) {
+            return $this->all[$ifIndex];
+        }
+
+        if (!array_key_exists($ifIndex, $this->known)) {
+            $this->known[$ifIndex] = $this->source->interface($this, $ifIndex);
+        }
+
+        return $this->known[$ifIndex];
     }
 
     /**
@@ -96,12 +93,19 @@ final class Device
      *
      * @internal
      */
-    public function linked(int $ifIndex): NetworkInterface
+    public function linked(int $ifIndex): ?NetworkInterface
     {
-        return $this->interfaces[$ifIndex] ??= new NetworkInterface(
-            $this,
-            $this->discoverer,
-            $this->discoverer->interfaces()->row($ifIndex),
-        );
+        return $this->interfaces[$ifIndex];
+    }
+
+    /**
+     * Interfaces which another refers to, less any which do not exist
+     *
+     * @param list<int> $ifIndexes
+     * @internal
+     */
+    public function collect(array $ifIndexes): InterfaceCollection
+    {
+        return new InterfaceCollection(array_filter(array_map($this->linked(...), array_combine($ifIndexes, $ifIndexes))));
     }
 }

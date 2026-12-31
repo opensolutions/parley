@@ -77,7 +77,7 @@ final class TransceiverTest extends TestCase
         $one = $device->interface(500)->transceiver;
         self::assertNotNull($one);
         self::assertSame([[1, -3.21, -2.5, 35.12]], self::lanes($one));
-        self::assertSame(ReadingStatus::ok, $one->lanes[0]->rxPower?->status);
+        self::assertSame(ReadingStatus::Ok, $one->lanes[0]->rxPower?->status);
         self::assertSame(-18.0, $one->lanes[0]->rxPower->lowAlarm);
         self::assertSame('41.00 C', (string) $one->temperature);
         self::assertSame('3.30 V', (string) $one->voltage);
@@ -94,8 +94,8 @@ final class TransceiverTest extends TestCase
 
         $two = $device->interface(600)->transceiver;
         self::assertSame([[1, -1.0, 1.0, 7.0], [2, -40.0, 1.0, 7.0]], self::lanes($two));
-        self::assertSame(ReadingStatus::ok, $two->lanes[0]->rxPower?->status);
-        self::assertSame(ReadingStatus::alarm, $two->lanes[1]->rxPower?->status);
+        self::assertSame(ReadingStatus::Ok, $two->lanes[0]->rxPower?->status);
+        self::assertSame(ReadingStatus::Alarm, $two->lanes[1]->rxPower?->status);
 
     }
 
@@ -145,7 +145,7 @@ final class TransceiverTest extends TestCase
 
         $rx = $transceiver->lanes[1]->rxPower;
         self::assertSame([-14.0, -10.0, 2.0, 4.0], [$rx?->lowAlarm, $rx?->lowWarning, $rx?->highWarning, $rx?->highAlarm]);
-        self::assertSame(ReadingStatus::alarm, $rx?->status);
+        self::assertSame(ReadingStatus::Alarm, $rx?->status);
     }
 
     public function testSensorsWhichAreNotWorkingAreIgnored(): void

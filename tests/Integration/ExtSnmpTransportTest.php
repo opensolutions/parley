@@ -79,16 +79,15 @@ final class ExtSnmpTransportTest extends TestCase
     {
         $client = Client::v2c(self::HOST, 'public');
         $system = $client->device()->system;
-        $engine = $client->device()->engine;
+        $engine = $client->engine();
 
         self::assertStringStartsWith('Linux ', $system->description);
         self::assertSame(gethostname(), $system->name);
-        self::assertSame('1.3.6.1.4.1.8072.3.2.10', $system->objectId);
-        self::assertGreaterThan(0, $system->uptime->ticks);
+        self::assertGreaterThan(0, $system->uptime);
         self::assertContains('1.3.6.1.2.1.4', array_map(fn ($row) => $row->id, [...$client->mibs()->snmpv2Mib()->sysORTable()]));
 
         self::assertGreaterThan(0, $engine->boots);
-        self::assertEqualsWithDelta($system->uptime->seconds, $engine->time, 5);
+        self::assertEqualsWithDelta($system->uptime, $engine->time, 5);
         // net-snmp's enterprise number is 8072, and the first bit is always set
         self::assertStringStartsWith('80001f88', (string) $engine->id);
     }

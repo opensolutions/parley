@@ -6,6 +6,7 @@ namespace OpenSolutions\Snmp;
 
 use OpenSolutions\Snmp\Discovery\Discoverer;
 use OpenSolutions\Snmp\Mib\Mibs;
+use OpenSolutions\Snmp\Mib\SnmpFrameworkMib;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Security\Auth;
 use OpenSolutions\Snmp\Security\Priv;
@@ -80,10 +81,31 @@ final class Client
     }
 
     /**
+     * The device's SNMP agent
+     */
+    public function engine(): Engine
+    {
+        $mib = new SnmpFrameworkMib($this->fetch(SnmpFrameworkMib::OBJECTS));
+
+        return new Engine($mib->snmpEngineID(), $mib->snmpEngineBoots(), $mib->snmpEngineTime(), $mib->snmpEngineMaxMessageSize());
+    }
+
+    /**
      * Everything in the MIBs that we have classes for, using the names from the MIBs
      */
     public function mibs(): Mibs
     {
         return new Mibs($this->transport);
+    }
+
+    /**
+     * Request objects together rather than one by one
+     *
+     * @param array<string, string> $objects As in the OBJECTS constants of MIBs
+     * @internal
+     */
+    public function fetch(array $objects): Transport
+    {
+        return new ReplayTransport($this->transport->get(array_map(fn (string $oid) => "$oid.0", array_values($objects))));
     }
 }

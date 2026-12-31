@@ -8,29 +8,33 @@ use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Exception\NoSuchRowException;
 use OpenSolutions\Snmp\Mib\IANAifTypeMib\IANAifType;
 use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Snmp\Mib\SnmpFrameworkMib;
 use OpenSolutions\Snmp\Mib\Snmpv2Mib;
 use OpenSolutions\Snmp\Mib\Table;
-use OpenSolutions\Snmp\Network\Engine;
+use OpenSolutions\Snmp\Network\Device;
+use OpenSolutions\Snmp\Network\DeviceSource;
 use OpenSolutions\Snmp\Network\InterfaceKind;
 use OpenSolutions\Snmp\Network\Media;
+use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Network\System;
 use OpenSolutions\Snmp\Network\Transceiver;
-use OpenSolutions\Snmp\Transport\ReplayTransport;
+use OpenSolutions\Snmp\Type\TimeTicks;
 
 /**
- * Finds out about a device, however its vendor has chosen to say it, for the classes in Network.
+ * Finds out about a device, however its vendor has chosen to say it, using SNMP.
  *
  * Everything is only requested once.
  *
  * @internal
  */
-final class Discoverer
+final class Discoverer implements DeviceSource
 {
     private const string JUNIPER = '1.3.6.1.4.1.2636.';
 
     /** @var array<string, mixed> */
     private array $found = [];
+
+    /** When we got the uptime, as a Unix time */
+    private float $systemAskedAt = 0;
 
     public function __construct(private readonly Client $client)
     {
@@ -39,43 +43,72 @@ final class Discoverer
     public function system(): System
     {
         return $this->once(__FUNCTION__, function () {
-            $mib = new Snmpv2Mib($this->fetch(array_slice(Snmpv2Mib::OBJECTS, 0, 7)));
+            $mib = $this->systemMib();
+            $uptime = $mib->sysUpTime();
 
             return new System(
                 $mib->sysName(),
                 $mib->sysDescr(),
-                $mib->sysObjectID(),
-                $mib->sysUpTime(),
+                $uptime === null ? null : (int) $uptime->seconds,
                 $mib->sysContact(),
                 $mib->sysLocation(),
-                $mib->sysServices(),
             );
         });
     }
 
-    public function engine(): Engine
+    /** The vendor's OID for this type of device */
+    public function objectId(): string
     {
-        return $this->once(__FUNCTION__, function () {
-            $mib = new SnmpFrameworkMib($this->fetch(SnmpFrameworkMib::OBJECTS));
+        return $this->systemMib()->sysObjectID() ?? '';
+    }
 
-            return new Engine($mib->snmpEngineID(), $mib->snmpEngineBoots(), $mib->snmpEngineTime(), $mib->snmpEngineMaxMessageSize());
-        });
+    /**
+     * When something happened, given what sysUpTime was then
+     */
+    public function time(?TimeTicks $then): ?\DateTimeImmutable
+    {
+        $uptime = $this->systemMib()->sysUpTime();
+
+        // zero is anything before the agent started
+        if ($then === null || $then->ticks === 0 || $uptime === null) {
+            return null;
+        }
+
+        $time = $this->systemAskedAt - $uptime->seconds + $then->seconds;
+
+        // if this is in the future then the uptime has wrapped since
+        if ($time > microtime(true) + 1) {
+            $time -= 2 ** 32 / 100;
+        }
+
+        return new \DateTimeImmutable('@' . (int) round($time));
     }
 
     /**
      * @return Table<IfEntry>
      */
-    public function interfaces(): Table
+    public function ifTable(): Table
     {
         return $this->once(__FUNCTION__, fn () => $this->client->mibs()->ifMib()->ifTable());
     }
 
-    /**
-     * @throws NoSuchRowException
-     */
-    public function interface(int $ifIndex): IfEntry
+    public function interfaces(Device $device): array
     {
-        return $this->client->mibs()->ifMib()->ifEntry($ifIndex);
+        $interfaces = [];
+        foreach ($this->ifTable() as $ifIndex => $interface) {
+            $interfaces[$ifIndex] = new SnmpInterface($device, $this, $interface);
+        }
+
+        return $interfaces;
+    }
+
+    public function interface(Device $device, int $ifIndex): ?NetworkInterface
+    {
+        try {
+            return new SnmpInterface($device, $this, $this->client->mibs()->ifMib()->ifEntry($ifIndex));
+        } catch (NoSuchRowException) {
+            return null;
+        }
     }
 
     /**
@@ -85,7 +118,7 @@ final class Discoverer
     {
         return $this->once(__FUNCTION__, function () {
             $names = $descriptions = [];
-            foreach ($this->interfaces() as $ifIndex => $interface) {
+            foreach ($this->ifTable() as $ifIndex => $interface) {
                 $names[$interface->name ?? ''] ??= $ifIndex;
                 $descriptions[$interface->descr ?? ''] ??= $ifIndex;
             }
@@ -103,7 +136,7 @@ final class Discoverer
     {
         return $this->once(__FUNCTION__, function () {
             $parents = [];
-            foreach ($this->interfaces() as $ifIndex => $interface) {
+            foreach ($this->ifTable() as $ifIndex => $interface) {
                 if (preg_match('/^(.+)\.\d+$/', $interface->name ?? '', $m) === 1 && isset($this->names()[$m[1]])) {
                     $parents[$ifIndex] = $this->names()[$m[1]];
                 }
@@ -126,7 +159,7 @@ final class Discoverer
         $name = $interface->name ?? $interface->descr ?? '';
 
         return match (true) {
-            isset($this->parents()[$interface->index]) => InterfaceKind::subinterface,
+            isset($this->parents()[$interface->index]) => InterfaceKind::Subinterface,
 
             in_array($interface->type, [
                 IANAifType::ethernetCsmacd,
@@ -136,21 +169,21 @@ final class Discoverer
                 IANAifType::gigabitEthernet,
                 // some say that an empty slot does not have a connector, but do list it as somewhere for a transceiver
             ], true) => $interface->connectorPresent !== false || isset($this->mauInterfaces()[$interface->index])
-                ? InterfaceKind::physical
-                : InterfaceKind::internal,
+                ? InterfaceKind::Physical
+                : InterfaceKind::Internal,
 
-            $interface->type === IANAifType::ieee8023adLag => InterfaceKind::lag,
-            $interface->type === IANAifType::softwareLoopback => InterfaceKind::loopback,
+            $interface->type === IANAifType::ieee8023adLag => InterfaceKind::Lag,
+            $interface->type === IANAifType::softwareLoopback => InterfaceKind::Loopback,
 
             in_array($interface->type, [IANAifType::l2vlan, IANAifType::l3ipvlan], true),
             preg_match('/^(vlan|vl|bvi|svi)[-_ ]?\d+$|^irb$/i', $name) === 1,
-            preg_match('/^vlan\s*\d+/i', $interface->descr ?? '') === 1 => InterfaceKind::vlan,
+            preg_match('/^vlan\s*\d+/i', $interface->descr ?? '') === 1 => InterfaceKind::Vlan,
 
             in_array($interface->type, [IANAifType::tunnel, IANAifType::mplsTunnel], true),
-            preg_match('/^vxlan/i', $name) === 1 => InterfaceKind::tunnel,
+            preg_match('/^vxlan/i', $name) === 1 => InterfaceKind::Tunnel,
 
-            isset($this->lags()[$interface->index]) => InterfaceKind::lag,
-            default => InterfaceKind::other,
+            isset($this->lags()[$interface->index]) => InterfaceKind::Lag,
+            default => InterfaceKind::Other,
         };
     }
 
@@ -171,7 +204,7 @@ final class Discoverer
     public function transceiver(IfEntry $interface): ?Transceiver
     {
         return $this->once("transceiver $interface->index", function () use ($interface) {
-            if ($this->kind($interface) !== InterfaceKind::physical) {
+            if ($this->kind($interface) !== InterfaceKind::Physical) {
                 return null;
             }
 
@@ -183,7 +216,7 @@ final class Discoverer
 
     public function canHaveTransceiver(IfEntry $interface): ?bool
     {
-        if ($this->kind($interface) !== InterfaceKind::physical) {
+        if ($this->kind($interface) !== InterfaceKind::Physical) {
             return false;
         }
 
@@ -202,11 +235,24 @@ final class Discoverer
     private function measured(): array
     {
         return $this->once(__FUNCTION__, function () {
-            $objectId = $this->system()->objectId ?? '';
+            $objectId = $this->objectId();
 
             return str_starts_with($objectId, self::JUNIPER)
                 ? JuniperTransceivers::find($this->client, $this->hardware()->modules())
                 : SensorTransceivers::find($this->client, $objectId, $this->hardware());
+        });
+    }
+
+    /**
+     * Just the objects about the system, requested together
+     */
+    private function systemMib(): Snmpv2Mib
+    {
+        return $this->once(__FUNCTION__, function () {
+            $objects = $this->client->fetch(array_slice(Snmpv2Mib::OBJECTS, 0, 7));
+            $this->systemAskedAt = microtime(true);
+
+            return new Snmpv2Mib($objects);
         });
     }
 
@@ -247,15 +293,5 @@ final class Discoverer
         }
 
         return $this->found[$key];
-    }
-
-    /**
-     * Request objects together rather than one by one
-     *
-     * @param array<string, string> $objects As in the OBJECTS constants of MIBs
-     */
-    private function fetch(array $objects): ReplayTransport
-    {
-        return new ReplayTransport($this->client->transport->get(array_map(fn (string $oid) => "$oid.0", array_values($objects))));
     }
 }

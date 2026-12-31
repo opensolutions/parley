@@ -4,128 +4,82 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Snmp\Network;
 
-use OpenSolutions\Snmp\Discovery\Discoverer;
-use OpenSolutions\Snmp\Mib\IANAifTypeMib\IANAifType;
-use OpenSolutions\Snmp\Mib\IfMib\IfAdminStatus;
-use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
-use OpenSolutions\Snmp\Mib\IfMib\IfOperStatus;
-use OpenSolutions\Snmp\Type\PhysAddress;
-use OpenSolutions\Snmp\Type\TimeTicks;
-
 /**
  * An interface on a device, whether physical or virtual. Anything that the device does not have is null.
  *
  * Counters are 64 bit if the device has them, and otherwise 32 bit which can wrap in seconds. Those over PHP_INT_MAX are
  * numeric strings.
+ *
+ * What it says about itself is for each protocol to provide. How it relates to other interfaces is here.
  */
-final class NetworkInterface
+abstract class NetworkInterface
 {
-    public int $ifIndex {
-        get => $this->mib->index;
-    }
+    abstract public int $ifIndex { get; }
 
     /** For example: xe-0/0/1 */
-    public ?string $name {
-        get => $this->mib->name ?? $this->mib->descr;
-    }
+    abstract public ?string $name { get; }
 
     /** What the device calls it, which is often a longer version of the name. What you have called it is the alias. */
-    public ?string $descr {
-        get => $this->mib->descr;
-    }
+    abstract public ?string $descr { get; }
 
     /** The description from the device's config */
-    public ?string $alias {
-        get => $this->mib->alias;
-    }
+    abstract public ?string $alias { get; }
 
-    public InterfaceKind $kind {
-        get => $this->discoverer->kind($this->mib);
-    }
+    /** To check for a LAG use isLag() as, on some devices (Extreme), a LAG is also a physical port and that is its kind */
+    abstract public InterfaceKind $kind { get; }
 
-    /** What type the device says it is. See $kind for what it really is. */
-    public ?IANAifType $type {
-        get => $this->mib->type;
-    }
+    abstract public ?AdminStatus $adminStatus { get; }
 
-    public ?IfAdminStatus $adminStatus {
-        get => $this->mib->adminStatus;
-    }
+    abstract public ?OperStatus $operStatus { get; }
 
-    public ?IfOperStatus $operStatus {
-        get => $this->mib->operStatus;
-    }
-
-    /** The system uptime when it last went up or down */
-    public ?TimeTicks $lastChange {
-        get => $this->mib->lastChange;
-    }
+    /** When it last went up or down, to within a second or so. Null if we do not know, such as if it was before a restart. */
+    abstract public ?\DateTimeImmutable $lastChange { get; }
 
     /** In Mbps */
-    public ?int $speed {
-        get => $this->mib->highSpeed ?? ($this->mib->speed === null ? null : intdiv($this->mib->speed, 1_000_000));
-    }
+    abstract public ?int $speed { get; }
 
-    public ?int $mtu {
-        get => $this->mib->mtu;
-    }
+    abstract public ?int $mtu { get; }
 
-    public ?PhysAddress $macAddress {
-        get => $this->mib->physAddress;
-    }
+    /** For example: 00:1b:2c:3d:4e:5f */
+    abstract public ?string $macAddress { get; }
 
-    public int|string|null $inOctets {
-        get => $this->mib->hcInOctets ?? $this->mib->inOctets;
-    }
+    abstract public int|string|null $inOctets { get; }
 
-    public int|string|null $outOctets {
-        get => $this->mib->hcOutOctets ?? $this->mib->outOctets;
-    }
+    abstract public int|string|null $outOctets { get; }
 
-    public int|string|null $inUnicastPackets {
-        get => $this->mib->hcInUcastPkts ?? $this->mib->inUcastPkts;
-    }
+    abstract public int|string|null $inUnicastPackets { get; }
 
-    public int|string|null $outUnicastPackets {
-        get => $this->mib->hcOutUcastPkts ?? $this->mib->outUcastPkts;
-    }
+    abstract public int|string|null $outUnicastPackets { get; }
 
-    public int|string|null $inMulticastPackets {
-        get => $this->mib->hcInMulticastPkts ?? $this->mib->inMulticastPkts;
-    }
+    abstract public int|string|null $inMulticastPackets { get; }
 
-    public int|string|null $outMulticastPackets {
-        get => $this->mib->hcOutMulticastPkts ?? $this->mib->outMulticastPkts;
-    }
+    abstract public int|string|null $outMulticastPackets { get; }
 
-    public int|string|null $inBroadcastPackets {
-        get => $this->mib->hcInBroadcastPkts ?? $this->mib->inBroadcastPkts;
-    }
+    abstract public int|string|null $inBroadcastPackets { get; }
 
-    public int|string|null $outBroadcastPackets {
-        get => $this->mib->hcOutBroadcastPkts ?? $this->mib->outBroadcastPkts;
-    }
+    abstract public int|string|null $outBroadcastPackets { get; }
 
-    public ?int $inErrors {
-        get => $this->mib->inErrors;
-    }
+    abstract public ?int $inErrors { get; }
 
-    public ?int $outErrors {
-        get => $this->mib->outErrors;
-    }
+    abstract public ?int $outErrors { get; }
 
-    public ?int $inDiscards {
-        get => $this->mib->inDiscards;
-    }
+    abstract public ?int $inDiscards { get; }
 
-    public ?int $outDiscards {
-        get => $this->mib->outDiscards;
-    }
+    abstract public ?int $outDiscards { get; }
+
+    /** The type of port or transceiver, if the device says */
+    abstract public ?Media $media { get; }
+
+    /** Including light levels. This can be slow, as with many devices we have to request those of every interface. */
+    abstract public ?Transceiver $transceiver { get; }
+
+    /** Null if we do not know, as many devices do not list empty slots */
+    abstract public ?bool $canHaveTransceiver { get; }
 
     /** The LAG that this is a member of. On some devices (Extreme), this is the LAG's first member and so can be itself. */
     public ?self $lag {
         get {
-            foreach ($this->discoverer->lags() as $lag => $members) {
+            foreach ($this->source->lags() as $lag => $members) {
                 if (in_array($this->ifIndex, $members, true)) {
                     return $this->device->linked($lag);
                 }
@@ -135,67 +89,75 @@ final class NetworkInterface
         }
     }
 
-    /** @var array<int, self> If this is a LAG, its members by ifIndex. With LACP, just those which are attached. */
-    public array $members {
-        get => $this->linked($this->discoverer->lags()[$this->ifIndex] ?? []);
+    /** If this is a LAG, its members by ifIndex. With LACP, just those which are attached. */
+    public InterfaceCollection $members {
+        get => $this->device->collect($this->source->lags()[$this->ifIndex] ?? []);
     }
 
     /** If this is a subinterface, what it is part of. For example, ae1 for ae1.100. */
     public ?self $parent {
         get {
-            $parent = $this->discoverer->parents()[$this->ifIndex] ?? null;
+            $parent = $this->source->parents()[$this->ifIndex] ?? null;
 
             return $parent === null ? null : $this->device->linked($parent);
         }
     }
 
-    /** @var array<int, self> By ifIndex */
-    public array $subinterfaces {
-        get => $this->linked(array_keys($this->discoverer->parents(), $this->ifIndex, true));
+    /** By ifIndex */
+    public InterfaceCollection $subinterfaces {
+        get => $this->device->collect(array_keys($this->source->parents(), $this->ifIndex, true));
     }
 
-    /** The type of port or transceiver, if the device says */
-    public ?Media $media {
-        get => $this->discoverer->media($this->mib);
+    /** @internal Use Device::interface() or $interfaces */
+    public function __construct(public readonly Device $device, private readonly DeviceSource $source)
+    {
     }
 
-    /** Including light levels. This can be slow, as with many devices we have to request those of every interface. */
-    public ?Transceiver $transceiver {
-        get => $this->discoverer->transceiver($this->mib);
+    /** Whether it is working. See $operStatus for why not. */
+    public function isUp(): bool
+    {
+        return $this->operStatus === OperStatus::Up;
     }
 
-    /** Null if we do not know, as many devices do not list empty slots */
-    public ?bool $canHaveTransceiver {
-        get => $this->discoverer->canHaveTransceiver($this->mib);
+    /** Whether it is not shut down in the device's config */
+    public function isEnabled(): bool
+    {
+        return $this->adminStatus === AdminStatus::Up;
     }
 
-    /**
-     * @param IfEntry $mib Everything that IF-MIB has on this interface, using the names from there
-     * @internal Use Device::interface() or interfaces()
-     */
-    public function __construct(
-        public readonly Device $device,
-        private readonly Discoverer $discoverer,
-        public readonly IfEntry $mib,
-    ) {
+    /** Whether it is any of these. An interface can be both a LAG and a physical port. */
+    public function isKind(InterfaceKind ...$kinds): bool
+    {
+        return in_array($this->kind, $kinds, true) || (in_array(InterfaceKind::Lag, $kinds, true) && $this->isLag());
     }
 
     public function isPhysical(): bool
     {
-        return $this->kind === InterfaceKind::physical;
+        return $this->kind === InterfaceKind::Physical;
     }
 
     public function isLag(): bool
     {
-        return isset($this->discoverer->lags()[$this->ifIndex]);
+        return isset($this->source->lags()[$this->ifIndex]);
     }
 
-    /**
-     * @param list<int> $ifIndexes
-     * @return array<int, self> By ifIndex
-     */
-    private function linked(array $ifIndexes): array
+    public function isSubinterface(): bool
     {
-        return array_map($this->device->linked(...), array_combine($ifIndexes, $ifIndexes));
+        return $this->kind === InterfaceKind::Subinterface;
+    }
+
+    public function isVlan(): bool
+    {
+        return $this->kind === InterfaceKind::Vlan;
+    }
+
+    public function isLoopback(): bool
+    {
+        return $this->kind === InterfaceKind::Loopback;
+    }
+
+    public function isTunnel(): bool
+    {
+        return $this->kind === InterfaceKind::Tunnel;
     }
 }
