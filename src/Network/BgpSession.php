@@ -43,6 +43,12 @@ final readonly class BgpSession
         return $this->state === BgpState::Established;
     }
 
+    /** Whether it is not established but should be. This is false if it is shut down in the device's config. */
+    public function isDown(): bool
+    {
+        return $this->isEnabled !== false && $this->state !== null && !$this->isEstablished();
+    }
+
     public function isIpv6(): bool
     {
         return str_contains($this->address, ':');

@@ -42,9 +42,7 @@ always a name.
 <<< @/examples/interfaces.txt#filter{txt}
 
 The filters are `physical()`, `lags()`, `subinterfaces()`, `vlans()`, `ofKind()`, `up()`, `enabled()` and `filter()`. Each returns another
-collection, so you can chain them. There are also `first()`, `map()`, `pluck()`, `all()`, `isEmpty()` and `isNotEmpty()`.
-
-In Laravel, `collect($switch->interfaces)` gives you one of its own collections.
+collection, so you can chain them. See [collections](/introduction/how-it-works#collections) for what else it has.
 
 ## Kinds
 

@@ -53,8 +53,8 @@ final class HuaweiTest extends TestCase
             new MacTableEntry('02:00:00:00:00:01', 10, $device->interface('GE0/0/1')),
             new MacTableEntry('02:00:00:00:00:02', 20, $device->interface('GE0/0/2')),
             new MacTableEntry('02:00:00:00:00:03', 10, $device->interface('GE0/0/3'), true),
-        ], $device->macTable);
-        self::assertSame(['02:00:00:00:00:02'], array_column(Values::open($values)->macTableFor(20), 'macAddress'));
+        ], $device->macTable->all());
+        self::assertSame(['02:00:00:00:00:02'], Values::open($values)->macTableFor(20)->pluck('macAddress'));
     }
 
     public function testVlans(): void
@@ -97,7 +97,7 @@ final class HuaweiTest extends TestCase
             Values::table(HwBgpPeerSessionExtEntry::class, ['0.1.4.192.0.2.2' => ['description' => 'a peer', 'localAddr' => "\xC0\0\x02\x01"]]),
         ))->bgp;
 
-        self::assertSame(['192.0.2.2', '192.0.2.2 customers'], array_keys($bgp->sessions ?? []));
+        self::assertSame(['192.0.2.2', '192.0.2.2 customers'], array_keys($bgp?->sessions->all() ?? []));
         $session = $bgp->sessions['192.0.2.2'];
         self::assertSame([64501, '198.51.100.2', '192.0.2.1', 'a peer', 60], [$session->as, $session->routerId, $session->localAddress, $session->description, $session->stateFor]);
         self::assertSame([BgpState::Established, true, 11, 12], [$session->state, $session->isEnabled, $session->updatesReceived, $session->updatesSent]);

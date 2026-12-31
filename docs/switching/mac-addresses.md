@@ -36,6 +36,18 @@ The whole table can have tens of thousands of addresses and take a long time. Mo
 
 The addresses of a port which is in a LAG are those of the whole LAG, as nothing says which member they came in on.
 
+These are all [collections](/introduction/how-it-works#collections), with these filters:
+
+| Filter | |
+|---|---|
+| `forMac()` | One address, [in any format](#other-formats). It can be in more than one VLAN. |
+| `onVlan()` | Any of these VLANs. This leaves out those [without one](#if-the-vlan-is-null), unlike `macTableFor()`. |
+| `onInterface()` | The same as the interface's own `macTable` |
+| `dynamic()` | Those which were learned |
+
+A filter works on what we already have. So `$switch->macTable->onVlan(10)` gets the whole table first, and `macTableFor(10)` may not need
+to.
+
 ## Find where something is plugged in
 
 In a network of several switches, **every one of them knows the address**, but most only know that it is somewhere beyond another
@@ -65,12 +77,10 @@ At an internet exchange, where each customer should only have one address, more 
 
 ## Other formats
 
-People and vendors write these in many ways. To compare one that you have been given:
+People and vendors write these in many ways. `forMac()` takes any of them, such as `00-1B-2C-3D-4E-5F`, `001b.2c3d.4e5f` or
+`001b2c3d4e5f`. It throws an `InvalidArgumentException` for anything that is not a MAC address.
 
-```php
-$hex = preg_replace('/[^0-9a-f]/', '', strtolower('001B.2C3D.4E5F'));
-$macAddress = implode(':', str_split($hex, 2));                         // 00:1b:2c:3d:4e:5f
-```
+What you get is always like `00:1b:2c:3d:4e:5f`.
 
 ## If something is missing
 

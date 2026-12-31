@@ -19,11 +19,9 @@ foreach ($router->bgp->sessions ?? [] as $session) {
 echo "\n";
 
 // #region down
-foreach ($router->bgp->sessions ?? [] as $session) {
-    if ($session->isEnabled && !$session->isEstablished()) {
-        $hours = intdiv($session->stateFor ?? 0, 3600);
-        echo "AS{$session->as} has been down for $hours hours: ",
-            "{$session->lastError}\n";
-    }
+foreach ($router->bgp?->sessions->down() ?? [] as $session) {
+    $hours = intdiv($session->stateFor ?? 0, 3600);
+    echo "AS{$session->as} has been down for $hours hours: ",
+        "{$session->lastError}\n";
 }
 // #endregion down

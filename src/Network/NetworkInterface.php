@@ -152,15 +152,9 @@ abstract class NetworkInterface
     /**
      * The MAC addresses that the device has learned here. If this is in a LAG, these are those of the LAG as that is what learns
      * them. This gets those of all interfaces: if you just need one VLAN then use Device::macTableFor().
-     *
-     * @var list<MacTableEntry>
      */
-    public array $macTable {
-        get {
-            $where = $this->lag ?? $this;
-
-            return array_values(array_filter($this->source->macTable($this->device), fn (MacTableEntry $entry) => $entry->interface === $where));
-        }
+    public MacTableCollection $macTable {
+        get => $this->device->macTable->onInterface($this);
     }
 
     /** @var list<IpAddress> Both IPv4 and IPv6 */

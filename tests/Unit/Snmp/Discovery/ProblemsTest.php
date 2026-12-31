@@ -46,7 +46,7 @@ final class ProblemsTest extends TestCase
 
     public function testNothingIsWrong(): void
     {
-        self::assertSame([], self::open(Values::ARISTA, [1 => 'et1'], up: [1])->problems());
+        self::assertCount(0, self::open(Values::ARISTA, [1 => 'et1'], up: [1])->problems());
     }
 
     public function testPortsDisabledByTheDevice(): void
@@ -161,7 +161,7 @@ final class ProblemsTest extends TestCase
             ['The hardware table TCAM ACL Fap0.1 is 80% full', 'The hardware table FEC Routing is 100% full'],
             self::describe($device),
         );
-        self::assertSame([Severity::Warning, Severity::Critical], array_column($device->problems(), 'severity'));
+        self::assertSame([Severity::Warning, Severity::Critical], $device->problems()->pluck('severity'));
     }
 
     public function testQueues(): void
@@ -272,7 +272,7 @@ final class ProblemsTest extends TestCase
     /** @return list<string> */
     private static function describe(Device $device): array
     {
-        return array_map(fn (Problem $problem) => (string) $problem, $device->problems());
+        return array_map(fn (Problem $problem) => (string) $problem, $device->problems()->all());
     }
 
     private static function ticks(int $seconds): Value

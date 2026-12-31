@@ -52,7 +52,7 @@ final class NokiaTest extends TestCase
             new MacTableEntry('02:00:00:00:00:01', 10, $device->interface('1/1/1')),
             new MacTableEntry('02:00:00:00:00:02', 10, $device->interface('lag-1'), true),
             new MacTableEntry('02:00:00:00:00:03', null, $device->interface('1/1/2')),
-        ], $device->macTable);
+        ], $device->macTable->all());
         self::assertCount(2, Values::open($values)->macTableFor(10));
     }
 
@@ -125,8 +125,8 @@ final class NokiaTest extends TestCase
             ]),
         ))->bgp;
 
-        self::assertSame(['192.0.2.2', '2001:db8::2', '192.0.2.2 2'], array_keys($bgp->sessions ?? []));
-        [$first, $second, $third] = array_values($bgp->sessions);
+        self::assertSame(['192.0.2.2', '2001:db8::2', '192.0.2.2 2'], array_keys($bgp?->sessions->all() ?? []));
+        [$first, $second, $third] = array_values($bgp->sessions->all());
         self::assertSame([4_200_000_000, 64500, '198.51.100.2', 60, 'a peer', null], [$first->as, $first->localAs, $first->routerId, $first->stateFor, $first->description, $first->instance]);
         self::assertEquals(['ipv4 unicast' => new BgpPrefixes(5, null, 3)], $first->prefixes);
         self::assertSame([BgpState::Active, false], [$second->state, $second->isEnabled]);

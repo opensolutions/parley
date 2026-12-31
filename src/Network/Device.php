@@ -64,20 +64,14 @@ final class Device
     /**
      * The MAC addresses that a switch has learned, or has been given, and where they are. This can be very big. For just one VLAN
      * see macTableFor().
-     *
-     * @var list<MacTableEntry>
      */
-    public array $macTable {
-        get => $this->source->macTable($this);
+    public MacTableCollection $macTable {
+        get => new MacTableCollection($this->source->macTable($this));
     }
 
-    /**
-     * The MAC addresses of the IP addresses that the device itself has been talking to, both IPv4 and IPv6
-     *
-     * @var list<ArpEntry>
-     */
-    public array $arpTable {
-        get => $this->source->arpTable($this);
+    /** The MAC addresses of the IP addresses that the device itself has been talking to, both IPv4 and IPv6 */
+    public ArpTableCollection $arpTable {
+        get => new ArpTableCollection($this->source->arpTable($this));
     }
 
     /** Null if the device does not have spanning tree, or does not say */
@@ -151,12 +145,10 @@ final class Device
      * Some devices do not say which VLAN an address is in, and so their entries are also here. Those have null as the VLAN.
      *
      * With Cisco this can throw a TimeoutException if there is no such VLAN, as it does not then answer.
-     *
-     * @return list<MacTableEntry>
      */
-    public function macTableFor(int $vlan): array
+    public function macTableFor(int $vlan): MacTableCollection
     {
-        return $this->source->macTable($this, $vlan);
+        return new MacTableCollection($this->source->macTable($this, $vlan));
     }
 
     /**
@@ -166,10 +158,8 @@ final class Device
      *
      * A port which is down is not here unless it is part of a LAG, as we do not know if it should be up. For those see
      * $interfaces->enabled(). This needs a lot from the device, and so can be slow.
-     *
-     * @return list<Problem>
      */
-    public function problems(): array
+    public function problems(): ProblemCollection
     {
         return Problems::find($this);
     }

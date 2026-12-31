@@ -116,7 +116,7 @@ final class BgpTest extends TestCase
             1,
             2,
             'Hold Timer Expired', // the most recent
-        )], $bgp->sessions);
+        )], $bgp->sessions->all());
         self::assertTrue($bgp->sessions['2001:db8::2']->isIpv6());
     }
 
@@ -146,7 +146,7 @@ final class BgpTest extends TestCase
             Values::table(JnxBgpM2PrefixCountersEntry::class, ['7.1.1' => ['inPrefixes' => 9, 'inPrefixesAccepted' => 8, 'outPrefixes' => 7]]),
         ))->bgp?->sessions;
 
-        self::assertSame([$address], array_keys($sessions ?? []));
+        self::assertSame([$address], array_keys($sessions?->all() ?? []));
         $session = $sessions[$address];
         self::assertSame([$address, 64501, '198.51.100.2', 64500], [$session->address, $session->as, $session->routerId, $session->localAs]);
         self::assertSame([BgpState::Active, true, null], [$session->state, $session->isEnabled, $session->stateFor]);
@@ -163,7 +163,7 @@ final class BgpTest extends TestCase
             Values::table(CbgpPeer2AddrFamilyPrefixEntry::class, [self::IPV6 . '.2.1' => ['acceptedPrefixes' => 4, 'advertisedPrefixes' => 3]]),
         ))->bgp?->sessions;
 
-        self::assertSame(['2001:db8::2'], array_keys($sessions ?? []));
+        self::assertSame(['2001:db8::2'], array_keys($sessions?->all() ?? []));
         self::assertEquals(['ipv6 unicast' => new BgpPrefixes(null, 4, 3)], $sessions['2001:db8::2']->prefixes);
         self::assertSame('198.51.100.2', $sessions['2001:db8::2']->routerId);
     }

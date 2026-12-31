@@ -8,6 +8,7 @@ use Parley\Network\Device;
 use Parley\Network\Duplex;
 use Parley\Network\HardwareStatus;
 use Parley\Network\HardwareTable;
+use Parley\Network\MacTableCollection;
 use Parley\Network\MacTableEntry;
 use Parley\Network\NetworkInterface;
 use Parley\Network\ReadingStatus;
@@ -107,7 +108,7 @@ final class RecordingsTest extends TestCase
         self::assertCount(8, $device->vlans[10]->untagged);
         self::assertSame(126, self::macs($device->macTable)['Vxlan1']);
         self::assertSame(['neighbour1', 'Ethernet51/1'], [$device->interface('Ethernet19/1')->neighbours[0]->name, $device->interface('Ethernet19/1')->neighbours[0]->port]);
-        self::assertSame([], $device->problems());
+        self::assertCount(0, $device->problems());
     }
 
     /**
@@ -146,7 +147,7 @@ final class RecordingsTest extends TestCase
         // BRIDGE-MIB, which does not have the VLAN. 1:49 is in a number of them.
         self::assertCount(84, $device->macTable);
         self::assertSame(['1:49' => 68], self::macs($device->macTableFor(72)));
-        self::assertSame([12, 12], array_column($device->interface('1:14')->macTable, 'vlan'));
+        self::assertSame([12, 12], $device->interface('1:14')->macTable->pluck('vlan'));
         self::assertCount(68, $device->interface('1:53')->macTable, 'It is in a LAG');
         self::assertSame(['1:47', '1:49'], $device->vlans[12]->tagged->pluck('name'));
 
@@ -245,7 +246,7 @@ final class RecordingsTest extends TestCase
         // which the transceiver and the front of the switch both say
         self::assertSame(
             ['The device has a warning alarm', 'xe-0/0/23: light received is -0.59 dBm'],
-            array_map(strval(...), $device->problems()),
+            array_map(strval(...), $device->problems()->all()),
         );
         self::assertSame(1445496, $device->interface('ge-0/0/3')->errorDetail?->tooLong);
         self::assertTrue($device->interface('xe-0/0/15')->lacp?->isWorking(), 'These are from its units');
@@ -267,7 +268,7 @@ final class RecordingsTest extends TestCase
         self::assertCount(130, $device->macTable);
         self::assertSame(['xe-0/0/22' => 28, 'ge-0/0/18' => 21], self::macs($device->macTableFor(301)));
         self::assertSame(['ge-0/0/4' => 1, 'ae0' => 1], self::macs($device->vlans[4003]->macTable));
-        self::assertCount(17, array_filter($device->macTable, fn ($entry) => $entry->vlan === null), 'These are in no VLAN');
+        self::assertCount(17, $device->macTable->filter(fn ($entry) => $entry->vlan === null), 'These are in no VLAN');
         self::assertCount(28, $device->interface('xe-0/0/22')->macTable);
 
         self::assertCount(56, $device->vlans);
@@ -326,12 +327,11 @@ final class RecordingsTest extends TestCase
     }
 
     /**
-     * @param list<MacTableEntry> $entries
      * @return array<string, int> How many there are by interface
      */
-    private static function macs(array $entries): array
+    private static function macs(MacTableCollection $entries): array
     {
-        return array_count_values(array_map(fn (MacTableEntry $entry) => (string) $entry->interface?->name, $entries));
+        return array_count_values(array_map(fn (MacTableEntry $entry) => (string) $entry->interface?->name, $entries->all()));
     }
 
     /**

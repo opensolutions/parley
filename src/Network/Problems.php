@@ -15,17 +15,14 @@ final class Problems
     private const int NEARLY_FULL = 80;
     private const int FULL = 95;
 
-    /**
-     * @return list<Problem>
-     */
-    public static function find(Device $device): array
+    public static function find(Device $device): ProblemCollection
     {
-        return [
+        return new ProblemCollection([
             ...self::hardware($device->health),
             ...self::tables($device->health),
             ...self::interfaces($device),
             ...self::bgp($device->bgp),
-        ];
+        ]);
     }
 
     /**
@@ -111,11 +108,9 @@ final class Problems
      */
     private static function bgp(?Bgp $bgp): iterable
     {
-        foreach ($bgp->sessions ?? [] as $session) {
-            if ($session->isEnabled !== false && $session->state !== null && !$session->isEstablished()) {
-                $as = $session->as === null ? '' : " (AS$session->as)";
-                yield new Problem(ProblemKind::Bgp, Severity::Critical, "BGP session with $session->address$as: {$session->state->value}");
-            }
+        foreach ($bgp?->sessions->down() ?? [] as $session) {
+            $as = $session->as === null ? '' : " (AS$session->as)";
+            yield new Problem(ProblemKind::Bgp, Severity::Critical, "BGP session with $session->address$as: {$session->state?->value}");
         }
     }
 

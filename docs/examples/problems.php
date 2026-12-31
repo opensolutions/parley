@@ -5,7 +5,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 use Parley\Network\ProblemKind;
-use Parley\Network\Severity;
 use Parley\Snmp\Client;
 
 $switch = Client::replay(__DIR__ . '/../../tests/fixtures/devices/juniper-ex4600.txt')->device();
@@ -19,15 +18,11 @@ foreach ($switch->problems() as $problem) {
 echo "\n";
 
 // #region filter
-$critical = array_filter(
-    $switch->problems(),
-    fn ($problem) => $problem->severity === Severity::Critical,
-);
-echo count($critical), " are critical\n";
+$problems = $switch->problems();
 
-foreach ($switch->problems() as $problem) {
-    if ($problem->kind === ProblemKind::Transceiver) {
-        echo "Check the light on {$problem->interface?->name}\n";
-    }
+echo count($problems->critical()), " are critical\n";
+
+foreach ($problems->ofKind(ProblemKind::Transceiver) as $problem) {
+    echo "Check the light on {$problem->interface?->name}\n";
 }
 // #endregion filter

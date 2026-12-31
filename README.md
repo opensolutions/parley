@@ -58,7 +58,14 @@ $switch = \Parley\Eapi\Client::https('192.0.2.1', username: 'nms', password: '..
 ```
 
 Interfaces come as a collection with filters such as `physical()`, `lags()`, `ofKind()`, `up()`, `enabled()` and `filter()`.
-You can loop over it, use it as an array by ifIndex, or give it to Laravel's `collect()`.
+You can loop over it, use it as an array by ifIndex, or give it to Laravel's `collect()`. MAC addresses, ARP, BGP sessions and problems
+are collections too, with their own filters:
+
+```php
+$switch->macTable->forMac('001b.2c3d.4e5f')->first()?->interface;   // in any format
+$switch->bgp?->sessions->down();
+$switch->problems()->critical();
+```
 
 The switch itself has more:
 

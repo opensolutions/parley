@@ -88,12 +88,12 @@ final class DiscoveryTest extends TestCase
 
         self::assertNull($device->name);
         self::assertCount(0, $device->interfaces);
-        self::assertSame([[], [], []], [$device->vlans, $device->macTable, $device->arpTable]);
+        self::assertSame([[], [], []], [$device->vlans, $device->macTable->all(), $device->arpTable->all()]);
         self::assertNull($device->bgp);
         self::assertNull($device->spanningTree);
         self::assertNull($device->lastConfigChange);
         self::assertSame([], $device->health->fans);
-        self::assertSame([], $device->problems());
+        self::assertCount(0, $device->problems());
     }
 
     public function testLacp(): void
@@ -123,7 +123,7 @@ final class DiscoveryTest extends TestCase
 
         self::assertSame(['Ethernet1'], $device->interface('Port-Channel1')->members->pluck('name'));
         self::assertSame(['Ethernet2'], $device->unattachedLagPorts->pluck('name'));
-        self::assertSame(['Ethernet2: should be in a LAG but is not'], array_map(strval(...), $device->problems()));
+        self::assertSame(['Ethernet2: should be in a LAG but is not'], array_map(strval(...), $device->problems()->all()));
 
         $lacp = $device->interface('Ethernet1')->lacp;
         self::assertTrue($lacp?->isWorking());
@@ -156,7 +156,7 @@ final class DiscoveryTest extends TestCase
         self::assertSame(['Ethernet2', 'Vxlan1'], $device->vlans[10]->tagged->pluck('name'));
         self::assertSame(['Ethernet1'], $device->vlans[10]->untagged->pluck('name'));
         self::assertSame(['Ethernet2'], $device->vlans[20]->untagged->pluck('name'), 'Its native VLAN');
-        self::assertSame([['00:1c:73:aa:bb:cc', false], ['00:1c:73:aa:bb:cd', true]], array_map(fn ($entry) => [$entry->macAddress, $entry->isStatic], $device->macTable));
+        self::assertSame([['00:1c:73:aa:bb:cc', false], ['00:1c:73:aa:bb:cd', true]], array_map(fn ($entry) => [$entry->macAddress, $entry->isStatic], $device->macTable->all()));
         self::assertNull($device->macTable[1]->interface);
         self::assertCount(1, $device->macTableFor(20));
     }
@@ -210,18 +210,18 @@ final class DiscoveryTest extends TestCase
 
         $bgp = $device->bgp;
         self::assertSame([64500, '192.0.2.1'], [$bgp?->as, $bgp?->routerId]);
-        self::assertSame(['192.0.2.2', '192.0.2.3', '192.0.2.4', '192.0.2.2 customers'], array_keys($bgp->sessions));
+        self::assertSame(['192.0.2.2', '192.0.2.3', '192.0.2.4', '192.0.2.2 customers'], array_keys($bgp?->sessions->all() ?? []));
         $session = $bgp->sessions['192.0.2.2'];
         self::assertSame([65546, BgpState::Established, null], [$session->as, $session->state, $session->instance]);
         self::assertSame([5, 9], [$session->prefixes['ipv4 unicast']->received, $session->prefixes['l2vpn evpn']->received]);
         self::assertEqualsWithDelta(60, $session->stateFor, 2);
         self::assertFalse($bgp->sessions['192.0.2.3']->isEnabled);
         self::assertSame(['customers', 64510], [$bgp->sessions['192.0.2.2 customers']->instance, $bgp->sessions['192.0.2.2 customers']->localAs]);
-        self::assertSame(['BGP session with 192.0.2.4 (AS64501): active'], array_map(strval(...), $device->problems()));
+        self::assertSame(['BGP session with 192.0.2.4 (AS64501): active'], array_map(strval(...), $device->problems()->all()));
 
         self::assertSame([['192.0.2.9', '00:1c:73:aa:bb:cc', 'Vlan10', false], ['192.0.2.8', '00:1c:73:aa:bb:cd', 'Vlan10', true]], array_map(
             fn ($entry) => [$entry->ipAddress, $entry->macAddress, $entry->interface?->name, $entry->isStatic],
-            $device->arpTable,
+            $device->arpTable->all(),
         ));
         self::assertSame(['192.0.2.1/24', '198.51.100.1/25', '2001:db8::1/64', 'fe80::1/64'], array_map(strval(...), $device->interface('Vlan10')->ipAddresses));
     }
@@ -287,7 +287,7 @@ final class DiscoveryTest extends TestCase
 
         self::assertSame(
             ['Fan Tray 1 Fan 1: failed', 'Inlet: temperature is 71.50 C', 'Ethernet1: disabled due to bpduguard'],
-            array_map(strval(...), $device->problems()),
+            array_map(strval(...), $device->problems()->all()),
         );
         self::assertSame([HardwareStatus::Ok, HardwareStatus::Off], array_column($device->health->powerSupplies, 'status'));
     }

@@ -73,6 +73,6 @@ final class IpAddressesTest extends TestCase
             new ArpEntry('192.0.2.1', '02:00:00:00:00:01', $et1, true),
             new ArpEntry('192.0.2.6', '02:00:00:00:00:01', $et1),
             new ArpEntry('192.0.2.5', '02:00:00:00:00:01', $et1),
-        ], $device->arpTable);
+        ], $device->arpTable->all());
     }
 }

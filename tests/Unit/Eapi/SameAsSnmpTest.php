@@ -31,7 +31,7 @@ final class SameAsSnmpTest extends TestCase
         self::assertSame(self::$snmp->name, self::$eapi->name);
         self::assertSame(self::$snmp->system->description, self::$eapi->system->description);
         self::assertEquals(self::$snmp->platform, self::$eapi->platform);
-        self::assertSame([], self::$eapi->problems());
+        self::assertCount(0, self::$eapi->problems());
     }
 
     /**
@@ -85,7 +85,7 @@ final class SameAsSnmpTest extends TestCase
         $vlans = fn (Device $device) => array_map(fn (Vlan $vlan) => [$vlan->id, $vlan->tagged->pluck('name'), $vlan->untagged->pluck('name')], $device->vlans);
         self::assertSame($vlans(self::$snmp), $vlans(self::$eapi));
         self::assertSameSize(self::$snmp->macTable, self::$eapi->macTable);
-        self::assertSame(8, count(self::$eapi->macTableFor(10)) - count(array_filter(self::$eapi->macTableFor(10), fn ($entry) => $entry->interface?->name === 'Vxlan1')));
+        self::assertSame(8, count(self::$eapi->macTableFor(10)) - count(self::$eapi->macTableFor(10)->filter(fn ($entry) => $entry->interface?->name === 'Vxlan1')));
         self::assertNull(self::$eapi->spanningTree, 'No port uses it');
     }
 

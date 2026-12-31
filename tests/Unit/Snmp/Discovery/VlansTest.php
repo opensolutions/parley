@@ -6,6 +6,7 @@ namespace Parley\Tests\Unit\Snmp\Discovery;
 
 use Parley\Exception\TimeoutException;
 use Parley\Network\Device;
+use Parley\Network\MacTableCollection;
 use Parley\Network\MacTableEntry;
 use Parley\Network\Vlan;
 use Parley\Snmp\Client;
@@ -161,7 +162,7 @@ final class VlansTest extends TestCase
 
         self::assertSame(['06 et3 40'], self::describe($device->macTableFor(40)));
         self::assertSame(['05  ?'], self::describe($device->macTableFor(20)), 'Which may be in this or the other');
-        self::assertSame(['01', '07', '09'], array_map(fn ($e) => substr($e->macAddress, -2), $device->interface('et1')->macTable));
+        self::assertSame(['01', '07', '09'], array_map(fn ($e) => substr($e->macAddress, -2), $device->interface('et1')->macTable->all()));
     }
 
     public function testMacTableOfOneVlan(): void
@@ -252,7 +253,7 @@ final class VlansTest extends TestCase
 
             self::assertSame(['01 xe-0/0/1 10', '02 ae1 10'], self::describe(Values::open($values)->macTable));
             self::assertSame(['01 xe-0/0/1 10', '02 ae1 10'], self::describe(Values::open($values)->macTableFor(10)));
-            self::assertSame([], Values::open($values)->macTableFor(20));
+            self::assertCount(0, Values::open($values)->macTableFor(20));
         }
     }
 
@@ -348,7 +349,7 @@ final class VlansTest extends TestCase
         self::assertEquals([
             new MacTableEntry('02:00:00:00:00:01', 1, $device->interface('et1')),
             new MacTableEntry('02:00:00:00:00:02', 10, $device->interface('et3')),
-        ], $device->macTable);
+        ], $device->macTable->all());
         self::assertSame(['vlan 1', 'vlan 10'], array_values(preg_grep('/^vlan/', $transport->queries)), 'Just those which are in use');
 
         // this does not need the VLAN to be in its list
@@ -415,12 +416,11 @@ final class VlansTest extends TestCase
     }
 
     /**
-     * @param list<MacTableEntry> $entries
      * @return list<string> For example: 01 et1 10
      */
-    private static function describe(array $entries): array
+    private static function describe(MacTableCollection $entries): array
     {
-        return array_map(fn (MacTableEntry $e) => substr($e->macAddress, -2) . " {$e->interface?->name} " . ($e->vlan ?? '?') . ($e->isStatic ? ' static' : ''), $entries);
+        return array_map(fn (MacTableEntry $e) => substr($e->macAddress, -2) . " {$e->interface?->name} " . ($e->vlan ?? '?') . ($e->isStatic ? ' static' : ''), $entries->all());
     }
 
     /** @return array<int, array{?string, list<string>, list<string>}> The name, tagged and untagged ports */

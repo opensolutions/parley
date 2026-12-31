@@ -8,7 +8,7 @@
 
 ## What is down
 
-A session which is shut down on purpose is not a problem, so check `isEnabled` too:
+`down()` has the sessions which are not established but should be. Those which are shut down in the device's config are left out:
 
 <<< @/examples/bgp.php#down{php}
 
@@ -21,7 +21,7 @@ A session which is shut down on purpose is not a problem, so check `isEnabled` t
 | `address`, `as`, `routerId` | The peer's |
 | `localAddress`, `localAs` | This device's |
 | `description` | From the device's config |
-| `state` | `Idle`, `Connect`, `Active`, `OpenSent`, `OpenConfirm` or `Established`. Or use `isEstablished()`. |
+| `state` | `Idle`, `Connect`, `Active`, `OpenSent`, `OpenConfirm` or `Established`. Or use `isEstablished()` or `isDown()`. |
 | `isEnabled` | Whether it is not shut down in the config |
 | `stateFor` | How long it has been established or, if it is not, since it was. In seconds. |
 | `prefixes` | See below |
@@ -47,7 +47,20 @@ The standard MIB does not have these, and so they need one of the vendors below.
 
 ## Finding a session
 
-`sessions` is an array by the peer's address. As the same address can be in more than one routing instance, those which are not in the
+`sessions` is a [collection](/introduction/how-it-works#collections), and so its filters can be chained:
+
+```php
+$router->bgp?->sessions->withAs(64501)->ipv6();
+```
+
+| Filter | |
+|---|---|
+| `established()` | |
+| `down()` | Not established, but not shut down in the config either |
+| `withAs()` | With peers in any of these |
+| `ipv4()`, `ipv6()` | By the peer's address, whichever prefixes it is for |
+
+It is by the peer's address. As the same address can be in more than one routing instance, those which are not in the
 default one have its name after the address:
 
 ```php

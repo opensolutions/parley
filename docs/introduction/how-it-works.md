@@ -22,6 +22,32 @@ ask it. It is worth using `?->` when you read values.
 
 **It is the same for every vendor.** There are a few differences that we cannot hide, and [vendors](/reference/vendors) has those.
 
+## Collections
+
+What there can be a lot of comes as a collection: [interfaces](/interfaces/interfaces#many-interfaces),
+[MAC addresses](/switching/mac-addresses), [ARP](/routing/ip-addresses#arp), [BGP sessions](/routing/bgp#finding-a-session) and
+[problems](/monitoring/problems). You can loop over one, `count()` it, or use it as an array. Each has its own filters, which return another
+collection and so can be chained:
+
+```php
+$switch->interfaces->physical()->up()->pluck('name');
+$switch->macTable->forMac('001b.2c3d.4e5f')->first()?->interface;
+$router->bgp?->sessions->ipv6()->down();
+```
+
+| All of them have | |
+|---|---|
+| `filter()` | Those that your own function returns true for |
+| `first()` | The first, or the first that your function returns true for. `null` if there are none. |
+| `pluck()` | One property of each |
+| `map()` | What your function returns for each |
+| `isEmpty()`, `isNotEmpty()` | |
+| `all()` | An array, for PHP functions which need one, such as `usort()` |
+
+In Laravel, `collect($switch->interfaces)` gives you one of its own.
+
+Anything else is an array, such as an interface's neighbours or a device's fans.
+
 ## Finding your way around
 
 | You want | See |

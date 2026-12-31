@@ -24,8 +24,8 @@ final class Vlan
         get => $this->device->collect($this->untaggedIndexes);
     }
 
-    /** @var list<MacTableEntry> See Device::macTableFor() */
-    public array $macTable {
+    /** See Device::macTableFor() */
+    public MacTableCollection $macTable {
         get => $this->device->macTableFor($this->id);
     }
 

@@ -6,7 +6,8 @@
 
 <<< @/examples/problems.txt#all{txt}
 
-Each problem has a `kind`, a `severity`, a `description` for a person to read and, if it is about one, the `interface`:
+Each problem has a `kind`, a `severity`, a `description` for a person to read and, if it is about one, the `interface`. They are in a
+[collection](/introduction/how-it-works#collections), with the filters `critical()`, `ofKind()` and `onInterface()`:
 
 <<< @/examples/problems.php#filter{php}
 
@@ -26,7 +27,7 @@ Each problem has a `kind`, a `severity`, a `description` for a person to read an
 | `Duplex` | A port is up at half duplex | Warning |
 | `Bgp` | A [session](/routing/bgp) is not established | Critical |
 
-What a device does not say cannot be here, and so an empty list means that we found nothing, not that all is well.
+What a device does not say cannot be here, and so if this is empty it means that we found nothing, not that all is well.
 [Vendors](/reference/vendors) has what each supports.
 
 ## What it leaves out

@@ -46,19 +46,16 @@ $isUplink = fn (NetworkInterface $if): bool => array_any(
 
 $find = function (string $macAddress) use ($switches, $isUplink): ?MacTableEntry {
     foreach ($switches as $switch) {
-        foreach ($switch->macTableFor(10) as $entry) {
-            if ($entry->macAddress === $macAddress
-                && $entry->interface !== null
-                && !$isUplink($entry->interface)) {
-                return $entry;
-            }
+        $entry = $switch->macTableFor(10)->forMac($macAddress)->first();
+        if ($entry?->interface !== null && !$isUplink($entry->interface)) {
+            return $entry;
         }
     }
 
     return null;
 };
 
-$port = $find('02:00:00:00:00:53')?->interface;
+$port = $find('0200.0000.0053')?->interface;
 echo "{$port?->device->name} {$port?->name}: {$port?->alias}\n";
 // #endregion find
 
@@ -67,7 +64,7 @@ echo "\n";
 // #region several
 foreach ($switch->interfaces->physical()->up() as $if) {
     if (!$isUplink($if)) {
-        $addresses = array_unique(array_column($if->macTable, 'macAddress'));
+        $addresses = array_unique($if->macTable->pluck('macAddress'));
         echo "{$if->alias}: ", implode(', ', $addresses), "\n";
     }
 }
