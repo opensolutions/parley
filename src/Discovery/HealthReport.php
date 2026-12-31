@@ -189,7 +189,11 @@ final class HealthReport
         $system = [];
         foreach ($client->mibs()->ciscoProcessMib()->cpmCPUTotalTable() as $index => $row) {
             $part = $row->totalPhysicalIndex > 0 ? $hardware->parts->row($row->totalPhysicalIndex) : null;
-            $name = Hardware::text($part?->name) ?? Hardware::text($part?->descr) ?? "Processor $index";
+            $name = Hardware::text($part?->name) ?? '';
+            // the name of a switch can be just its number in the stack
+            if ($name === '' || ctype_digit($name)) {
+                $name = Hardware::text($part?->descr) ?? "Processor $index";
+            }
             $load = $row->total1minRev ?? $row->total1min;
             if ($load !== null) {
                 $processors[] = new Processor($name, $load);

@@ -8,6 +8,8 @@ use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Exception\SnmpException;
 use OpenSolutions\Snmp\Mib\BridgeMib;
 use OpenSolutions\Snmp\Mib\CiscoStpExtensionsMib\StpxSpanningTreeType;
+use OpenSolutions\Snmp\Mib\CiscoVtpMib\VlanType;
+use OpenSolutions\Snmp\Mib\CiscoVtpMib\VtpVlanState;
 use OpenSolutions\Snmp\Mib\RstpMib\Dot1dStpVersion;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Network\SpanningTree;
@@ -25,23 +27,58 @@ use OpenSolutions\Snmp\Transport\VlanTransport;
  */
 final class SpanningTrees
 {
+    private function __construct(private readonly Client $client, private readonly Discoverer $discoverer, private readonly Device $device)
+    {
+    }
+
     public static function find(Client $client, Discoverer $discoverer, Device $device): ?SpanningTree
     {
         // requested together
         $mib = new BridgeMib($client->fetch(BridgeMib::OBJECTS));
-        [$root, $rootPriority] = self::bridgeId($mib->dot1dStpDesignatedRoot());
-        $states = $client->mibs()->bridgeMib()->dot1dStpPortTable();
-        if ($root === null && count($states) === 0) {
+        $bridge = $mib->dot1dBaseBridgeAddress()?->__toString();
+
+        $trees = new self($client, $discoverer, $device);
+        $main = $trees->instance(0, null, $client, $mib, $discoverer->bridgePorts(), $bridge);
+
+        [$protocol, $instances] = $discoverer->isFrom(Discoverer::CISCO) ? $trees->cisco($main, $bridge) : [null, []];
+
+        // some say that they are the root when it is not running
+        if ($main->ports === [] && $instances === []) {
             return null;
         }
 
-        $bridge = $mib->dot1dBaseBridgeAddress();
+        return new SpanningTree(
+            $protocol ?? match ($client->mibs()->rstpMib()->dot1dStpVersion()) {
+                Dot1dStpVersion::rstp => StpProtocol::Rstp,
+                Dot1dStpVersion::stpCompatible => StpProtocol::Stp,
+                null => null,
+            },
+            $bridge,
+            $mib->dot1dStpPriority(),
+            $main->root,
+            $main->rootPriority,
+            $main->rootCost,
+            $main->rootPort,
+            $mib->dot1dStpTopChanges(),
+            $mib->dot1dStpTimeSinceTopologyChange() === null ? null : (int) $mib->dot1dStpTimeSinceTopologyChange()->seconds,
+            $instances ?: [0 => $main],
+        );
+    }
+
+    /**
+     * What BRIDGE-MIB has
+     *
+     * @param list<int>|null $vlans
+     * @param BridgeMib $mib With the values of those objects which are not in a table
+     */
+    private function instance(int $id, ?array $vlans, Client $client, BridgeMib $mib, BridgePorts $bridgePorts, ?string $bridge): StpInstance
+    {
+        [$root, $rootPriority] = self::bridgeId($mib->dot1dStpDesignatedRoot());
         $rootPort = $mib->dot1dStpRootPort();
-        $bridgePorts = $discoverer->bridgePorts();
 
         $ports = [];
-        foreach ($states as $number => $row) {
-            $interface = $device->linked($bridgePorts->find($number) ?? 0);
+        foreach ($client->mibs()->bridgeMib()->dot1dStpPortTable() as $number => $row) {
+            $interface = $this->device->linked($bridgePorts->find($number) ?? 0);
             if ($interface === null) {
                 continue;
             }
@@ -55,7 +92,7 @@ final class SpanningTrees
                     $number === $rootPort => StpRole::Root,
                     $state !== StpState::Blocking => StpRole::Designated,
                     // the other end of the cable goes to this same device
-                    self::bridgeId($row->portDesignatedBridge)[0] === (string) $bridge => StpRole::Backup,
+                    self::bridgeId($row->portDesignatedBridge)[0] === $bridge => StpRole::Backup,
                     default => StpRole::Alternate,
                 },
                 $state,
@@ -63,85 +100,87 @@ final class SpanningTrees
             );
         }
 
-        [$protocol, $instances] = $discoverer->isFrom(Discoverer::CISCO)
-            ? self::cisco($client, $discoverer, $device, $ports)
-            : [null, []];
-
-        // some say that they are the root when it is not running
-        if ($ports === [] && $instances === []) {
-            return null;
-        }
-
-        return new SpanningTree(
-            $protocol ?? match ($client->mibs()->rstpMib()->dot1dStpVersion()) {
-                Dot1dStpVersion::rstp => StpProtocol::Rstp,
-                Dot1dStpVersion::stpCompatible => StpProtocol::Stp,
-                null => null,
-            },
-            $bridge === null ? null : (string) $bridge,
-            $mib->dot1dStpPriority(),
+        return new StpInstance(
+            $id,
+            $vlans,
+            $ports,
+            // only the root does not have a port to it
+            $root === null || $rootPort === null ? null : $rootPort === 0,
             $root,
             $rootPriority,
             $mib->dot1dStpRootCost(),
-            $rootPort > 0 ? $device->linked($bridgePorts->find($rootPort) ?? 0) : null,
-            $mib->dot1dStpTopChanges(),
-            $mib->dot1dStpTimeSinceTopologyChange() === null ? null : (int) $mib->dot1dStpTimeSinceTopologyChange()->seconds,
-            $instances ?: [0 => new StpInstance(0, null, $ports)],
+            $rootPort > 0 ? $this->device->linked($bridgePorts->find($rootPort) ?? 0) : null,
         );
     }
 
     /**
-     * @param array<int, StpPort> $main Those of BRIDGE-MIB, by ifIndex
+     * @param StpInstance $main That of BRIDGE-MIB. With PVST, this is VLAN 1.
      * @return array{?StpProtocol, array<int, StpInstance>}
      */
-    private static function cisco(Client $client, Discoverer $discoverer, Device $device, array $main): array
+    private function cisco(StpInstance $main, ?string $bridge): array
     {
-        $bridgePorts = $discoverer->bridgePorts();
-        $mib = $client->mibs()->ciscoStpExtensionsMib();
+        $mib = $this->client->mibs()->ciscoStpExtensionsMib();
         $type = $mib->stpxSpanningTreeType();
         $isMstp = $type === StpxSpanningTreeType::mst;
 
-        // BRIDGE-MIB only has those ports which are in VLAN 1, unless asked about another
-        $others = [];
-        $find = function (int $vlan, int $port) use ($client, $discoverer, $bridgePorts, $isMstp, &$others): ?int {
-            $ifIndex = $bridgePorts->find($port);
-            if ($ifIndex !== null || $isMstp || !$discoverer->hasMibsForEachVlan() || !$client->transport instanceof VlanTransport) {
-                return $ifIndex;
-            }
-
-            try {
-                return ($others[$vlan] ??= new BridgePorts(new Client($client->transport->forVlan($vlan)), $discoverer))->find($port);
-            } catch (SnmpException) {
-                return null; // v3 needs this to be in the device's config
-            }
-        };
-
-        $ports = [];
+        // these are only with rapid spanning tree, by instance and then their number for the port
+        $roles = [];
         foreach ($mib->stpxRSTPPortRoleTable()->valid() as $row) {
-            $interface = $device->linked($find($row->instanceIndex, $row->portIndex) ?? 0);
-            if ($interface !== null) {
-                // BRIDGE-MIB is about just the one instance, and so we do not have the state of ports in the others
-                $known = $row->instanceIndex === ($isMstp ? 0 : 1) ? $main[$interface->ifIndex] ?? null : null;
-                $ports[$row->instanceIndex][$interface->ifIndex] = new StpPort(
-                    $interface,
-                    StpRole::tryFrom($row->value->name ?? ''),
-                    $known?->state,
-                    $known?->cost,
-                );
+            $roles[$row->instanceIndex][$row->portIndex] = StpRole::tryFrom($row->value->name ?? '');
+        }
+        if ($type === StpxSpanningTreeType::pvstPlus) {
+            foreach ($this->discoverer->vtpVlanTable()->valid() as $row) {
+                if ($row->type === VlanType::ethernet && $row->state === VtpVlanState::operational) {
+                    $roles[$row->index] ??= [];
+                }
             }
         }
-        // there are only roles with rapid spanning tree
-        if ($ports === [] && $type === StpxSpanningTreeType::pvstPlus && $main !== []) {
-            $ports = [1 => $main];
-        }
-        ksort($ports);
+        ksort($roles);
 
         $mapped = $isMstp ? $mib->stpxSMSTInstanceTable() : null;
         $instances = [];
-        foreach ($ports as $id => $of) {
+        $answers = true;
+        foreach ($roles as $id => $of) {
+            $bridgePorts = $this->discoverer->bridgePorts();
+            $known = $id === ($isMstp ? 0 : 1) ? $main : null;
+
+            // each VLAN has a copy of BRIDGE-MIB. With v3 they need to be in the device's config, and so may not answer.
+            $transport = $this->client->transport;
+            if ($known === null && !$isMstp && $answers && $transport instanceof VlanTransport && $this->discoverer->hasMibsForEachVlan()) {
+                try {
+                    $client = new Client($transport->forVlan($id));
+                    $theirs = new BridgePorts($client, $this->discoverer);
+                    $known = $this->instance($id, null, $client, new BridgeMib($client->fetch(BridgeMib::OBJECTS)), $theirs, $bridge);
+                    $bridgePorts = $theirs;
+                } catch (SnmpException) {
+                    $answers = false; // do not wait for all of the others
+                }
+            }
+
+            $ports = $known->ports ?? [];
+            foreach ($of as $number => $role) {
+                $interface = $this->device->linked($bridgePorts->find($number) ?? 0);
+                if ($interface !== null) {
+                    $port = $ports[$interface->ifIndex] ?? null;
+                    $ports[$interface->ifIndex] = new StpPort($interface, $role, $port?->state, $port?->cost);
+                }
+            }
+            ksort($ports);
+
             $row = $mapped?->row($id);
             $vlans = [...Bits::decode($row?->vlansMapped1k2k, 0), ...Bits::decode($row?->vlansMapped3k4k, 2048)];
-            $instances[$id] = new StpInstance($id, $isMstp ? ($vlans ?: null) : [$id], $of);
+            if ($ports !== []) {
+                $instances[$id] = new StpInstance(
+                    $id,
+                    $isMstp ? ($vlans ?: null) : [$id],
+                    $ports,
+                    $known?->isRoot,
+                    $known?->root,
+                    $known?->rootPriority,
+                    $known?->rootCost,
+                    $known?->rootPort,
+                );
+            }
         }
 
         return [

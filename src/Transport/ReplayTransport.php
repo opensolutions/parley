@@ -28,7 +28,28 @@ final class ReplayTransport implements VlanTransport
     {
     }
 
+    /**
+     * What a Cisco has for each VLAN is in files beside this one. For VLAN 10 of cisco.txt, that is cisco@10.txt.
+     */
     public static function fromFile(string $file): self
+    {
+        $values = self::read($file);
+
+        $vlans = [];
+        ['dirname' => $directory, 'filename' => $name] = pathinfo($file);
+        foreach (scandir($directory) ?: [] as $other) {
+            if (preg_match('/^' . preg_quote($name, '/') . '@(\d+)\.txt$/', $other, $m) === 1) {
+                $vlans[(int) $m[1]] = self::read("$directory/$other");
+            }
+        }
+
+        return new self($values, $vlans);
+    }
+
+    /**
+     * @return array<string, Value>
+     */
+    private static function read(string $file): array
     {
         $contents = is_file($file) ? file_get_contents($file) : false;
 
@@ -47,7 +68,7 @@ final class ReplayTransport implements VlanTransport
             }
         }
 
-        return new self($values);
+        return $values;
     }
 
     public function get(array $oids): array

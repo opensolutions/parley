@@ -10,6 +10,7 @@ use OpenSolutions\Snmp\Network\HardwareStatus;
 use OpenSolutions\Snmp\Network\MacTableEntry;
 use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Network\ReadingStatus;
+use OpenSolutions\Snmp\Network\StpProtocol;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -122,8 +123,45 @@ final class RecordingsTest extends TestCase
 
         self::assertSame('1000BASE-LX', $device->interface('Gi1/1')->media?->type);
         self::assertSame('GLC-LH-SM', $device->interface('GigabitEthernet1/1')->transceiver?->model);
-        self::assertSame([[1, -4.8, 2.2, 84.4]], self::lanes($device->interface('Gi1/4')));
+        self::assertSame([[1, -4.8, 2.2, 84.2]], self::lanes($device->interface('Gi1/4')));
         self::assertNull($device->interface('Gi0/1')->canHaveTransceiver, 'It does not say that this is fixed');
+
+        self::assertCount(19, $device->vlans);
+        self::assertSame(['Gi0/13'], $device->vlans[130]->untagged->pluck('name'));
+        self::assertSame(['Po1', 'Gi0/11', 'Gi0/21', 'Gi0/23', 'Gi0/24', 'Gi1/4'], $device->vlans[6]->tagged->pluck('name'));
+        self::assertSame(130, $device->interface('Gi0/13')->untaggedVlan?->id);
+        self::assertSame([140, 141, 142, 143, 144, 150], array_keys($device->interface('Gi0/12')->taggedVlans));
+
+        // from LLDP, with what only CDP has
+        $neighbour = $device->interface('Gi1/4')->neighbours[0];
+        self::assertCount(1, $device->interface('Gi1/4')->neighbours);
+        self::assertSame(['neighbour9', 'Gi1/1', 'cisco WS-C3560X-48', 999], [$neighbour->name, $neighbour->port, $neighbour->platform, $neighbour->nativeVlan]);
+        self::assertSame(['neighbour8', 'neighbour8'], array_map(
+            fn (NetworkInterface $if) => $if->neighbours[0]->name,
+            array_values($device->interface('Po1')->members->all()),
+        ));
+
+        self::assertSame(StpProtocol::RapidPvst, $device->spanningTree?->protocol);
+        self::assertTrue($device->spanningTree->isRoot());
+        self::assertSame(array_keys($device->vlans), array_keys($device->spanningTree->instances), 'One for each VLAN');
+        // it is only the root of VLAN 1
+        self::assertSame([1], array_keys(array_filter($device->spanningTree->instances, fn ($tree) => $tree->isRoot === true)));
+        self::assertSame(['Gi1/4', 'Po1'], [$device->spanningTree->instances[5]->rootPort?->name, $device->spanningTree->instances[144]->rootPort?->name]);
+        self::assertSame(
+            ['Po1 alternate blocking', 'Gi0/13 designated forwarding', 'Gi0/21 designated forwarding', 'Gi1/4 root forwarding'],
+            array_values(array_map(fn ($port) => "{$port->interface->name} {$port->role?->value} {$port->state?->value}", $device->spanningTree->instances[130]->ports)),
+        );
+
+        // from the copy of BRIDGE-MIB for each VLAN
+        self::assertCount(130, $device->macTable);
+        self::assertSame(['Gi1/4' => 4, 'Gi0/13' => 1], self::macs($device->macTableFor(130)));
+        self::assertSame(['Po1' => 5, 'Gi0/12' => 1], self::macs($device->vlans[144]->macTable));
+        self::assertCount(5, $device->interface('Gi0/23')->macTable, 'It is in a LAG');
+
+        self::assertSame(['SW#1, Sensor#1, GREEN', '26.00 C'], [$device->health->temperatures[0]->name, (string) $device->health->temperatures[0]->reading]);
+        self::assertSame([HardwareStatus::Ok, HardwareStatus::Ok], array_column($device->health->powerSupplies, 'status'));
+        self::assertSame(['WS-C3560X-24'], array_column($device->health->processors, 'name'));
+        self::assertSame(['Processor', 'I/O', 'Driver text'], array_column($device->health->memory, 'name'));
     }
 
     /**

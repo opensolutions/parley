@@ -217,7 +217,7 @@ final class DeviceTest extends TestCase
      * That is, looping over all interfaces costs no more than looking at one
      */
     #[TestWith(['arista-7280', 80])]
-    #[TestWith(['cisco', 110])]
+    #[TestWith(['cisco', 170])]
     #[TestWith(['extreme', 100])]
     #[TestWith(['juniper-ex4600', 120])]
     public function testEverythingIsOnlyRequestedOnce(string $recording, int $most): void

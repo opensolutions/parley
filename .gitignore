@@ -11,3 +11,5 @@
 /docs/.vitepress/cache/
 /docs/.vitepress/dist/
 /new-recordings.sh
+# editors' backups, as that has credentials in it
+*~

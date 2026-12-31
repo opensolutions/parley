@@ -65,4 +65,25 @@ final class ReplayTransportTest extends TestCase
         $this->expectException(SnmpException::class);
         ReplayTransport::fromFile('/no/such/file');
     }
+
+    public function testVlansAreInFilesBesideIt(): void
+    {
+        $directory = sys_get_temp_dir() . '/snmp' . bin2hex(random_bytes(4));
+        mkdir($directory);
+        $files = ['cisco.txt' => 1, 'cisco@10.txt' => 10, 'cisco2@20.txt' => 20];
+
+        try {
+            foreach ($files as $name => $value) {
+                file_put_contents("$directory/$name", ".1.2.3 = INTEGER: $value\n");
+            }
+            $transport = ReplayTransport::fromFile("$directory/cisco.txt");
+
+            self::assertSame(1, $transport->get(['1.2.3'])['1.2.3']->raw);
+            self::assertSame(10, $transport->forVlan(10)->get(['1.2.3'])['1.2.3']->raw);
+            self::assertSame([], $transport->forVlan(20)->get(['1.2.3']));
+        } finally {
+            array_map(fn (string $name) => unlink("$directory/$name"), array_keys($files));
+            rmdir($directory);
+        }
+    }
 }

@@ -114,6 +114,13 @@ final class Anonymiser
         '1.3.6.1.4.1.1916.1.32.2.2', // EXTREME-SOFTWARE-MONITOR-MIB: memory
     ];
 
+    /** What to record for each VLAN with Cisco, as there is a copy of BRIDGE-MIB for each */
+    public const array VLAN_SUBTREES = [
+        '1.3.6.1.2.1.17.1.4',       // ports
+        '1.3.6.1.2.1.17.2',         // spanning tree
+        '1.3.6.1.2.1.17.4.3',       // MAC addresses
+    ];
+
     /** Text about the hardware, which is the vendor's. Serial numbers, asset tags, etc. are in other columns. */
     private const array HARDWARE_TEXT = [
         '1.3.6.1.2.1.47.1.1.1.1.2',      // entPhysicalDescr

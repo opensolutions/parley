@@ -11,6 +11,7 @@ use OpenSolutions\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
 use OpenSolutions\Snmp\Mib\CiscoStpExtensionsMib;
 use OpenSolutions\Snmp\Mib\CiscoStpExtensionsMib\StpxRSTPPortRoleEntry;
 use OpenSolutions\Snmp\Mib\CiscoStpExtensionsMib\StpxSMSTInstanceEntry;
+use OpenSolutions\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
 use OpenSolutions\Snmp\Mib\RstpMib;
 use OpenSolutions\Snmp\Network\StpInstance;
 use OpenSolutions\Snmp\Network\StpPort;
@@ -87,13 +88,45 @@ final class SpanningTreeTest extends TestCase
             Values::objects(CiscoStpExtensionsMib::OBJECTS, ['stpxSpanningTreeType' => 5]),
             Values::table(StpxRSTPPortRoleEntry::class, ['1.1' => ['value' => 2], '1.3' => ['value' => 4], '10.1' => ['value' => 3], '10.6' => ['value' => 2]]),
         );
-        $transport = new ReplayTransport($values, [10 => Values::table(Dot1dBasePortEntry::class, [6 => ['portIfIndex' => 505]])]);
-        $tree = new Client($transport)->device()->spanningTree;
+        $vlan10 = [
+            ...Values::objects(BridgeMib::OBJECTS, ['dot1dStpDesignatedRoot' => "\x10\x0A" . self::ROOT, 'dot1dStpRootPort' => 6, 'dot1dStpRootCost' => 4]),
+            ...Values::table(Dot1dBasePortEntry::class, [6 => ['portIfIndex' => 505]]),
+            ...Values::table(Dot1dStpPortEntry::class, [6 => ['portState' => 5, 'portPathCost' => 4]]),
+        ];
+        $tree = new Client(new ReplayTransport($values, [10 => $vlan10]))->device()->spanningTree;
 
         self::assertSame(StpProtocol::RapidPvst, $tree?->protocol);
         self::assertSame([[1], [10]], array_values(array_map(fn (StpInstance $i) => $i->vlans, $tree->instances)));
-        self::assertSame(['et1' => 'root forwarding 2000', 'et3' => 'alternate blocking 2000'], self::ports($tree->instances[1]));
-        self::assertSame(['et1' => 'designated  ', 'et5' => 'root  '], self::ports($tree->instances[10]));
+        self::assertSame(['et1' => 'root forwarding 2000', 'et3' => 'alternate blocking 2000'], self::ports($tree->instances[1], ['et1', 'et3']));
+        self::assertSame(['et5' => 'root forwarding 4'], self::ports($tree->instances[10]));
+
+        // each has its own root
+        $of = $tree->instances[10];
+        self::assertSame([false, '02:00:00:00:00:09', 4106, 4, 'et5'], [$of->isRoot, $of->root, $of->rootPriority, $of->rootCost, $of->rootPort?->name]);
+        self::assertSame('et1', $tree->instances[1]->rootPort?->name);
+    }
+
+    /**
+     * Without rapid spanning tree there is nothing with the roles, and so they are from BRIDGE-MIB
+     */
+    public function testCiscoPvst(): void
+    {
+        $values = self::values(
+            Values::CISCO,
+            Values::objects(CiscoStpExtensionsMib::OBJECTS, ['stpxSpanningTreeType' => 1]),
+            Values::table(VtpVlanEntry::class, ['1.1' => ['type' => 1, 'state' => 1], '1.10' => ['type' => 1, 'state' => 1], '1.1002' => ['type' => 2, 'state' => 1]]),
+        );
+        $vlan10 = [
+            ...Values::objects(BridgeMib::OBJECTS, ['dot1dStpDesignatedRoot' => "\x80\x0A" . self::BRIDGE, 'dot1dStpRootPort' => 0]),
+            ...Values::table(Dot1dBasePortEntry::class, [6 => ['portIfIndex' => 505]]),
+            ...Values::table(Dot1dStpPortEntry::class, [6 => ['portState' => 5, 'portPathCost' => 4]]),
+        ];
+        $tree = new Client(new ReplayTransport($values, [10 => $vlan10]))->device()->spanningTree;
+
+        self::assertSame(StpProtocol::Pvst, $tree?->protocol);
+        self::assertSame([1, 10], array_keys($tree->instances));
+        self::assertSame([false, true], array_values(array_map(fn (StpInstance $i) => $i->isRoot, $tree->instances)));
+        self::assertSame(['et5' => 'designated forwarding 4'], self::ports($tree->instances[10]));
     }
 
     public function testCiscoMstp(): void
@@ -109,7 +142,7 @@ final class SpanningTreeTest extends TestCase
 
         self::assertSame(StpProtocol::Mstp, $tree?->protocol);
         self::assertSame([null, [10, 20, 3000]], array_map(fn (StpInstance $i) => $i->vlans, $tree->instances));
-        self::assertSame(['et1' => 'root forwarding 2000'], self::ports($tree->instances[0]));
+        self::assertSame(['et1' => 'root forwarding 2000'], self::ports($tree->instances[0], ['et1']));
         self::assertSame(['et1' => 'master  '], self::ports($tree->instances[1]));
     }
 
@@ -143,12 +176,18 @@ final class SpanningTreeTest extends TestCase
         );
     }
 
-    /** @return array<string, string> */
-    private static function ports(StpInstance $instance): array
+    /**
+     * @param list<string>|null $only
+     * @return array<string, string>
+     */
+    private static function ports(StpInstance $instance, ?array $only = null): array
     {
         $ports = [];
         foreach ($instance->ports as $ifIndex => $port) {
             self::assertSame($ifIndex, $port->interface->ifIndex);
+            if ($only !== null && !in_array($port->interface->name, $only, true)) {
+                continue;
+            }
             $ports[(string) $port->interface->name] = self::describe($port);
         }
 

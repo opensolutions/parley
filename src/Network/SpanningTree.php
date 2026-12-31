@@ -7,7 +7,8 @@ namespace OpenSolutions\Snmp\Network;
 /**
  * Anything that the device does not say is null.
  *
- * The root, cost, etc. are of the main tree: the only one, instance 0 with MSTP or, with Cisco's PVST, usually that of VLAN 1.
+ * The root, cost, etc. are of the main tree: the only one, instance 0 with MSTP or, with Cisco's PVST, usually that of VLAN 1. With
+ * PVST each VLAN can have another root, and so see each of the instances.
  */
 final readonly class SpanningTree
 {
@@ -36,7 +37,7 @@ final readonly class SpanningTree
     ) {
     }
 
-    /** Whether this device is the root bridge */
+    /** Whether this device is the root bridge of the main tree */
     public function isRoot(): bool
     {
         return $this->root !== null && $this->root === $this->bridge;
