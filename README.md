@@ -39,12 +39,53 @@ foreach ($if->transceiver->lanes ?? [] as $lane) {
 }
 
 $switch->interface('ae1')->members->pluck('name');      // ['et-0/0/26', 'et-0/0/27']
+
+foreach ($if->neighbours as $neighbour) {       // from LLDP and CDP
+    echo "{$neighbour->name} {$neighbour->port}\n";
+}
 ```
 
 Interfaces come as a collection with filters such as `physical()`, `lags()`, `ofKind()`, `up()`, `enabled()` and `filter()`.
 You can loop over it, use it as an array by ifIndex, or give it to Laravel's `collect()`.
 
+The switch itself has more:
+
+```php
+$switch->vlans[10]->name;                   // by VLAN ID. See also $if->untaggedVlan and $if->taggedVlans.
+$switch->vlans[10]->tagged->pluck('name');
+
+foreach ($switch->macTable as $entry) {      // or macTableFor(10), which is quicker. See also $if->macTable.
+    echo "{$entry->macAddress} is on {$entry->interface?->name} in VLAN {$entry->vlan}\n";
+}
+
+$switch->health->temperatures;              // and fans, powerSupplies, processors and memory
+$switch->health->problems();                // fans and power supplies which have failed
+
+$switch->spanningTree?->isRoot();
+$switch->unattachedLagPorts;                // which should be in a LAG but are not
+$switch->arpTable;                          // see also $if->ipAddresses
+
+foreach ($switch->bgp->sessions ?? [] as $session) {
+    echo "AS{$session->as} {$session->address}: {$session->state?->value}\n";
+}
+```
+
+To find a whole network, by asking each device for its neighbours:
+
+```php
+$network = Topology::discover($switch, fn (Neighbour $neighbour) => $neighbour->is(Capability::Bridge) && $neighbour->addresses !== []
+    ? Client::v2c($neighbour->addresses[0], community: 'public')->device()
+    : null);
+
+foreach ($network->links as $link) {
+    echo "{$link->from->device->name} {$link->from->name} - {$link->neighbour->name} {$link->neighbour->port}\n";
+}
+```
+
 To check for a LAG use `isLag()`, rather than the kind, as on Extreme a LAG is also its first physical port.
+
+`$if->type` is the number for the type that the device gives, such as 6 for Ethernet. As vendors do not agree on these, use the
+kind unless you need the number itself.
 
 This is the same for every vendor. Anything that the device does not have is `null`.
 
@@ -56,8 +97,10 @@ Everything in the MIBs that we support is also available, using the names from t
 ```php
 $client = Client::v2c('192.0.2.1', community: 'public');
 
-echo $client->mibs()->ifMib()->ifEntry($if->ifIndex)->type?->name;
+echo $client->mibs()->ifMib()->ifEntry($if->ifIndex)->promiscuousMode ? 'yes' : 'no';
 echo $client->engine()->boots;              // the SNMP agent itself
+
+$client->set(['1.3.6.1.2.1.1.6.0' => 'Dublin']);        // the only thing here that changes a device
 ```
 
 All exceptions extend `OpenSolutions\Snmp\Exception\SnmpException`.

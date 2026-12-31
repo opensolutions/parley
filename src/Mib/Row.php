@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Snmp\Mib;
 
+use OpenSolutions\Snmp\Exception\SnmpException;
 use OpenSolutions\Snmp\Value;
 
 /**
@@ -51,6 +52,22 @@ abstract class Row
         }
 
         return $values;
+    }
+
+    /**
+     * Whether the index is as the MIB says. If not, properties which are part of the index throw an exception.
+     *
+     * @internal
+     */
+    public function hasValidIndex(): bool
+    {
+        try {
+            $this->index(0);
+
+            return true;
+        } catch (SnmpException) {
+            return false;
+        }
     }
 
     protected function value(string $oid): ?Value

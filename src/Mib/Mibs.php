@@ -57,6 +57,11 @@ final readonly class Mibs
         return new EntitySensorMib($this->transport);
     }
 
+    public function entityStateMib(): EntityStateMib
+    {
+        return new EntityStateMib($this->transport);
+    }
+
     public function aristaEntitySensorMib(): AristaEntitySensorMib
     {
         return new AristaEntitySensorMib($this->transport);
@@ -65,6 +70,201 @@ final readonly class Mibs
     public function ciscoEntitySensorMib(): CiscoEntitySensorMib
     {
         return new CiscoEntitySensorMib($this->transport);
+    }
+
+    public function lldpMib(): LldpMib
+    {
+        return new LldpMib($this->transport);
+    }
+
+    public function bridgeMib(): BridgeMib
+    {
+        return new BridgeMib($this->transport);
+    }
+
+    public function qBridgeMib(): QBridgeMib
+    {
+        return new QBridgeMib($this->transport);
+    }
+
+    public function rstpMib(): RstpMib
+    {
+        return new RstpMib($this->transport);
+    }
+
+    public function ipMib(): IpMib
+    {
+        return new IpMib($this->transport);
+    }
+
+    public function bgp4Mib(): Bgp4Mib
+    {
+        return new Bgp4Mib($this->transport);
+    }
+
+    public function hostResourcesMib(): HostResourcesMib
+    {
+        return new HostResourcesMib($this->transport);
+    }
+
+    public function aristaBgp4v2Mib(): AristaBgp4v2Mib
+    {
+        return new AristaBgp4v2Mib($this->transport);
+    }
+
+    public function ciscoBgp4Mib(): CiscoBgp4Mib
+    {
+        return new CiscoBgp4Mib($this->transport);
+    }
+
+    public function ciscoCdpMib(): CiscoCdpMib
+    {
+        return new CiscoCdpMib($this->transport);
+    }
+
+    public function ciscoEnhancedMempoolMib(): CiscoEnhancedMempoolMib
+    {
+        return new CiscoEnhancedMempoolMib($this->transport);
+    }
+
+    public function ciscoEntityFruControlMib(): CiscoEntityFruControlMib
+    {
+        return new CiscoEntityFruControlMib($this->transport);
+    }
+
+    public function ciscoEnvmonMib(): CiscoEnvmonMib
+    {
+        return new CiscoEnvmonMib($this->transport);
+    }
+
+    public function ciscoMemoryPoolMib(): CiscoMemoryPoolMib
+    {
+        return new CiscoMemoryPoolMib($this->transport);
+    }
+
+    public function ciscoPagpMib(): CiscoPagpMib
+    {
+        return new CiscoPagpMib($this->transport);
+    }
+
+    public function ciscoProcessMib(): CiscoProcessMib
+    {
+        return new CiscoProcessMib($this->transport);
+    }
+
+    public function ciscoStpExtensionsMib(): CiscoStpExtensionsMib
+    {
+        return new CiscoStpExtensionsMib($this->transport);
+    }
+
+    public function ciscoVlanMembershipMib(): CiscoVlanMembershipMib
+    {
+        return new CiscoVlanMembershipMib($this->transport);
+    }
+
+    public function ciscoVtpMib(): CiscoVtpMib
+    {
+        return new CiscoVtpMib($this->transport);
+    }
+
+    public function extremeFdbMib(): ExtremeFdbMib
+    {
+        return new ExtremeFdbMib($this->transport);
+    }
+
+    public function extremeSoftwareMonitorMib(): ExtremeSoftwareMonitorMib
+    {
+        return new ExtremeSoftwareMonitorMib($this->transport);
+    }
+
+    public function extremeSystemMib(): ExtremeSystemMib
+    {
+        return new ExtremeSystemMib($this->transport);
+    }
+
+    public function extremeVlanMib(): ExtremeVlanMib
+    {
+        return new ExtremeVlanMib($this->transport);
+    }
+
+    public function bgp4V2MibJuniper(): Bgp4V2MibJuniper
+    {
+        return new Bgp4V2MibJuniper($this->transport);
+    }
+
+    public function juniperL2aldMib(): JuniperL2aldMib
+    {
+        return new JuniperL2aldMib($this->transport);
+    }
+
+    public function juniperVlanMib(): JuniperVlanMib
+    {
+        return new JuniperVlanMib($this->transport);
+    }
+
+    public function huaweiBgpVpnMib(): HuaweiBgpVpnMib
+    {
+        return new HuaweiBgpVpnMib($this->transport);
+    }
+
+    public function huaweiEntityExtentMib(): HuaweiEntityExtentMib
+    {
+        return new HuaweiEntityExtentMib($this->transport);
+    }
+
+    public function huaweiL2ifMib(): HuaweiL2ifMib
+    {
+        return new HuaweiL2ifMib($this->transport);
+    }
+
+    public function huaweiL2vlanMib(): HuaweiL2vlanMib
+    {
+        return new HuaweiL2vlanMib($this->transport);
+    }
+
+    public function huaweiL2mamMib(): HuaweiL2mamMib
+    {
+        return new HuaweiL2mamMib($this->transport);
+    }
+
+    public function timetraBgpMib(): TimetraBgpMib
+    {
+        return new TimetraBgpMib($this->transport);
+    }
+
+    public function timetraChassisMib(): TimetraChassisMib
+    {
+        return new TimetraChassisMib($this->transport);
+    }
+
+    public function timetraLldpMib(): TimetraLldpMib
+    {
+        return new TimetraLldpMib($this->transport);
+    }
+
+    public function timetraPortMib(): TimetraPortMib
+    {
+        return new TimetraPortMib($this->transport);
+    }
+
+    public function timetraSapMib(): TimetraSapMib
+    {
+        return new TimetraSapMib($this->transport);
+    }
+
+    public function timetraServMib(): TimetraServMib
+    {
+        return new TimetraServMib($this->transport);
+    }
+
+    public function timetraSystemMib(): TimetraSystemMib
+    {
+        return new TimetraSystemMib($this->transport);
+    }
+
+    public function juniperMib(): JuniperMib
+    {
+        return new JuniperMib($this->transport);
     }
 
     public function juniperDomMib(): JuniperDomMib

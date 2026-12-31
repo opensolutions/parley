@@ -4,16 +4,36 @@ declare(strict_types=1);
 
 namespace OpenSolutions\Snmp\Tools;
 
+use OpenSolutions\Snmp\Mib\BridgeMib;
+use OpenSolutions\Snmp\Mib\BridgeMib\Dot1dStpPortEntry;
+use OpenSolutions\Snmp\Mib\BridgeMib\Dot1dTpFdbEntry;
+use OpenSolutions\Snmp\Mib\CiscoCdpMib\CdpCacheEntry;
+use OpenSolutions\Snmp\Mib\CiscoStpExtensionsMib\StpxSMSTInstanceEntry;
+use OpenSolutions\Snmp\Mib\CiscoVtpMib\VlanTrunkPortEntry;
+use OpenSolutions\Snmp\Mib\ExtremeFdbMib\ExtremeFdbMacExosFdbEntry;
+use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
+use OpenSolutions\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeCpuMonitorSystemEntry;
+use OpenSolutions\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeMemoryMonitorSystemEntry;
+use OpenSolutions\Snmp\Mib\ExtremeVlanMib\ExtremeVlanOpaqueEntry;
+use OpenSolutions\Snmp\Mib\HuaweiEntityExtentMib\HwOpticalModuleInfoEntry;
+use OpenSolutions\Snmp\Mib\HuaweiL2ifMib\HwL2IfHybridPortEntry;
+use OpenSolutions\Snmp\Mib\HuaweiL2ifMib\HwL2IfTrunkPortEntry;
 use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggEntry;
 use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
 use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortListEntry;
 use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
 use OpenSolutions\Snmp\Mib\JuniperDomMib\JnxDomCurrentEntry;
 use OpenSolutions\Snmp\Mib\JuniperDomMib\JnxDomCurrentLaneEntry;
+use OpenSolutions\Snmp\Mib\LldpMib\LldpRemEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauAutoNegEntry;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauEntry;
+use OpenSolutions\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
+use OpenSolutions\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
 use OpenSolutions\Snmp\Mib\SnmpFrameworkMib;
 use OpenSolutions\Snmp\Mib\Snmpv2Mib;
+use OpenSolutions\Snmp\Mib\TimetraLldpMib\TmnxLldpRemEntry;
+use OpenSolutions\Snmp\Mib\TimetraServMib\TlsFdbInfoEntry;
+use OpenSolutions\Snmp\Network\Neighbour;
 use OpenSolutions\Snmp\Value;
 use OpenSolutions\Snmp\ValueType;
 
@@ -36,6 +56,7 @@ final class Anonymiser
         '1.3.6.1.4.1.9.9.98.1.1.1', // CISCO-PAGP-MIB
         '1.3.6.1.4.1.1916.1.4.3',   // EXTREME-PORT-MIB's LAGs
         '1.3.6.1.4.1.1916.1.4.13.1', // EXTREME-PORT-MIB's transceivers
+        '1.3.6.1.4.1.1916.1.4.14.1', // EXTREME-PORT-MIB's packets dropped due to congestion
         '1.3.6.1.2.1.47.1.1.1',     // ENTITY-MIB: the hardware, which includes transceivers and their sensors
         '1.3.6.1.2.1.47.1.3.2',     // ENTITY-MIB: which hardware is which interface
         '1.3.6.1.2.1.99.1.1',       // ENTITY-SENSOR-MIB
@@ -43,6 +64,54 @@ final class Anonymiser
         '1.3.6.1.4.1.9.9.91.1',     // CISCO-ENTITY-SENSOR-MIB
         '1.3.6.1.4.1.2636.3.1',     // JUNIPER-MIB: the hardware
         '1.3.6.1.4.1.2636.3.60.1',  // JUNIPER-DOM-MIB
+        '1.0.8802.1.1.2.1.3.7',     // LLDP-MIB: its own ports
+        '1.0.8802.1.1.2.1.4.1',     // LLDP-MIB: neighbours, but not their addresses
+        '1.3.6.1.4.1.9.9.23.1.2.1', // CISCO-CDP-MIB: neighbours
+        '1.3.6.1.2.1.17.1',         // BRIDGE-MIB: ports
+        '1.3.6.1.2.1.17.2',         // BRIDGE-MIB: spanning tree, and RSTP-MIB
+        '1.3.6.1.2.1.17.4.3',       // BRIDGE-MIB: MAC addresses
+        '1.3.6.1.2.1.17.7.1.2.2',   // Q-BRIDGE-MIB: MAC addresses
+        '1.3.6.1.2.1.17.7.1.4',     // Q-BRIDGE-MIB: VLANs
+        '1.3.6.1.4.1.9.9.46.1.3.1', // CISCO-VTP-MIB: VLANs
+        '1.3.6.1.4.1.9.9.46.1.6.1', // CISCO-VTP-MIB: trunks
+        '1.3.6.1.4.1.9.9.68.1.2.2', // CISCO-VLAN-MEMBERSHIP-MIB
+        '1.3.6.1.4.1.9.9.82.1',     // CISCO-STP-EXTENSIONS-MIB
+        '1.3.6.1.4.1.1916.1.16.4',  // EXTREME-FDB-MIB: MAC addresses
+        '1.3.6.1.4.1.1916.1.2.1.2', // EXTREME-VLAN-MIB: VLANs
+        '1.3.6.1.4.1.1916.1.2.6.1', // EXTREME-VLAN-MIB: their ports
+        '1.3.6.1.4.1.2636.3.40.1.5.1', // JUNIPER-VLAN-MIB
+        '1.3.6.1.4.1.6527.3.1.2.1.1.1', // TIMETRA-SYSTEM-MIB: processor
+        '1.3.6.1.4.1.6527.3.1.2.1.1.10', // TIMETRA-SYSTEM-MIB: memory
+        '1.3.6.1.4.1.6527.3.1.2.1.1.11',
+        '1.3.6.1.4.1.6527.3.1.2.2.1.8', // TIMETRA-CHASSIS-MIB: the hardware
+        '1.3.6.1.4.1.6527.3.1.2.2.4.2', // TIMETRA-PORT-MIB: ports and their transceivers
+        '1.3.6.1.4.1.6527.3.1.2.2.4.31', // TIMETRA-PORT-MIB: transceivers' readings
+        '1.3.6.1.4.1.6527.3.1.2.2.4.66', // TIMETRA-PORT-MIB: the same, by lane
+        '1.3.6.1.4.1.6527.3.1.2.4.2.2', // TIMETRA-SERV-MIB: services
+        '1.3.6.1.4.1.6527.3.1.2.4.2.4', // TIMETRA-SERV-MIB: MAC addresses
+        '1.3.6.1.4.1.6527.3.1.2.4.3.2', // TIMETRA-SAP-MIB: their ports
+        '1.3.6.1.4.1.6527.3.1.2.59.4.1', // TIMETRA-LLDP-MIB: neighbours, but not their addresses
+        '1.3.6.1.4.1.2011.5.25.31.1.1', // HUAWEI-ENTITY-EXTENT-MIB: the hardware and transceivers
+        '1.3.6.1.4.1.2011.5.25.42.1.1', // HUAWEI-L2IF-MIB: the VLANs of ports
+        '1.3.6.1.4.1.2011.5.25.42.2.1.3', // HUAWEI-L2MAM-MIB: MAC addresses
+        '1.3.6.1.4.1.2011.5.25.42.3.1.1', // HUAWEI-L2VLAN-MIB
+        '1.3.6.1.4.1.2636.3.48.1.3.1', // JUNIPER-L2ALD-MIB
+        '1.3.6.1.2.1.131.1.1',      // ENTITY-STATE-MIB
+        '1.3.6.1.2.1.25.2.3',       // HOST-RESOURCES-MIB: memory
+        '1.3.6.1.2.1.25.3.3',       // HOST-RESOURCES-MIB: processors
+        '1.3.6.1.4.1.9.9.13.1',     // CISCO-ENVMON-MIB
+        '1.3.6.1.4.1.9.9.48.1.1',   // CISCO-MEMORY-POOL-MIB
+        '1.3.6.1.4.1.9.9.109.1.1.1', // CISCO-PROCESS-MIB
+        '1.3.6.1.4.1.9.9.117.1.1.2', // CISCO-ENTITY-FRU-CONTROL-MIB: power supplies
+        '1.3.6.1.4.1.9.9.117.1.4.1', // CISCO-ENTITY-FRU-CONTROL-MIB: fans
+        '1.3.6.1.4.1.9.9.221.1.1',  // CISCO-ENHANCED-MEMPOOL-MIB
+        '1.3.6.1.4.1.1916.1.1.1.7', // EXTREME-SYSTEM-MIB: whether it is too hot
+        '1.3.6.1.4.1.1916.1.1.1.8', // EXTREME-SYSTEM-MIB: temperature
+        '1.3.6.1.4.1.1916.1.1.1.9', // EXTREME-SYSTEM-MIB: fans
+        '1.3.6.1.4.1.1916.1.1.1.27', // EXTREME-SYSTEM-MIB: power supplies
+        '1.3.6.1.4.1.1916.1.32.1.2', // EXTREME-SOFTWARE-MONITOR-MIB: processors
+        '1.3.6.1.4.1.1916.1.32.1.4',
+        '1.3.6.1.4.1.1916.1.32.2.2', // EXTREME-SOFTWARE-MONITOR-MIB: memory
     ];
 
     /** Text about the hardware, which is the vendor's. Serial numbers, asset tags, etc. are in other columns. */
@@ -56,9 +125,71 @@ final class Anonymiser
         '1.3.6.1.2.1.99.1.1.1.6',        // entPhySensorUnitsDisplay
         '1.3.6.1.4.1.2636.3.1.2',        // jnxBoxDescr
         '1.3.6.1.4.1.2636.3.1.8.1.6',    // jnxContentsDescr
+        '1.3.6.1.4.1.2636.3.1.13.1.5',   // jnxOperatingDescr
+        '1.3.6.1.4.1.9.9.13.1.3.1.2',    // ciscoEnvMonTemperatureStatusDescr
+        '1.3.6.1.4.1.9.9.13.1.4.1.2',    // ciscoEnvMonFanStatusDescr
+        '1.3.6.1.4.1.9.9.13.1.5.1.2',    // ciscoEnvMonSupplyStatusDescr
+        '1.3.6.1.4.1.9.9.48.1.1.1.2',    // ciscoMemoryPoolName
+        '1.3.6.1.4.1.9.9.221.1.1.1.1.3', // cempMemPoolName
+        '1.3.6.1.4.1.9.9.23.1.2.1.1.5',  // cdpCacheVersion
+        '1.3.6.1.4.1.9.9.23.1.2.1.1.8',  // cdpCachePlatform
+        '1.3.6.1.4.1.6527.3.1.2.2.1.8.1.8',  // tmnxHwName
+        '1.3.6.1.4.1.6527.3.1.2.2.4.2.1.29', // tmnxPortTransceiverModelNumber
+        '1.3.6.1.4.1.2011.5.25.31.1.1.3.1.24', // hwEntityOpticalVenderName
+        '1.3.6.1.4.1.2011.5.25.31.1.1.3.1.25', // hwEntityOpticalVenderPn
         '1.3.6.1.4.1.1916.1.4.13.1.1.1', // extremePortMauType
         '1.3.6.1.4.1.1916.1.4.13.1.1.2', // extremePortMauVendorName
     ];
+
+    /** The names of VLANs, and of neighbours' interfaces. Any words which are not usual in the name of an interface are replaced. */
+    private const array NAMES = [
+        '1.0.8802.1.1.2.1.3.7.1.4',         // lldpLocPortDesc
+        '1.0.8802.1.1.2.1.4.1.1.8',         // lldpRemPortDesc
+        '1.3.6.1.4.1.6527.3.1.2.59.4.1.1.8', // tmnxLldpRemPortDesc
+        '1.3.6.1.4.1.6527.3.1.2.4.2.2.1.29', // svcName
+        '1.3.6.1.4.1.2011.5.25.42.3.1.1.1.1.2', // hwL2VlanDescr
+        '1.3.6.1.4.1.2011.5.25.42.3.1.1.1.1.17', // hwL2VlanName
+        '1.3.6.1.4.1.9.9.23.1.2.1.1.7',     // cdpCacheDevicePort
+        '1.3.6.1.4.1.9.9.46.1.3.1.1.4',     // vtpVlanName
+        '1.3.6.1.2.1.17.7.1.4.3.1.1',       // dot1qVlanStaticName
+        '1.3.6.1.4.1.1916.1.2.1.2.1.2',     // extremeVlanIfDescr
+        '1.3.6.1.4.1.2636.3.40.1.5.1.5.1.2', // jnxExVlanName
+        '1.3.6.1.4.1.2636.3.48.1.3.1.1.2',  // jnxL2aldVlanName
+    ];
+
+    /** These can be a MAC address, a name, etc. */
+    private const array IDS = [
+        '1.0.8802.1.1.2.1.3.7.1.3',         // lldpLocPortId
+        '1.0.8802.1.1.2.1.4.1.1.5',         // lldpRemChassisId
+        '1.0.8802.1.1.2.1.4.1.1.7',         // lldpRemPortId
+        '1.3.6.1.4.1.6527.3.1.2.59.4.1.1.5', // tmnxLldpRemChassisId
+        '1.3.6.1.4.1.6527.3.1.2.59.4.1.1.7', // tmnxLldpRemPortId
+    ];
+
+    /** The names of neighbours */
+    private const array DEVICES = [
+        '1.0.8802.1.1.2.1.4.1.1.9',         // lldpRemSysName
+        '1.3.6.1.4.1.6527.3.1.2.59.4.1.1.9', // tmnxLldpRemSysName
+        '1.3.6.1.4.1.9.9.23.1.2.1.1.6',     // cdpCacheDeviceId
+        '1.3.6.1.4.1.9.9.23.1.2.1.1.17',    // cdpCacheSysName
+    ];
+
+    /** Two bytes of priority followed by a MAC address */
+    private const array BRIDGE_IDS = [
+        '1.3.6.1.2.1.17.2.5',               // dot1dStpDesignatedRoot
+        '1.3.6.1.2.1.17.2.15.1.6',          // dot1dStpPortDesignatedRoot
+        '1.3.6.1.2.1.17.2.15.1.8',          // dot1dStpPortDesignatedBridge
+        '1.3.6.1.4.1.9.9.82.1.14.5.1.5',    // stpxSMSTInstanceCISTRegionalRoot
+    ];
+
+    /** Tables with a MAC address in their index, and how many numbers are after it */
+    private const array MAC_INDEXES = ['1.3.6.1.2.1.17.4.3.1' => 0, '1.3.6.1.2.1.17.7.1.2.2.1' => 0, '1.3.6.1.4.1.1916.1.16.4.1' => 1, '1.3.6.1.4.1.6527.3.1.2.4.2.4.1' => 0, self::HUAWEI_MACS => 3];
+
+    /** After the address in the index are the VLAN and the name of any virtual switch, which is usually 0 */
+    private const string HUAWEI_MACS = '1.3.6.1.4.1.2011.5.25.42.2.1.3.1';
+
+    /** hrStorageDescr, which also has the names of file systems */
+    private const string STORAGE = '1.3.6.1.2.1.25.2.3.1.3';
 
     private const string NAME = 'device01';
 
@@ -88,6 +219,9 @@ final class Anonymiser
 
     /** @var array<string, string> Fake words by real one */
     private array $words = [];
+
+    /** @var array<string, string> Fake names of neighbours by real one */
+    private array $neighbours = [];
 
     /** @var array<string, true> Text for a person to check */
     public private(set) array $text = [];
@@ -119,6 +253,10 @@ final class Anonymiser
             if (!self::isIn($oid, self::SUBTREES)) {
                 continue;
             }
+            // those of a virtual switch have its name in the OID
+            if (self::isIn($oid, [self::HUAWEI_MACS]) && !str_ends_with($oid, '.1.48')) {
+                continue;
+            }
 
             $text = $value->type === ValueType::OctetString ? (string) $value->raw : null;
 
@@ -130,6 +268,17 @@ final class Anonymiser
                 self::isIn($oid, [IfEntry::COLUMNS['alias']]) => 'Description of ' . substr($oid, strlen(IfEntry::COLUMNS['alias']) + 1),
                 self::isIn($oid, self::macColumns()) => $this->mac($text),
                 self::isIn($oid, self::binaryColumns()) => $text,
+                self::isIn($oid, self::BRIDGE_IDS) => strlen($text) === 8 ? substr($text, 0, 2) . $this->mac(substr($text, 2)) : null,
+                self::isIn($oid, self::DEVICES) => $this->neighbour($text),
+                self::isIn($oid, self::NAMES) => $this->text($this->interfaceName($text, $known), $names),
+                self::isIn($oid, self::IDS) => match (true) {
+                    preg_match('/^[\x20-\x7E]+$/', $text) === 1 => $this->text($this->interfaceName($text, $known), $names),
+                    default => $this->mac($text),
+                },
+                self::isIn($oid, [self::STORAGE]) => preg_match('/^(ram|(physical|virtual|cached|shared|available|swap) (memory|space)|memory buffers)\b/i', $text) === 1
+                    ? $text
+                    : null,
+                self::isIn($oid, self::numberColumns()) => preg_match('/^[-+\d., ]+$/', $text) === 1 ? $text : null,
                 $oid === $description, self::isIn($oid, self::HARDWARE_TEXT) => $this->text($text, $names),
                 self::isIn($oid, [IfEntry::COLUMNS['descr'], IfEntry::COLUMNS['name']]) => $this->text(
                     $this->interfaceName($text, $known),
@@ -139,7 +288,7 @@ final class Anonymiser
             };
 
             if ($new !== null) {
-                $safe[$oid] = new Value($value->type, $new);
+                $safe[$this->index($oid)] = new Value($value->type, $new);
             }
         }
 
@@ -241,6 +390,27 @@ final class Anonymiser
         return trim($mac, "\0") === '' ? $mac : $this->macs[$mac] ??= "\x02\x00\x00" . substr(pack('N', count($this->macs) + 1), 1);
     }
 
+    /** An OID, with any MAC address in it replaced */
+    private function index(string $oid): string
+    {
+        $after = array_find(self::MAC_INDEXES, fn (int $_, string $table) => self::isIn($oid, [$table]));
+        if ($after === null) {
+            return $oid;
+        }
+
+        $ids = explode('.', $oid);
+        $mac = (string) $this->mac(implode('', array_map(fn (string $id) => chr((int) $id), array_slice($ids, -6 - $after, 6))));
+        array_splice($ids, -6 - $after, 6, array_map(ord(...), str_split($mac)));
+
+        return implode('.', $ids);
+    }
+
+    /** The same neighbour still has the same name, with or without its domain */
+    private function neighbour(string $name): string
+    {
+        return $this->neighbours[Neighbour::key($name)] ??= 'neighbour' . count($this->neighbours) + 1;
+    }
+
     private static function instance(string $oid): string
     {
         return "$oid.0";
@@ -257,11 +427,13 @@ final class Anonymiser
     /** @return list<string> */
     private static function trafficColumns(): array
     {
-        return array_values(array_filter(
+        $columns = array_filter(
             IfEntry::COLUMNS,
             fn (string $name) => preg_match('/^(in|out|hcIn|hcOut)[A-Z]/', $name) === 1,
             ARRAY_FILTER_USE_KEY,
-        ));
+        );
+
+        return [...array_values($columns), ExtremePortCongestionStatsEntry::COLUMNS['pkts']];
     }
 
     /** @return list<string> */
@@ -275,7 +447,23 @@ final class Anonymiser
             Dot3adAggPortEntry::COLUMNS['actorSystemID'],
             Dot3adAggPortEntry::COLUMNS['partnerAdminSystemID'],
             Dot3adAggPortEntry::COLUMNS['partnerOperSystemID'],
+            BridgeMib::OBJECTS['dot1dBaseBridgeAddress'],
+            Dot1dTpFdbEntry::COLUMNS['address'],
+            ExtremeFdbMacExosFdbEntry::COLUMNS['macAddress'],
+            TlsFdbInfoEntry::COLUMNS['macAddr'],
         ];
+    }
+
+    /** @return list<string> Those which are numbers as text, or lists of them */
+    private static function numberColumns(): array
+    {
+        return array_values([
+            ...ExtremeCpuMonitorSystemEntry::COLUMNS,
+            ...ExtremeMemoryMonitorSystemEntry::COLUMNS,
+            HwOpticalModuleInfoEntry::COLUMNS['opticalLaneBiasCurrent'],
+            HwOpticalModuleInfoEntry::COLUMNS['opticalLaneRxPower'],
+            HwOpticalModuleInfoEntry::COLUMNS['opticalLaneTxPower'],
+        ]);
     }
 
     /** @return list<string> */
@@ -297,6 +485,30 @@ final class Anonymiser
             JnxDomCurrentLaneEntry::COLUMNS['currentLaneAlarms'],
             JnxDomCurrentLaneEntry::COLUMNS['laneLastAlarms'],
             JnxDomCurrentLaneEntry::COLUMNS['currentLaneWarnings'],
+            TmnxLldpRemEntry::COLUMNS['sysCapSupported'],
+            TmnxLldpRemEntry::COLUMNS['sysCapEnabled'],
+            HwL2IfTrunkPortEntry::COLUMNS['allowPassVlanListLow'],
+            HwL2IfTrunkPortEntry::COLUMNS['allowPassVlanListHigh'],
+            HwL2IfHybridPortEntry::COLUMNS['taggedVlanListLow'],
+            HwL2IfHybridPortEntry::COLUMNS['taggedVlanListHigh'],
+            HwL2IfHybridPortEntry::COLUMNS['unTaggedVlanListLow'],
+            HwL2IfHybridPortEntry::COLUMNS['unTaggedVlanListHigh'],
+            LldpRemEntry::COLUMNS['sysCapSupported'],
+            LldpRemEntry::COLUMNS['sysCapEnabled'],
+            CdpCacheEntry::COLUMNS['capabilities'],
+            Dot1dStpPortEntry::COLUMNS['portDesignatedPort'],
+            Dot1qVlanCurrentEntry::COLUMNS['currentEgressPorts'],
+            Dot1qVlanCurrentEntry::COLUMNS['currentUntaggedPorts'],
+            Dot1qVlanStaticEntry::COLUMNS['staticEgressPorts'],
+            Dot1qVlanStaticEntry::COLUMNS['staticUntaggedPorts'],
+            ExtremeVlanOpaqueEntry::COLUMNS['taggedPorts'],
+            ExtremeVlanOpaqueEntry::COLUMNS['untaggedPorts'],
+            StpxSMSTInstanceEntry::COLUMNS['vlansMapped1k2k'],
+            StpxSMSTInstanceEntry::COLUMNS['vlansMapped3k4k'],
+            VlanTrunkPortEntry::COLUMNS['vlanTrunkPortVlansEnabled'],
+            VlanTrunkPortEntry::COLUMNS['vlanTrunkPortVlansEnabled2k'],
+            VlanTrunkPortEntry::COLUMNS['vlanTrunkPortVlansEnabled3k'],
+            VlanTrunkPortEntry::COLUMNS['vlanTrunkPortVlansEnabled4k'],
         ];
     }
 }

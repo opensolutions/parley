@@ -79,6 +79,13 @@ final class PlatformTest extends TestCase
         yield ['Brocade Communications Systems, Inc. Stacking System ICX7450-48, IronWare Version 08.0.30dT213 Compiled on Nov  3 2015 at 22:16:04 labeled as SPR08030d', 'Brocade', 'ICX7450-48', 'IronWare', '08.0.30dT213', '2015-11-03 22:16:04'];
         yield ['Brocade NetIron CES, IronWare Version V5.2.0cT183 Compiled on Oct 28 2011 at 02:58:44 labeled as V5.2.00c', 'Brocade', 'NetIron CES', 'IronWare', 'V5.2.0cT183', '2011-10-28 02:58:44'];
         yield ['Brocade MLXe (System Mode: MLX), IronWare Version V5.7.0dT163 Compiled on Sep 23 2015 at 09:35:50 labeled as V5.7.00db', 'Brocade', 'MLXe', 'IronWare', 'V5.7.0dT163', '2015-09-23 09:35:50'];
+        yield ['Cisco NX-OS(tm) Nexus9000 C9999-X1, Software (NXOS 64-bit), Version 10.1(1), RELEASE SOFTWARE Copyright (c) 2002-2022 by Cisco Systems, Inc. Compiled 1/2/2022 3:00:00', 'Cisco Systems', 'C9999-X1', 'NX-OS', '10.1(1)', '2022-01-02 03:00:00'];
+        yield ['Cisco NX-OS n6000, Software (n6000-uk9), Version 7.1(1)N1(1), RELEASE SOFTWARE', 'Cisco Systems', 'n6000', 'NX-OS', '7.1(1)N1(1)'];
+        yield ['Brocade VDX9999 Switch (AAA1 BBB2), BR-VDX9999, Network Operating System Software Version 6.0.1.', 'Brocade', 'BR-VDX9999', 'NOS', '6.0.1'];
+        yield ['Brocade-1, BR-VDX9999-24, Network Operating System Software Version 4.1.1a.', 'Brocade', 'BR-VDX9999-24', 'NOS', '4.1.1a'];
+        yield ["Dell EMC Networking OS\nOperating System Version: 2.0\r\nApplication Software Version: 9.10(1.1)\r\nSeries: S9999-ON\r\nCopyright (c) 1999-2018 by Dell Inc.", 'Dell', 'S9999-ON', 'FTOS', '9.10(1.1)'];
+        yield ['HP J9999A 9999-24G Switch, revision ZZ.16.02.0012, ROM ZZ.15.13 (/ws/build)', 'Hewlett-Packard', 'J9999A 9999-24G', 'ProCurve', 'ZZ.16.02.0012'];
+        yield ['Allied Telesis router/switch, Software (AlliedWare Plus) Version 5.4.1-2.1', 'Allied Telesis', null, 'AW+', '5.4.1-2.1'];
         yield ['Brocade VDX Switch, BR-VDX6720-24, Network Operating System Software Version 4.1.3b.', 'Brocade', 'BR-VDX6720-24', 'NOS', '4.1.3b'];
         yield ['Foundry Networks, Inc. BigIron RX, IronWare Version V2.7.2aT143 Compiled on Sep 29 2009 at 17:15:24 labeled as V2.7.02a', 'Foundry Networks', 'BigIron RX', 'IronWare', 'V2.7.2aT143', '2009-09-29 17:15:24'];
 

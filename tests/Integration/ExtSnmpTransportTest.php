@@ -11,9 +11,11 @@ use OpenSolutions\Snmp\Exception\SnmpException;
 use OpenSolutions\Snmp\Exception\TimeoutException;
 use OpenSolutions\Snmp\Mib\IANAifTypeMib\IANAifType;
 use OpenSolutions\Snmp\Mib\IfMib\IfOperStatus;
+use OpenSolutions\Snmp\Mib\Snmpv2Mib;
 use OpenSolutions\Snmp\Security\Auth;
 use OpenSolutions\Snmp\Security\Priv;
 use OpenSolutions\Snmp\Transport\ReplayTransport;
+use OpenSolutions\Snmp\Transport\VlanTransport;
 use OpenSolutions\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
@@ -91,6 +93,103 @@ final class ExtSnmpTransportTest extends TestCase
         // net-snmp's enterprise number is 8072, and the first bit is always set
         self::assertSame('Linux', $client->device()->platform->os);
         self::assertStringStartsWith('80001f88', (string) $engine->id);
+    }
+
+    /**
+     * Both with a community and with a context
+     *
+     * @param \Closure(): Client $client
+     */
+    #[TestWith(['v2c'])]
+    #[TestWith(['v3 authPriv'])]
+    public function testVlans(string $client): void
+    {
+        $client = [...self::clients()][$client][0]();
+        self::assertInstanceOf(VlanTransport::class, $client->transport);
+        $vlan = $client->transport->forVlan(10);
+
+        $sysName = Snmpv2Mib::OBJECTS['sysName'] . '.0';
+        self::assertSame([], $vlan->get([$sysName]), 'That VLAN does not have this');
+        self::assertSame('lo', new Client($vlan)->mibs()->ifMib()->ifEntry(1)->descr);
+        self::assertSame(gethostname(), $client->transport->get([$sysName])[$sysName]->raw, 'The original is as it was');
+    }
+
+    public function testCredentialsAreNotInDumps(): void
+    {
+        foreach (self::clients() as $name => [$client]) {
+            self::assertStringNotContainsString($name === 'v3 authPriv' ? self::PRIV : 'public', print_r($client(), true));
+            self::assertStringNotContainsString(self::AUTH, print_r($client(), true));
+        }
+    }
+
+    public function testSet(): void
+    {
+        $client = Client::v2c(self::HOST, 'private');
+        [$name, $services] = [Snmpv2Mib::OBJECTS['sysName'] . '.0', Snmpv2Mib::OBJECTS['sysServices'] . '.0'];
+        $get = fn () => $client->mibs()->snmpv2Mib()->sysName();
+        $original = (string) $get();
+
+        try {
+            $client->set([$name => "caf\u{E9}\nswitch"]);
+            self::assertSame("caf\u{E9}\nswitch", $get());
+
+            try {
+                $client->set([$name => 'not this', $services => 1]);
+                self::fail('This is read only');
+            } catch (SnmpException) {
+                self::assertSame("caf\u{E9}\nswitch", $get(), 'Neither of these was set');
+            }
+        } finally {
+            $client->set([$name => $original]);
+        }
+        self::assertSame($original, $get());
+    }
+
+    #[TestWith(['v1', 'public'])]
+    #[TestWith(['v1', 'private'])]
+    #[TestWith(['v2c', 'public'])]
+    #[TestWith(['v2c', 'private'])]
+    public function testSetFails(string $version, string $community): void
+    {
+        $client = $version === 'v1' ? Client::v1(self::HOST, $community) : Client::v2c(self::HOST, $community);
+
+        // with one community nothing can be set, and with the other there is no such object
+        $this->expectException(SnmpException::class);
+        $client->set([$community === 'public' ? Snmpv2Mib::OBJECTS['sysName'] . '.0' : '1.3.6.1.2.1.99.9.0' => 'x']);
+    }
+
+    public function testSetWithTooMany(): void
+    {
+        $values = [];
+        for ($i = 1; $i <= 21; $i++) {
+            $values["1.3.6.1.2.1.99.$i"] = $i;
+        }
+
+        $this->expectException(\InvalidArgumentException::class);
+        Client::v2c(self::HOST, 'private')->set($values);
+    }
+
+    /**
+     * Linux itself is an independent check
+     */
+    public function testAddressesAndHealth(): void
+    {
+        $device = Client::v2c(self::HOST, 'public')->device();
+
+        self::assertContains('127.0.0.1/8', array_map(strval(...), $device->interface('lo')->ipAddresses));
+        exec('ip -o address show scope global', $lines);
+        self::assertNotSame([], $lines);
+        foreach ($lines as $line) {
+            [, $interface, , $address] = preg_split('/\s+/', $line);
+            self::assertContains($address, array_map(strval(...), $device->interface($interface)->ipAddresses));
+        }
+
+        preg_match_all('/^(MemTotal|MemAvailable):\s+(\d+) kB/m', (string) file_get_contents('/proc/meminfo'), $m);
+        [$total, $available] = array_map(fn (string $kb) => (int) $kb * 1024, $m[2]);
+        self::assertCount(1, $device->health->memory);
+        self::assertSame($total, $device->health->memory[0]->total);
+        self::assertEqualsWithDelta($total - $available, $device->health->memory[0]->used, $total * 0.1);
+        self::assertCount((int) shell_exec('nproc'), $device->health->processors);
     }
 
     /**

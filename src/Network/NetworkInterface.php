@@ -28,6 +28,12 @@ abstract class NetworkInterface
     /** To check for a LAG use isLag() as, on some devices (Extreme), a LAG is also a physical port and that is its kind */
     abstract public InterfaceKind $kind { get; }
 
+    /**
+     * IANA's number for the type that the device gives it. For example, 6 is Ethernet and 161 is a LAG. Vendors do not agree
+     * on these, so use the kind unless you need to match the numbers themselves.
+     */
+    abstract public ?int $type { get; }
+
     abstract public ?AdminStatus $adminStatus { get; }
 
     abstract public ?OperStatus $operStatus { get; }
@@ -62,13 +68,14 @@ abstract class NetworkInterface
 
     abstract public int|string|null $outBroadcastPackets { get; }
 
-    abstract public ?int $inErrors { get; }
+    abstract public int|string|null $inErrors { get; }
 
-    abstract public ?int $outErrors { get; }
+    abstract public int|string|null $outErrors { get; }
 
-    abstract public ?int $inDiscards { get; }
+    abstract public int|string|null $inDiscards { get; }
 
-    abstract public ?int $outDiscards { get; }
+    /** On Extreme, those dropped due to congestion */
+    abstract public int|string|null $outDiscards { get; }
 
     /** The type of port or transceiver, if the device says */
     abstract public ?Media $media { get; }
@@ -109,6 +116,45 @@ abstract class NetworkInterface
     /** By ifIndex */
     public InterfaceCollection $subinterfaces {
         get => $this->device->collect(array_keys($this->source->parents(), $this->ifIndex, true));
+    }
+
+    /**
+     * What it is connected to, using LLDP and CDP. There can be a number of these if there is something in between which does not
+     * support either.
+     *
+     * @var list<Neighbour>
+     */
+    public array $neighbours {
+        get => $this->source->neighbours()[$this->ifIndex] ?? [];
+    }
+
+    /**
+     * The MAC addresses that the device has learned here. If this is in a LAG, these are those of the LAG as that is what learns
+     * them. This gets those of all interfaces: if you just need one VLAN then use Device::macTableFor().
+     *
+     * @var list<MacTableEntry>
+     */
+    public array $macTable {
+        get {
+            $where = $this->lag ?? $this;
+
+            return array_values(array_filter($this->source->macTable($this->device), fn (MacTableEntry $entry) => $entry->interface === $where));
+        }
+    }
+
+    /** @var list<IpAddress> Both IPv4 and IPv6 */
+    public array $ipAddresses {
+        get => $this->source->ipAddresses()[$this->ifIndex] ?? [];
+    }
+
+    /** The VLAN of an access port, or the native VLAN of a trunk port */
+    public ?Vlan $untaggedVlan {
+        get => array_find($this->source->vlans($this->device), fn (Vlan $vlan) => $vlan->isUntagged($this->ifIndex));
+    }
+
+    /** @var array<int, Vlan> By VLAN ID */
+    public array $taggedVlans {
+        get => array_filter($this->source->vlans($this->device), fn (Vlan $vlan) => $vlan->isTagged($this->ifIndex));
     }
 
     /** @internal Use Device::interface() or $interfaces */

@@ -40,6 +40,15 @@ final class SnmpInterface extends NetworkInterface
         get => $this->discoverer->kind($this->mib);
     }
 
+    public ?int $type {
+        // not from the enum, as that does not have those which are newer than our copy of the MIB
+        get {
+            $type = $this->mib->raw('type');
+
+            return $type === null ? null : (int) $type;
+        }
+    }
+
     public ?AdminStatus $adminStatus {
         get => AdminStatus::tryFrom($this->mib->adminStatus->name ?? '');
     }
@@ -108,8 +117,8 @@ final class SnmpInterface extends NetworkInterface
         get => $this->mib->inDiscards;
     }
 
-    public ?int $outDiscards {
-        get => $this->mib->outDiscards;
+    public int|string|null $outDiscards {
+        get => $this->discoverer->outDiscards($this->mib);
     }
 
     public ?Media $media {

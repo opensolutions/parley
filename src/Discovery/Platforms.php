@@ -70,9 +70,9 @@ final class Platforms
         ['Cisco Systems', 'IOS', '/^Cisco IOS Software, (?<family>.+?) Software \(.+?\), Version (?<version>[^\s,]+)(?:.*? Compiled \w+ (?<date>\S+ \S+))?/'],
         ['Cisco Systems', 'IOS', '/^Cisco Internetwork Operating System Software IOS \(tm\) (?<family>\S+) Software \(.+?\), Version (?<version>[^\s,]+)(?:.*? Compiled \w+ (?<date>\S+ \S+))?/'],
         ['Cisco Systems', 'IOS XR', '/^Cisco IOS XR Software \((?:Cisco )?(?<family>[^)]+)\), Version (?<version>[^\s,\[]+)/'],
-        ['Cisco Systems', 'NX-OS', '/^Cisco NX-OS\(tm\) (?:(?<family>n\d\w*)|\S+), Software \(.+?\), Version (?<version>[^\s,]+)(?:.*? Compiled (?<date>\S+ \S+))?/'],
+        ['Cisco Systems', 'NX-OS', '/^Cisco NX-OS(?:\(tm\))? (?:Nexus\d* (?<model>\S+)|(?<family>n\d\w*)|\S+), Software \(.+?\), Version (?<version>[^\s,]+)(?:.*? Compiled (?<date>\S+ \S+))?/'],
 
-        ['Brocade', 'NOS', '/^Brocade VDX Switch, (?<model>[^,]+), Network Operating System Software Version (?<version>\S+?)\.?$/'],
+        ['Brocade', 'NOS', '/^Brocade\b.*?, (?<model>BR-[^,]+), Network Operating System Software Version (?<version>\S+?)\.?$/'],
         [null, 'IronWare', '/^(?<vendor>Brocade|Foundry Networks)(?: Communications? Systems)?(?:, Inc\.)? (?:Stacking System )?(?<model>[^,(]+?)(?: \(.+?\))?, IronWare Version (?<version>\S+)(?: Compiled on (?<date>.+?) labeled)?/'],
 
         // the version of VRP is little use, as what people upgrade is the release: V200R019C10SPC800
@@ -80,10 +80,11 @@ final class Platforms
         ['Huawei', 'VRP', '/^Huawei Versatile Routing Platform Software.*?Version \S+ \((?<family>\S+) (?<version>V\w+)\)(?:.*Ltd\.? (?:HUAWEI ?)?(?<model>\S+))?/i'],
         ['Huawei', null, '/^Huawei /i'],
 
-        ['Dell', 'FTOS', '/^Dell (?:Force10|Networking) OS .*Application Software Version: (?<version>\S+) Series: (?<model>\S+)(?:.* Build Time: \w+ (?<date>.+))?/'],
+        ['Dell', 'FTOS', '/^(?:Dell (?:EMC )?(?:Force10|Networking) OS|Force10 Networks) .*Application Software Version: (?<version>\S+) Series: (?<model>\S+)(?:.* Build Time: \w+ (?<date>.+))?/'],
         ['FiberStore', 'FSOS', '/^FSOS software, \S+ software \((?<model>[^)]+)\), Version (?<version>\S+)(?:.*? Compiled (?<date>.+))?/'],
-        ['Allied Telesis', 'AW+', '/^Allied Telesis router\/switch, AW\+ v(?<version>[\d.-]+)/'],
+        ['Allied Telesis', 'AW+', '/^Allied Telesis router\/switch, (?:AW\+ v|Software \(AlliedWare Plus\) Version )(?<version>[\d.-]+)/'],
         ['Alcatel-Lucent', 'AOS', '/^Alcatel-Lucent (?:(?<model>OS[^\s\/]+)\S* )?(?<version>\d\S+) \w+, (?<date>\w+ \d+, \d+)/'],
+        ['Hewlett-Packard', 'ProCurve', '/^(?:HPE?|Aruba) (?<model>J\w+ [^,]+?)(?: Switch)?, revision (?<version>[A-Z]+\.[^\s,]+)/'],
         ['Hewlett-Packard', 'ProCurve', '/^ProCurve (?<model>\w+ Switch [^\s,]+).*?, revision (?<version>[^\s,]+)/'],
         ['H3C', 'Comware', '/^H3C Comware software\. H3C (?<model>\S+) Product Version (?<version>\S+?)\.? /i'],
         ['H3C', 'Comware', '/^H3C Comware Platform Software, Software Version (?<version>.+?) H3C (?<model>\S+) Copyright/'],
@@ -121,12 +122,12 @@ final class Platforms
         '2636.' => ['description' => '1.3.6.1.4.1.2636.3.1.2', 'serial' => '1.3.6.1.4.1.2636.3.1.3'],
     ];
 
-    public static function find(Client $client, string $description, string $objectId): Platform
+    public static function find(Client $client, Hardware $hardware, string $description, string $objectId): Platform
     {
         $objectId = str_starts_with($objectId, self::ENTERPRISES) ? substr($objectId, strlen(self::ENTERPRISES)) : '';
         $said = self::fromDescription($description);
         [$vendor, $os] = self::startOf(self::VENDORS, $objectId) ?? [null, null];
-        $chassis = self::chassis($client);
+        $chassis = self::chassis($client, $hardware);
 
         $vendor = $said['vendor'] ?? $vendor ?? Hardware::text($chassis?->mfgName);
         $model = $said['model'] ?? self::MODELS[$objectId] ?? self::model($vendor, $chassis?->descr, $chassis?->modelName);
@@ -178,11 +179,11 @@ final class Platforms
     /**
      * The first chassis, or whatever the first part is if nothing says that it is a chassis
      */
-    private static function chassis(Client $client): ?EntPhysicalEntry
+    private static function chassis(Client $client, Hardware $hardware): ?EntPhysicalEntry
     {
         $mib = $client->mibs()->entityMib();
         $first = null;
-        foreach ($mib->entPhysicalTable() as $index => $part) {
+        foreach ($hardware->parts as $index => $part) {
             $first ??= $index;
             if ($part->class?->name === 'chassis') {
                 $first = $index;

@@ -6,6 +6,7 @@ namespace OpenSolutions\Snmp\Tests\Unit\Mib;
 
 use OpenSolutions\Snmp\Exception\TimeoutException;
 use OpenSolutions\Snmp\Mib\IfMib;
+use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
 use OpenSolutions\Snmp\Transport\ReplayTransport;
 use OpenSolutions\Snmp\Transport\Transport;
 use OpenSolutions\Snmp\Value;
@@ -71,6 +72,21 @@ final class TableTest extends TestCase
         self::assertSame(['walk ' . self::IF_INDEX, 'walk 1.3.6.1.2.1.2.2.1.2'], $transport->queries);
     }
 
+    /**
+     * A device can leave out any column. The next table's OID starts with the same digits.
+     */
+    public function testRowsWithoutTheirFirstColumns(): void
+    {
+        $name = IfEntry::COLUMNS['mtu'];
+        $table = new IfMib(new ReplayTransport([
+            "$name.10" => new Value(ValueType::Integer, 1500),
+            "$name.9" => new Value(ValueType::Integer, 9000),
+        ]))->ifTable();
+
+        self::assertSame([9 => 9000, 10 => 1500], array_map(fn (IfEntry $if) => $if->mtu, iterator_to_array($table)));
+        self::assertCount(2, $table);
+    }
+
     public function testAFailedRequestIsNotRememberedAsAnEmptyColumn(): void
     {
         $transport = new class implements Transport {
@@ -89,6 +105,10 @@ final class TableTest extends TestCase
                 }
 
                 return ["$oid.1" => new Value(ValueType::Integer, 1)];
+            }
+
+            public function set(array $values): void
+            {
             }
         };
 

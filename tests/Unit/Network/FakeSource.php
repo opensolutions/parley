@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace OpenSolutions\Snmp\Tests\Unit\Network;
 
 use OpenSolutions\Snmp\Network\AdminStatus;
+use OpenSolutions\Snmp\Network\Bgp;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Network\DeviceSource;
+use OpenSolutions\Snmp\Network\Health;
 use OpenSolutions\Snmp\Network\InterfaceKind;
 use OpenSolutions\Snmp\Network\Media;
+use OpenSolutions\Snmp\Network\Neighbour;
 use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Network\OperStatus;
 use OpenSolutions\Snmp\Network\Platform;
+use OpenSolutions\Snmp\Network\SpanningTree;
 use OpenSolutions\Snmp\Network\System;
 use OpenSolutions\Snmp\Network\Transceiver;
+use OpenSolutions\Snmp\Network\Vlan;
 
 /**
  * A device which knows nothing of SNMP, as another protocol would provide
@@ -24,14 +29,20 @@ final readonly class FakeSource implements DeviceSource
      * @param array<string, int> $names ifIndex by name
      * @param array<int, int> $parents
      * @param array<int, list<int>> $lags
+     * @param array<int, list<Neighbour>> $neighbours
      */
-    public function __construct(private array $names, private array $parents = [], private array $lags = [])
-    {
+    public function __construct(
+        private array $names,
+        private array $parents = [],
+        private array $lags = [],
+        private array $neighbours = [],
+        private string $name = 'switch1',
+    ) {
     }
 
     public function system(): System
     {
-        return new System('switch1', 'A switch', 60, null, null);
+        return new System($this->name, 'A switch', 60, null, null);
     }
 
     public function platform(): Platform
@@ -68,6 +79,7 @@ final readonly class FakeSource implements DeviceSource
                 public int $ifIndex,
                 public ?string $name,
                 public InterfaceKind $kind,
+                public ?int $type = null,
                 public ?string $descr = null,
                 public ?string $alias = null,
                 public ?AdminStatus $adminStatus = AdminStatus::Up,
@@ -110,5 +122,50 @@ final readonly class FakeSource implements DeviceSource
     public function lags(): array
     {
         return $this->lags;
+    }
+
+    public function unattached(): array
+    {
+        return [];
+    }
+
+    public function neighbours(): array
+    {
+        return $this->neighbours;
+    }
+
+    public function vlans(Device $device): array
+    {
+        return [10 => new Vlan($device, 10, 'ten', [1], [2])];
+    }
+
+    public function macTable(Device $device, ?int $vlan = null): array
+    {
+        return [];
+    }
+
+    public function arpTable(Device $device): array
+    {
+        return [];
+    }
+
+    public function ipAddresses(): array
+    {
+        return [];
+    }
+
+    public function spanningTree(Device $device): ?SpanningTree
+    {
+        return null;
+    }
+
+    public function health(): Health
+    {
+        return new Health();
+    }
+
+    public function bgp(): ?Bgp
+    {
+        return null;
     }
 }

@@ -21,4 +21,11 @@ interface Transport
      * @return array<string, Value> Everything below the given OID, by OID
      */
     public function walk(string $oid): array;
+
+    /**
+     * Either all of these are set or none are
+     *
+     * @param array<string, Value> $values By OID, including the instance. For example: 1.3.6.1.2.1.1.6.0
+     */
+    public function set(array $values): void;
 }

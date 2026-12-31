@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace OpenSolutions\Snmp\Mib;
 
 use OpenSolutions\Snmp\Exception\NoSuchRowException;
+use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
 use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
 
 /**
@@ -43,5 +44,27 @@ final class ExtremePortMib extends Mib
     public function extremePortLoadshare2Entry(int $extremePortLoadshare2MasterIfIndex, int $extremePortLoadshare2SlaveIfIndex): ExtremePortLoadshare2Entry
     {
         return SingleRow::fetch($this->transport, ExtremePortLoadshare2Entry::class, [$extremePortLoadshare2MasterIfIndex, $extremePortLoadshare2SlaveIfIndex]);
+    }
+
+    /**
+     * extremePortCongestionStatsTable
+     *
+     * This table lists ports congestion information
+     *
+     * @return Table<ExtremePortCongestionStatsEntry>
+     */
+    public function extremePortCongestionStatsTable(): Table
+    {
+        return new Table($this->transport, ExtremePortCongestionStatsEntry::class);
+    }
+
+    /**
+     * One row of extremePortCongestionStatsTable()
+     *
+     * @throws NoSuchRowException
+     */
+    public function extremePortCongestionStatsEntry(int $ifIndex): ExtremePortCongestionStatsEntry
+    {
+        return SingleRow::fetch($this->transport, ExtremePortCongestionStatsEntry::class, [$ifIndex]);
     }
 }

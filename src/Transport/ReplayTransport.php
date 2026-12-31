@@ -15,15 +15,16 @@ use OpenSolutions\Snmp\ValueType;
  *
  * -m '' stops net-snmp from interpreting values with its own MIBs. -Ox records strings in hex so nothing is lost.
  */
-final class ReplayTransport implements Transport
+final class ReplayTransport implements VlanTransport
 {
     /** @var list<string> The queries made, for debugging */
     public private(set) array $queries = [];
 
     /**
      * @param array<string, Value> $values
+     * @param array<int, array<string, Value>> $vlans What the device has for each VLAN, if it is a Cisco
      */
-    public function __construct(private readonly array $values)
+    public function __construct(private readonly array $values, private readonly array $vlans = [])
     {
     }
 
@@ -61,6 +62,18 @@ final class ReplayTransport implements Transport
         $this->queries[] = "walk $oid";
 
         return array_filter($this->values, fn (string $o) => str_starts_with($o, "$oid."), ARRAY_FILTER_USE_KEY);
+    }
+
+    public function set(array $values): void
+    {
+        throw new SnmpException('A recording cannot be changed');
+    }
+
+    public function forVlan(int $vlan): self
+    {
+        $this->queries[] = "vlan $vlan";
+
+        return new self($this->vlans[$vlan] ?? []);
     }
 
     private static function parse(string $text): ?Value

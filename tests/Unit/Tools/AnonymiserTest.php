@@ -38,6 +38,7 @@ final class AnonymiserTest extends TestCase
             '1.2.840.10006.300.43.1.2.1.1.13.1' => new Value(ValueType::Integer, 100),
             '1.2.840.10006.300.43.1.2.1.1.21.1' => $string("\xBC"),
             '1.3.6.1.4.1.1916.1.4.1.1' => new Value(ValueType::Integer, 1),
+            '1.3.6.1.4.1.1916.1.4.14.1.1.1' => new Value(ValueType::Counter64, 123456789),
         ]);
 
         $text = Anonymiser::format($values);
@@ -53,6 +54,7 @@ final class AnonymiserTest extends TestCase
         self::assertNull($raw('1.3.6.1.4.1.1916.1.4.1.1'), 'Numbers are only kept from where we know that they are safe');
         self::assertSame('SecretOS on device01 (device01), 192.0.2.1, 02:00:00:00:00:00, S/N X', $raw('1.3.6.1.2.1.1.1.0'));
         self::assertSame('1.3.6.1.4.1.30065.1.1', $raw('1.3.6.1.2.1.1.2.0'));
+        self::assertSame(0, $raw('1.3.6.1.4.1.1916.1.4.14.1.1.1'), 'Counters are kept, but not their values');
         self::assertSame('Ethernet1', $raw('1.3.6.1.2.1.2.2.1.2.1'));
         self::assertSame('Description of 1', $raw('1.3.6.1.2.1.31.1.1.1.18.1'));
         self::assertSame('', $raw('1.3.6.1.2.1.31.1.1.1.18.2'), 'Still empty');
@@ -122,6 +124,64 @@ final class AnonymiserTest extends TestCase
         ]));
 
         self::assertSame($kept, array_map(fn (Value $value) => $value->raw, $values));
+    }
+
+    public function testNeighboursAndVlans(): void
+    {
+        $string = fn (string $value) => new Value(ValueType::OctetString, $value);
+        $lldp = '1.0.8802.1.1.2.1.4.1.1';
+        $anonymiser = new Anonymiser();
+        $values = array_map(fn (Value $value) => $value->raw, $anonymiser->anonymise([
+            "$lldp.5.0.1.1" => $string(self::MAC),
+            "$lldp.7.0.1.1" => $string('Ethernet1'),
+            "$lldp.8.0.1.1" => $string('SecretCustomer port 1'),
+            "$lldp.9.0.1.1" => $string('secret-sw.example.net'),
+            "$lldp.10.0.1.1" => $string('Linux secret-sw 6.1'),
+            "$lldp.12.0.1.1" => $string("\x28"),
+            '1.0.8802.1.1.2.1.4.2.1.3.0.1.1.1.4.10.1.2.3' => new Value(ValueType::Integer, 2),
+            '1.3.6.1.4.1.9.9.23.1.2.1.1.4.1.1' => $string("\x0A\x01\x02\x03"),
+            '1.3.6.1.4.1.9.9.23.1.2.1.1.6.1.1' => $string('SECRET-SW(SERIAL1)'),
+            '1.3.6.1.4.1.9.9.46.1.3.1.1.4.1.10' => $string('VLAN0010'),
+            '1.3.6.1.4.1.9.9.46.1.3.1.1.4.1.20' => $string('SecretCustomer'),
+            '1.3.6.1.2.1.17.1.1.0' => $string(self::MAC),
+            '1.3.6.1.2.1.17.2.5.0' => $string("\x80\0" . self::MAC),
+            '1.3.6.1.2.1.17.4.3.1.1.170.187.204.1.2.3' => $string("\xAA\xBB\xCC\x01\x02\x03"),
+            '1.3.6.1.2.1.17.7.1.2.2.1.2.10.170.187.204.1.2.3' => new Value(ValueType::Integer, 5),
+            '1.3.6.1.4.1.1916.1.16.4.1.3.170.187.204.1.2.3.1000005' => new Value(ValueType::Integer, 1001),
+            '1.3.6.1.4.1.6527.3.1.2.4.2.4.1.5.7.170.187.204.1.2.3' => new Value(ValueType::Integer, 101),
+            '1.3.6.1.4.1.6527.3.1.2.59.4.1.1.9.55.101.1.3' => $string('secret-sw'),
+            '1.3.6.1.4.1.6527.3.1.2.2.4.2.1.7.1.101' => $string('secret customer'),
+            '1.3.6.1.4.1.2011.5.25.42.2.1.3.1.4.170.187.204.1.2.3.10.1.48' => new Value(ValueType::Integer, 5),
+            '1.3.6.1.4.1.2011.5.25.42.2.1.3.1.4.170.187.204.1.2.3.10.3.97.98.99' => new Value(ValueType::Integer, 5),
+            '1.3.6.1.2.1.25.2.3.1.3.1' => $string('Physical memory'),
+            '1.3.6.1.2.1.25.2.3.1.3.2' => $string('/home/secret'),
+            '1.3.6.1.4.1.1916.1.1.1.27.1.4.1' => $string('SERIAL2'),
+            '1.3.6.1.4.1.1916.1.32.2.2.1.2.1' => $string('1048576'),
+            '1.3.6.1.2.1.4.35.1.4.1.1.4.10.1.2.3' => $string(self::MAC),
+            '1.3.6.1.2.1.15.3.1.9.10.1.2.3' => new Value(ValueType::Integer, 64500),
+        ]));
+
+        $mac = "\x02\0\0\0\0\x01";
+        self::assertSame([
+            "$lldp.5.0.1.1" => $mac,
+            "$lldp.7.0.1.1" => 'Ethernet1',
+            "$lldp.8.0.1.1" => 'name1 port 1',
+            "$lldp.9.0.1.1" => 'neighbour1',
+            "$lldp.12.0.1.1" => "\x28",
+            '1.3.6.1.4.1.9.9.23.1.2.1.1.6.1.1' => 'neighbour1',
+            '1.3.6.1.4.1.9.9.46.1.3.1.1.4.1.10' => 'VLAN0010',
+            '1.3.6.1.4.1.9.9.46.1.3.1.1.4.1.20' => 'name1',
+            '1.3.6.1.2.1.17.1.1.0' => $mac,
+            '1.3.6.1.2.1.17.2.5.0' => "\x80\0$mac",
+            '1.3.6.1.2.1.17.4.3.1.1.2.0.0.0.0.2' => "\x02\0\0\0\0\x02",
+            '1.3.6.1.2.1.17.7.1.2.2.1.2.10.2.0.0.0.0.2' => 5,
+            '1.3.6.1.4.1.1916.1.16.4.1.3.2.0.0.0.0.2.1000005' => 1001,
+            '1.3.6.1.4.1.6527.3.1.2.4.2.4.1.5.7.2.0.0.0.0.2' => 101,
+            '1.3.6.1.4.1.6527.3.1.2.59.4.1.1.9.55.101.1.3' => 'neighbour1',
+            '1.3.6.1.4.1.2011.5.25.42.2.1.3.1.4.2.0.0.0.0.2.10.1.48' => 5,
+            '1.3.6.1.2.1.25.2.3.1.3.1' => 'Physical memory',
+            '1.3.6.1.4.1.1916.1.32.2.2.1.2.1' => '1048576',
+        ], $values, 'Nothing else is kept, including IP addresses and BGP sessions');
     }
 
     public function testTheFormatCanBeReplayed(): void

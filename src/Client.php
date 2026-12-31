@@ -91,6 +91,23 @@ final class Client
     }
 
     /**
+     * Changes the device. Either all of these are set or none are. For example:
+     *
+     *     $client->set([Snmpv2Mib::OBJECTS['sysContact'] . '.0' => 'noc@example.com']);
+     *
+     * @param array<string, int|string|Value> $values By OID, including the instance. At most 20. Integers and strings are INTEGER
+     *                                                and OCTET STRING, and anything else has to be a Value.
+     */
+    public function set(array $values): void
+    {
+        $this->transport->set(array_map(fn (int|string|Value $value) => match (true) {
+            is_int($value) => new Value(ValueType::Integer, $value),
+            is_string($value) => new Value(ValueType::OctetString, $value),
+            default => $value,
+        }, $values));
+    }
+
+    /**
      * Everything in the MIBs that we have classes for, using the names from the MIBs
      */
     public function mibs(): Mibs

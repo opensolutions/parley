@@ -6,10 +6,12 @@ namespace OpenSolutions\Snmp\Tests\Unit\Network;
 
 use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Exception\NoSuchInterfaceException;
+use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
 use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
 use OpenSolutions\Snmp\Mib\Snmpv2Mib;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Network\InterfaceKind;
+use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Transport\ReplayTransport;
 use OpenSolutions\Snmp\Value;
 use OpenSolutions\Snmp\ValueType;
@@ -214,17 +216,25 @@ final class DeviceTest extends TestCase
     /**
      * That is, looping over all interfaces costs no more than looking at one
      */
-    public function testEverythingIsOnlyRequestedOnce(): void
+    #[TestWith(['arista-7280', 80])]
+    #[TestWith(['cisco', 110])]
+    #[TestWith(['extreme', 100])]
+    #[TestWith(['juniper-ex4600', 120])]
+    public function testEverythingIsOnlyRequestedOnce(string $recording, int $most): void
     {
-        $transport = ReplayTransport::fromFile(self::EX4600);
+        $transport = ReplayTransport::fromFile(__DIR__ . "/../../fixtures/devices/$recording.txt");
         $device = new Client($transport)->device();
 
         foreach ($device->interfaces as $if) {
             [$if->kind, $if->lag, $if->members, $if->parent, $if->subinterfaces, $if->media?->type, $if->transceiver?->lanes];
+            [$if->outDiscards, $if->neighbours, $if->ipAddresses, $if->untaggedVlan, $if->taggedVlans];
+        }
+        for ($i = 0; $i < 2; $i++) {
+            [$device->platform, $device->health, $device->vlans, $device->macTable, $device->arpTable, $device->spanningTree, $device->bgp];
         }
 
-        self::assertSame([], array_filter(array_count_values($transport->queries), fn (int $times) => $times > 1));
-        self::assertLessThan(60, count($transport->queries));
+        self::assertSame([], array_filter(array_count_values(preg_grep('/^walk/', $transport->queries)), fn (int $times) => $times > 1));
+        self::assertLessThan($most, count($transport->queries));
     }
 
     #[TestWith(['Gi0/1', 6, true, InterfaceKind::Physical])]
@@ -245,6 +255,7 @@ final class DeviceTest extends TestCase
 
         $if = $device->interface(5);
         self::assertSame($expected, $if->kind);
+        self::assertSame($type, $if->type);
         self::assertSame([
             $expected === InterfaceKind::Physical,
             $expected === InterfaceKind::Vlan,
@@ -252,6 +263,42 @@ final class DeviceTest extends TestCase
             $expected === InterfaceKind::Tunnel,
             false,
         ], [$if->isPhysical(), $if->isVlan(), $if->isLoopback(), $if->isTunnel(), $if->isSubinterface()]);
+    }
+
+    public function testTypes(): void
+    {
+        $device = self::device([5 => ['type' => 99999], 6 => ['name' => 'eth0']]);
+
+        self::assertSame(99999, $device->interface(5)->type, 'Newer than our copy of the MIB');
+        self::assertNull($device->interface(6)->type);
+    }
+
+    /**
+     * Extreme's ifOutDiscards does not have those dropped due to congestion, and so we use their own counter. Not all of their
+     * interfaces have that.
+     */
+    #[TestWith(['1916.2.195', [5 => 1234, 6 => 0, 7 => 3]])]
+    #[TestWith(['9.1.1227', [5 => 1, 6 => 2, 7 => 3]])]
+    public function testPacketsDroppedDueToCongestion(string $objectId, array $expected): void
+    {
+        $values = ['1.3.6.1.2.1.1.2.0' => new Value(ValueType::ObjectIdentifier, "1.3.6.1.4.1.$objectId")];
+        foreach ([5 => 1, 6 => 2, 7 => 3] as $ifIndex => $discards) {
+            $values[IfEntry::COLUMNS['index'] . ".$ifIndex"] = new Value(ValueType::Integer, $ifIndex);
+            $values[IfEntry::COLUMNS['outDiscards'] . ".$ifIndex"] = new Value(ValueType::Unsigned, $discards);
+        }
+        foreach ([5 => 1234, 6 => 0] as $ifIndex => $dropped) {
+            $values[ExtremePortCongestionStatsEntry::COLUMNS['pkts'] . ".$ifIndex"] = new Value(ValueType::Counter64, $dropped);
+        }
+        $transport = new ReplayTransport($values);
+        $device = new Client($transport)->device();
+
+        self::assertSame($expected, $device->interfaces->map(fn (NetworkInterface $if) => $if->outDiscards));
+        self::assertSame($expected[5], new Client($transport)->device()->interface(5)->outDiscards);
+        self::assertCount(
+            $objectId === '1916.2.195' ? 2 : 0,
+            preg_grep('/1\.3\.6\.1\.4\.1\.1916\.1\.4\.14/', $transport->queries),
+            'Once for each device, and only for Extreme',
+        );
     }
 
     #[TestWith([1, 1, true, true])]

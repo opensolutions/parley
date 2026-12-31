@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenSolutions\Snmp\Network;
+
+/**
+ * The state of a device's hardware. A list is empty if the device does not say. See also NetworkInterface::$transceiver.
+ */
+final readonly class Health
+{
+    /**
+     * @param list<Temperature> $temperatures
+     * @param list<HardwarePart> $fans
+     * @param list<HardwarePart> $powerSupplies
+     * @param list<Processor> $processors
+     * @param list<Memory> $memory
+     */
+    public function __construct(
+        public array $temperatures = [],
+        public array $fans = [],
+        public array $powerSupplies = [],
+        public array $processors = [],
+        public array $memory = [],
+    ) {
+    }
+
+    /**
+     * Fans and power supplies which have failed or have a warning. Those which are off or absent are not included, as that can be
+     * on purpose.
+     *
+     * @return list<HardwarePart>
+     */
+    public function problems(): array
+    {
+        return array_values(array_filter(
+            [...$this->fans, ...$this->powerSupplies],
+            fn (HardwarePart $part) => in_array($part->status, [HardwareStatus::Warning, HardwareStatus::Failed], true),
+        ));
+    }
+}

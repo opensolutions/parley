@@ -32,6 +32,8 @@ final class MibGenerator
         'OCTET STRING' => ['string', 'string', 'string'],
         'OBJECT IDENTIFIER' => ['string', 'string', 'oid'],
         'IpAddress' => ['string', 'string', 'ip'],
+        // INET-ADDRESS-MIB
+        'InetAddress' => ['string', 'string', 'inet'],
         // SNMPv2-TC. pysmi does not output this module.
         'AutonomousType' => ['string', 'string', 'oid'],
         'DateAndTime' => ['\DateTimeImmutable', 'dateAndTime', null],
@@ -39,7 +41,10 @@ final class MibGenerator
         'PhysAddress' => ['PhysAddress', 'physAddress', 'string'],
         'MacAddress' => ['PhysAddress', 'physAddress', 'string:6'],
         'RowPointer' => ['string', 'string', 'oid'],
+        'VariablePointer' => ['string', 'string', 'oid'],
         'RowStatus' => ['RowStatus', 'enum', 'int'],
+        'StorageType' => ['int', 'int', 'int'],
+        'TimeInterval' => ['int', 'int', 'int'],
         'TestAndIncr' => ['int', 'int', 'int'],
         'TimeStamp' => ['TimeTicks', 'timeTicks', 'int'],
         'TruthValue' => ['bool', 'bool', 'int'],
@@ -106,7 +111,7 @@ final class MibGenerator
     }
 
     /**
-     * @param list<string>|null $only Just these tables
+     * @param list<string>|null $only Just these tables and objects
      */
     private function mib(string $module, ?array $only): void
     {
@@ -115,7 +120,11 @@ final class MibGenerator
         $body = $oids = '';
         $tables = [];
 
-        foreach ($only === null ? $this->nodes($module, 'scalar') : [] as $name => $object) {
+        foreach ($this->nodes($module, 'scalar') as $name => $object) {
+            if ($only !== null && !in_array($name, $only, true)) {
+                continue;
+            }
+
             if (!self::isReadable($object) || $object['status'] === 'obsolete') {
                 $this->log[] = "Skipped $name: " . ($object['status'] === 'obsolete' ? 'obsolete' : $object['maxaccess']);
                 continue;
@@ -127,7 +136,7 @@ final class MibGenerator
                 . "    public function $name(): $type\n    {\n        return $call;\n    }\n";
         }
 
-        $unknown = array_diff($only ?? [], array_keys($this->nodes($module, 'table')));
+        $unknown = array_diff($only ?? [], array_keys($this->nodes($module, 'scalar') + $this->nodes($module, 'table')));
         if ($unknown !== []) {
             throw new LogicException("$module does not have " . implode(', ', $unknown));
         }
@@ -137,13 +146,14 @@ final class MibGenerator
                 continue;
             }
 
-            if ($table['status'] !== 'current') {
+            // those which a newer table has replaced are still all that some devices have, but have to be asked for by name
+            if ($table['status'] !== 'current' && $only === null) {
                 $this->log[] = "Skipped $name: {$table['status']}";
                 continue;
             }
 
             $entry = $this->entry($module, $table);
-            if (isset($this->modules[$module][$entry]['augmention'])) {
+            if (($this->augmented($module, $entry)[0] ?? null) === $module) {
                 $this->log[] = "Merged $name into {$this->modules[$module][$entry]['augmention']['object']}";
                 continue;
             }
@@ -198,7 +208,7 @@ final class MibGenerator
     {
         $entries = [$entry];
         foreach ($this->nodes($module, 'row') as $name => $row) {
-            if (($row['augmention']['object'] ?? null) === $entry && $row['augmention']['module'] === $module && $row['status'] === 'current') {
+            if ($this->augmented($module, $name) === [$module, $entry] && $row['status'] === 'current') {
                 $entries[] = $name;
             }
         }
@@ -215,7 +225,10 @@ final class MibGenerator
         $index = $parameters = $oids = [];
         $body = '';
 
-        foreach ($this->modules[$module][$entry]['indices'] as $position => $part) {
+        // a table which adds to one in another MIB has the same index
+        [$baseModule, $base] = $this->augmented($module, $entry) ?? [$module, $entry];
+
+        foreach ($this->modules[$baseModule][$base]['indices'] as $position => $part) {
             $object = $this->modules[$part['module']][$part['object']];
             [$phpType, , $indexType, $enum] = $this->resolve($part['module'], $object);
             $indexType ?? throw new LogicException("{$part['object']} cannot be an index");
@@ -270,6 +283,30 @@ final class MibGenerator
             $this->doc($this->modules[$module][$entry], 0) . "final class $rowClass extends Row\n{\n$constants    ];\n$body}\n");
 
         return $parameters;
+    }
+
+    /**
+     * The MIB and row that a row adds to, if any
+     *
+     * @return array{string, string}|null
+     */
+    private function augmented(string $module, string $entry): ?array
+    {
+        $object = $this->modules[$module][$entry]['augmention']['object'] ?? null;
+
+        // pysmi says that this is in the same MIB even if it is imported
+        return $object === null ? null : [isset($this->modules[$module][$object]) ? $module : $this->importedFrom($module, $object), $object];
+    }
+
+    private function importedFrom(string $module, string $symbol): string
+    {
+        foreach ($this->modules[$module]['imports'] as $from => $symbols) {
+            if (is_array($symbols) && in_array($symbol, $symbols, true)) {
+                return $from;
+            }
+        }
+
+        throw new LogicException("$module does not have or import $symbol");
     }
 
     /**

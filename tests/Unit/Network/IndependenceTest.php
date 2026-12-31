@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace OpenSolutions\Snmp\Tests\Unit\Network;
 
 use OpenSolutions\Snmp\Exception\NoSuchInterfaceException;
+use OpenSolutions\Snmp\Mib\AristaBgp4v2Mib\AristaBgp4V2PeerState;
+use OpenSolutions\Snmp\Mib\Bgp4Mib\BgpPeerState;
+use OpenSolutions\Snmp\Mib\Bgp4V2MibJuniper\JnxBgpM2PeerState;
+use OpenSolutions\Snmp\Mib\BridgeMib\Dot1dStpPortState;
+use OpenSolutions\Snmp\Mib\CiscoBgp4Mib\CbgpPeer2State;
+use OpenSolutions\Snmp\Mib\CiscoStpExtensionsMib\StpxRSTPPortRoleValue;
+use OpenSolutions\Snmp\Mib\HuaweiBgpVpnMib\HwBgpPeerState;
 use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifJackType;
 use OpenSolutions\Snmp\Mib\IanaMauMib\IANAifMauMediaAvailable;
 use OpenSolutions\Snmp\Mib\IfMib\IfAdminStatus;
 use OpenSolutions\Snmp\Mib\IfMib\IfOperStatus;
+use OpenSolutions\Snmp\Mib\LldpMib\LldpSystemCapabilitiesMap;
 use OpenSolutions\Snmp\Mib\MauMib\IfMauStatus;
+use OpenSolutions\Snmp\Mib\TimetraBgpMib\TBgpPeerNgConnState;
 use OpenSolutions\Snmp\Network\AdminStatus;
+use OpenSolutions\Snmp\Network\BgpState;
+use OpenSolutions\Snmp\Network\Capability;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Network\Jack;
 use OpenSolutions\Snmp\Network\MediaAvailability;
 use OpenSolutions\Snmp\Network\MediaStatus;
 use OpenSolutions\Snmp\Network\OperStatus;
+use OpenSolutions\Snmp\Network\StpRole;
+use OpenSolutions\Snmp\Network\StpState;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -67,6 +80,15 @@ final class IndependenceTest extends TestCase
     #[TestWith([MediaStatus::class, IfMauStatus::class])]
     #[TestWith([MediaAvailability::class, IANAifMauMediaAvailable::class])]
     #[TestWith([Jack::class, IANAifJackType::class])]
+    #[TestWith([Capability::class, LldpSystemCapabilitiesMap::class])]
+    #[TestWith([StpState::class, Dot1dStpPortState::class])]
+    #[TestWith([StpRole::class, StpxRSTPPortRoleValue::class])]
+    #[TestWith([BgpState::class, BgpPeerState::class])]
+    #[TestWith([BgpState::class, AristaBgp4V2PeerState::class])]
+    #[TestWith([BgpState::class, JnxBgpM2PeerState::class])]
+    #[TestWith([BgpState::class, CbgpPeer2State::class])]
+    #[TestWith([BgpState::class, HwBgpPeerState::class])]
+    #[TestWith([BgpState::class, TBgpPeerNgConnState::class])]
     public function testHasEveryValueThatSnmpHas(string $ours, string $mib): void
     {
         self::assertEqualsCanonicalizing(array_column($mib::cases(), 'name'), array_column($ours::cases(), 'value'));

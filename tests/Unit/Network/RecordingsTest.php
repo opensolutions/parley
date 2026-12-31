@@ -6,6 +6,8 @@ namespace OpenSolutions\Snmp\Tests\Unit\Network;
 
 use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Network\Device;
+use OpenSolutions\Snmp\Network\HardwareStatus;
+use OpenSolutions\Snmp\Network\MacTableEntry;
 use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Network\ReadingStatus;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -82,7 +84,7 @@ final class RecordingsTest extends TestCase
 
         self::assertSame('10GBASE-LR', $device->interface('1:3')->media?->type);
         // the CLI says -6.26, -1.65 and 30.00
-        self::assertSame([[1, -6.0, -1.65, 29.0]], self::lanes($device->interface('1:3')));
+        self::assertSame([[1, -6.0, -1.65, 30.0]], self::lanes($device->interface('1:3')));
         self::assertSame([[1, -40.0, -40.0, 0.0]], self::lanes($device->interface('1:10')), 'This is down');
 
         self::assertSame('40GBASE-X', $device->interface('1:49')->media?->type, 'One of their own types');
@@ -91,6 +93,19 @@ final class RecordingsTest extends TestCase
             [[1, -2.0, null, 7.0], [2, -2.0, null, 7.0], [3, -2.0, null, 7.0], [4, -2.0, null, 6.0]],
             self::lanes($device->interface('1:49')),
         );
+
+        // BRIDGE-MIB, which does not have the VLAN. 1:49 is in a number of them.
+        self::assertCount(84, $device->macTable);
+        self::assertSame(['1:49' => 68], self::macs($device->macTableFor(72)));
+        self::assertSame([12, 12], array_column($device->interface('1:14')->macTable, 'vlan'));
+        self::assertCount(68, $device->interface('1:53')->macTable, 'It is in a LAG');
+        self::assertSame(['1:47', '1:49'], $device->vlans[12]->tagged->pluck('name'));
+
+        self::assertSame(['neighbour1', 'Ethernet17/1'], [$device->interface('1:49')->neighbours[0]->name, $device->interface('1:49')->neighbours[0]->port]);
+        self::assertNull($device->spanningTree, 'It is not running');
+        self::assertCount(6, $device->health->fans);
+        self::assertCount(2, $device->health->powerSupplies);
+        self::assertSame(2 ** 31, $device->health->memory[0]->total);
     }
 
     /**
@@ -129,9 +144,9 @@ final class RecordingsTest extends TestCase
         self::assertSame('40GBASE-SR4', $device->interface('et-0/0/26')->media?->type);
         self::assertSame([
             [1, -2.68, -0.47, 7.039],
-            [2, -2.63, -0.59, 7.039],
+            [2, -2.6, -0.5, 7.039],
             [3, -2.63, -0.6, 7.104],
-            [4, -2.77, -0.48, 7.039],
+            [4, -2.77, -0.58, 6.975],
         ], self::lanes($device->interface('et-0/0/26')));
         self::assertSame(ReadingStatus::Warning, $device->interface('xe-0/0/23')->transceiver?->lanes[0]->rxPower?->status);
 
@@ -140,6 +155,34 @@ final class RecordingsTest extends TestCase
         self::assertTrue($device->interface('ge-0/0/2')->canHaveTransceiver);
         self::assertSame([], $device->interface('ge-0/0/2')->transceiver?->lanes);
         self::assertNull($device->interface('ge-0/0/2')->transceiver->temperature);
+
+        $health = $device->health;
+        self::assertSame([25, 25], array_column($health->processors, 'load'));
+        self::assertSame(['FPC: EX4600-40F @ 0/*/*', 'Routing Engine 0'], array_column($health->memory, 'name'));
+        self::assertSame([71.0, 71.0], array_column($health->memory, 'percentUsed'));
+        self::assertSame('48.00 C', (string) $health->temperatures[3]->reading);
+        self::assertCount(5, $health->fans);
+        self::assertSame(['Power Supply 0 @ 0/0/*', 'Power Supply 1 @ 0/1/*'], array_column($health->powerSupplies, 'name'));
+        self::assertSame(HardwareStatus::Ok, $health->powerSupplies[0]->status);
+        self::assertSame([], $health->problems());
+
+        // a version of Junos which does not say which table of addresses is for which VLAN
+        self::assertCount(130, $device->macTable);
+        self::assertSame(['xe-0/0/22' => 28, 'ge-0/0/18' => 21], self::macs($device->macTableFor(301)));
+        self::assertSame(['ge-0/0/4' => 1, 'ae0' => 1], self::macs($device->vlans[4003]->macTable));
+        self::assertCount(17, array_filter($device->macTable, fn ($entry) => $entry->vlan === null), 'These are in no VLAN');
+        self::assertCount(28, $device->interface('xe-0/0/22')->macTable);
+
+        self::assertCount(56, $device->vlans);
+        self::assertSame('default', $device->vlans[1]->name);
+        self::assertSame(['ge-0/0/4'], $device->vlans[4003]->untagged->pluck('name'));
+        self::assertSame(4003, $device->interface('ge-0/0/4')->untaggedVlan?->id);
+
+        // these are the two links to the same switch
+        self::assertSame(['neighbour1', 'neighbour1'], array_map(
+            fn (NetworkInterface $if) => $if->neighbours[0]->name,
+            array_values($device->interface('ae1')->members->all()),
+        ));
     }
 
     /**
@@ -150,7 +193,7 @@ final class RecordingsTest extends TestCase
         $device = self::device('juniper-mx204');
 
         self::assertSame(16, self::kinds($device)['physical']);
-        self::assertSame(1945, self::kinds($device)['subinterface']);
+        self::assertSame(1947, self::kinds($device)['subinterface']);
         self::assertSame(['ae0' => ['et-0/0/2'], 'ae1' => ['xe-0/1/5']], self::lags($device));
 
         // a 40G transceiver which is four 10G ports
@@ -183,6 +226,15 @@ final class RecordingsTest extends TestCase
     private static function device(string $name): Device
     {
         return Client::replay(__DIR__ . "/../../fixtures/devices/$name.txt")->device();
+    }
+
+    /**
+     * @param list<MacTableEntry> $entries
+     * @return array<string, int> How many there are by interface
+     */
+    private static function macs(array $entries): array
+    {
+        return array_count_values(array_map(fn (MacTableEntry $entry) => (string) $entry->interface?->name, $entries));
     }
 
     /**

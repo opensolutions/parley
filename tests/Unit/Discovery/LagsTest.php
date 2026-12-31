@@ -7,6 +7,7 @@ namespace OpenSolutions\Snmp\Tests\Unit\Discovery;
 use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Network\NetworkInterface;
+use OpenSolutions\Snmp\Mib\CiscoPagpMib\PagpEtherChannelEntry;
 use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
 use OpenSolutions\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
 use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
@@ -92,6 +93,41 @@ final class LagsTest extends TestCase
         // whether or not the master is also listed as a member of itself
         unset($values["$algorithm.1049.1049"], $values["$status.1049.1049"]);
         self::assertSame([1008 => [1008], 1049 => [1049, 1053]], $ports(new Client(new ReplayTransport($values))->device()));
+    }
+
+    /**
+     * Cisco's own protocol, and static LAGs. The type of their LAGs is not that of a LAG.
+     */
+    public function testCiscoWithoutLacp(): void
+    {
+        $device = Values::open(Values::device(
+            Values::CISCO,
+            [10101 => 'Gi0/1', 10102 => 'Gi0/2', 10103 => 'Gi0/3', 10104 => 'Gi0/4', 5001 => 'Po1'],
+            Values::table(PagpEtherChannelEntry::class, [
+                10101 => ['ethcOperationMode' => 3, 'groupIfIndex' => 5001],
+                10102 => ['ethcOperationMode' => 2, 'groupIfIndex' => 5001],
+                10103 => ['ethcOperationMode' => 1, 'groupIfIndex' => 10103],
+                10104 => ['ethcOperationMode' => 1, 'groupIfIndex' => 0],
+            ]),
+        ));
+
+        self::assertSame(['Po1' => ['Gi0/1', 'Gi0/2']], self::names($device));
+    }
+
+    public function testUnattachedPorts(): void
+    {
+        $device = Values::open(Values::device(
+            Values::OTHER,
+            [1 => 'et1', 2 => 'et2', 3 => 'et3', 4 => 'et4'],
+            Values::table(Dot3adAggPortEntry::class, [
+                1 => ['attachedAggID' => 100, 'aggregateOrIndividual' => 1],
+                2 => ['attachedAggID' => 0, 'aggregateOrIndividual' => 1],
+                3 => ['attachedAggID' => 0, 'aggregateOrIndividual' => 2], // not in a LAG
+                4 => ['aggregateOrIndividual' => 1], // does not say
+            ]),
+        ));
+
+        self::assertSame(['et2'], $device->unattachedLagPorts->pluck('name'));
     }
 
     public function testVendorTablesAreOnlyRequestedFromThatVendor(): void

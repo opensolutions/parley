@@ -15,7 +15,7 @@ use OpenSolutions\Snmp\ValueType;
 /**
  * Queries a device using PHP's SNMP extension
  */
-final class ExtSnmpTransport implements Transport
+final class ExtSnmpTransport implements VlanTransport
 {
     /** The most OIDs to request in one packet, so that responses are not too big */
     private const int MAX_OIDS = 20;
@@ -31,6 +31,15 @@ final class ExtSnmpTransport implements Transport
     private array $warnings = [];
 
     private readonly \SNMP $session;
+
+    /**
+     * With v3. The extension only keeps a pointer to this string, and so it would use whatever is there next if we did not also
+     * keep it.
+     */
+    private string $context = '';
+
+    /** Wrapped, as this has the credentials, which could otherwise be in a dump of this object */
+    private \SensitiveParameterValue $forVlan;
 
     /**
      * @param string $host A host name, IPv4 address or IPv6 address
@@ -72,31 +81,43 @@ final class ExtSnmpTransport implements Transport
 
     public static function v1(string $host, #[\SensitiveParameter] string $community, int $port, float $timeout, int $retries): self
     {
-        return new self('1', $host, $community, $port, $timeout, $retries);
+        return self::withCommunity('1', $host, $community, $port, $timeout, $retries);
     }
 
     public static function v2c(string $host, #[\SensitiveParameter] string $community, int $port, float $timeout, int $retries): self
     {
-        return new self('2c', $host, $community, $port, $timeout, $retries);
+        return self::withCommunity('2c', $host, $community, $port, $timeout, $retries);
     }
 
-    public static function v3(string $host, string $user, ?Auth $auth, ?Priv $priv, int $port, float $timeout, int $retries): self
+    private static function withCommunity(string $version, string $host, #[\SensitiveParameter] string $community, int $port, float $timeout, int $retries): self
+    {
+        $transport = new self($version, $host, $community, $port, $timeout, $retries);
+        $transport->forVlan = new \SensitiveParameterValue(
+            fn (int $vlan) => self::withCommunity($version, $host, "$community@$vlan", $port, $timeout, $retries),
+        );
+
+        return $transport;
+    }
+
+    public static function v3(string $host, string $user, ?Auth $auth, ?Priv $priv, int $port, float $timeout, int $retries, string $context = ''): self
     {
         if ($priv !== null && $auth === null) {
             throw new \InvalidArgumentException('SNMP v3 encryption also needs authentication');
         }
 
         $transport = new self('3', $host, $user, $port, $timeout, $retries);
+        $transport->context = $context;
 
         $transport->call(fn () => match (true) {
-            $auth === null => $transport->session->setSecurity('noAuthNoPriv'),
-            $priv === null => $transport->session->setSecurity('authNoPriv', $auth->protocol->value, $auth->passphrase),
+            $auth === null => $transport->session->setSecurity('noAuthNoPriv', contextName: $context),
+            $priv === null => $transport->session->setSecurity('authNoPriv', $auth->protocol->value, $auth->passphrase, contextName: $context),
             default => $transport->session->setSecurity(
                 'authPriv',
                 $auth->protocol->value,
                 $auth->passphrase,
                 $priv->protocol->value,
                 $priv->passphrase,
+                $context,
             ),
         });
 
@@ -105,7 +126,16 @@ final class ExtSnmpTransport implements Transport
             throw new SnmpException('Invalid SNMP v3 credentials. Passphrases must be at least 8 characters.');
         }
 
+        $transport->forVlan = new \SensitiveParameterValue(
+            fn (int $vlan) => self::v3($host, $user, $auth, $priv, $port, $timeout, $retries, "vlan-$vlan"),
+        );
+
         return $transport;
+    }
+
+    public function forVlan(int $vlan): self
+    {
+        return $this->forVlan->getValue()($vlan);
     }
 
     public function get(array $oids): array
@@ -121,6 +151,41 @@ final class ExtSnmpTransport implements Transport
             fn (string $found) => str_starts_with($found, "$oid."),
             ARRAY_FILTER_USE_KEY,
         );
+    }
+
+    public function set(array $values): void
+    {
+        if ($values === []) {
+            return;
+        }
+        // the extension would use more than one packet, and so some could be set before another fails
+        if (count($values) > self::MAX_OIDS) {
+            throw new \InvalidArgumentException('At most ' . self::MAX_OIDS . ' values can be set together');
+        }
+
+        $this->call(fn () => $this->session->set(
+            array_map(fn (string $oid) => ".$oid", array_keys($values)),
+            array_values(array_map(fn (Value $value) => match ($value->type) {
+                ValueType::Integer => 'i',
+                ValueType::Unsigned => 'u',
+                ValueType::TimeTicks => 't',
+                ValueType::OctetString => 'x',
+                ValueType::ObjectIdentifier => 'o',
+                ValueType::IpAddress => 'a',
+                default => throw new \InvalidArgumentException("{$value->type->name} values cannot be set"),
+            }, $values)),
+            array_values(array_map(
+                fn (Value $value) => $value->type === ValueType::OctetString ? bin2hex((string) $value->raw) : (string) $value->raw,
+                $values,
+            )),
+        ));
+
+        // unlike when getting values, an object which does not exist is a failure
+        if ($this->warnings !== []) {
+            $this->warnings = [$this->warnings[0]];
+            $this->throwOnFailure();
+            throw new SnmpException("$this->host: " . preg_replace('/^SNMP::\w+\(\): /', '', $this->warnings[0]));
+        }
     }
 
     /**

@@ -23,6 +23,9 @@ final class Table implements \IteratorAggregate, \Countable, ValueSource
     /** @var array<string, array<array-key, Value>> Values by column and then index */
     private array $columns = [];
 
+    /** @var array<array-key, mixed>|null The rows, as keys */
+    private ?array $indexes = null;
+
     /**
      * @param class-string<T> $row
      * @param string $index Only rows with an index starting with this
@@ -55,6 +58,26 @@ final class Table implements \IteratorAggregate, \Countable, ValueSource
         }
     }
 
+    /**
+     * Without any rows which have an index that is not as the MIB says, as some devices have
+     *
+     * @param string|null $column The rows which have this. It is otherwise those which have the first column, and so a row for which
+     *                            a device leaves that out would be missed. For example: state
+     * @return \Generator<int|string, T>
+     * @internal
+     */
+    public function valid(?string $column = null): \Generator
+    {
+        $indexes = $column === null ? [] : $this->column($this->row::COLUMNS[$column]);
+
+        foreach (array_keys($indexes ?: $this->indexes()) as $index) {
+            $row = $this->row($index);
+            if ($row->hasValidIndex()) {
+                yield $index => $row;
+            }
+        }
+    }
+
     public function count(): int
     {
         return count($this->indexes());
@@ -67,22 +90,41 @@ final class Table implements \IteratorAggregate, \Countable, ValueSource
     }
 
     /**
-     * Any readable column will tell us what rows there are
+     * Any column will usually tell us what rows there are
      *
-     * @return array<array-key, Value>
+     * @return array<array-key, mixed>
      */
     private function indexes(): array
     {
+        if ($this->indexes !== null) {
+            return $this->indexes;
+        }
+
         foreach ($this->row::COLUMNS as $name => $oid) {
             $values = $this->column($oid);
 
+            if ($values !== []) {
+                return $this->indexes = $values;
+            }
+
             // some devices do not return an index as a column, even if the MIB says that it is one
-            if ($values !== [] || !isset($this->row::INDEX[$name])) {
-                return $values;
+            if (!isset($this->row::INDEX[$name])) {
+                break;
             }
         }
 
-        return [];
+        // either there are no rows or, as a device can leave out any column, just not that one
+        $table = isset($oid) ? substr($oid, 0, (int) strrpos($oid, '.')) : '';
+        $indexes = [];
+        foreach (array_keys($table === '' ? [] : $this->transport->walk($table)) as $instance) {
+            [, $index] = explode('.', substr($instance, strlen($table) + 1), 2) + [1 => ''];
+            if ($this->index === '' || str_starts_with("$index.", "$this->index.")) {
+                $indexes[$index] = true;
+            }
+        }
+        uksort($indexes, version_compare(...));
+
+        return $this->indexes = $indexes;
     }
 
     /**

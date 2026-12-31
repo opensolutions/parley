@@ -48,6 +48,53 @@ final class Device
         get => $this->collect(array_keys($this->source->lags()));
     }
 
+    /**
+     * Ports which are configured to be in a LAG but are not, by ifIndex. For example, as the other end is not set up for it. Only
+     * for LAGs which use LACP.
+     */
+    public InterfaceCollection $unattachedLagPorts {
+        get => $this->collect($this->source->unattached());
+    }
+
+    /** @var array<int, Vlan> By VLAN ID */
+    public array $vlans {
+        get => $this->source->vlans($this);
+    }
+
+    /**
+     * The MAC addresses that a switch has learned, or has been given, and where they are. This can be very big. For just one VLAN
+     * see macTableFor().
+     *
+     * @var list<MacTableEntry>
+     */
+    public array $macTable {
+        get => $this->source->macTable($this);
+    }
+
+    /**
+     * The MAC addresses of the IP addresses that the device itself has been talking to, both IPv4 and IPv6
+     *
+     * @var list<ArpEntry>
+     */
+    public array $arpTable {
+        get => $this->source->arpTable($this);
+    }
+
+    /** Null if the device does not have spanning tree, or does not say */
+    public ?SpanningTree $spanningTree {
+        get => $this->source->spanningTree($this);
+    }
+
+    /** Temperatures, fans, power supplies, processors and memory */
+    public Health $health {
+        get => $this->source->health();
+    }
+
+    /** Null if the device does not have BGP, or does not say */
+    public ?Bgp $bgp {
+        get => $this->source->bgp();
+    }
+
     /** @var array<int, NetworkInterface|null> By ifIndex. Those requested on their own, or null if there is no such interface. */
     private array $known = [];
 
@@ -91,6 +138,20 @@ final class Device
         }
 
         return $this->known[$ifIndex];
+    }
+
+    /**
+     * The MAC addresses in one VLAN. This is quicker than getting all of them, as most devices can be asked for just these.
+     *
+     * Some devices do not say which VLAN an address is in, and so their entries are also here. Those have null as the VLAN.
+     *
+     * With Cisco this can throw a TimeoutException if there is no such VLAN, as it does not then answer.
+     *
+     * @return list<MacTableEntry>
+     */
+    public function macTableFor(int $vlan): array
+    {
+        return $this->source->macTable($this, $vlan);
     }
 
     /**

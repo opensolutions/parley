@@ -6,16 +6,26 @@ namespace OpenSolutions\Snmp\Discovery;
 
 use OpenSolutions\Snmp\Client;
 use OpenSolutions\Snmp\Exception\NoSuchRowException;
+use OpenSolutions\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
+use OpenSolutions\Snmp\Mib\EntitySensorMib\EntPhySensorEntry;
+use OpenSolutions\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
+use OpenSolutions\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
 use OpenSolutions\Snmp\Mib\IANAifTypeMib\IANAifType;
 use OpenSolutions\Snmp\Mib\IfMib\IfEntry;
+use OpenSolutions\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
 use OpenSolutions\Snmp\Mib\Snmpv2Mib;
 use OpenSolutions\Snmp\Mib\Table;
+use OpenSolutions\Snmp\Network\Bgp;
 use OpenSolutions\Snmp\Network\Device;
 use OpenSolutions\Snmp\Network\DeviceSource;
+use OpenSolutions\Snmp\Network\Health;
 use OpenSolutions\Snmp\Network\InterfaceKind;
+use OpenSolutions\Snmp\Network\MacTableEntry;
 use OpenSolutions\Snmp\Network\Media;
 use OpenSolutions\Snmp\Network\NetworkInterface;
 use OpenSolutions\Snmp\Network\Platform;
+use OpenSolutions\Snmp\Network\Reading;
+use OpenSolutions\Snmp\Network\SpanningTree;
 use OpenSolutions\Snmp\Network\System;
 use OpenSolutions\Snmp\Network\Transceiver;
 use OpenSolutions\Snmp\Type\TimeTicks;
@@ -29,7 +39,12 @@ use OpenSolutions\Snmp\Type\TimeTicks;
  */
 final class Discoverer implements DeviceSource
 {
-    private const string JUNIPER = '1.3.6.1.4.1.2636.';
+    public const string ARISTA = '1.3.6.1.4.1.30065.';
+    public const string CISCO = '1.3.6.1.4.1.9.';
+    public const string EXTREME = '1.3.6.1.4.1.1916.';
+    public const string HUAWEI = '1.3.6.1.4.1.2011.';
+    public const string JUNIPER = '1.3.6.1.4.1.2636.';
+    public const string NOKIA = '1.3.6.1.4.1.6527.';
 
     /** @var array<string, mixed> */
     private array $found = [];
@@ -59,13 +74,30 @@ final class Discoverer implements DeviceSource
 
     public function platform(): Platform
     {
-        return $this->once(__FUNCTION__, fn () => Platforms::find($this->client, $this->system()->description ?? '', $this->objectId()));
+        return $this->once(__FUNCTION__, fn () => Platforms::find($this->client, $this->hardware(), $this->system()->description ?? '', $this->objectId()));
     }
 
     /** The vendor's OID for this type of device */
     public function objectId(): string
     {
         return $this->systemMib()->sysObjectID() ?? '';
+    }
+
+    /**
+     * @param string $vendor One of the constants
+     */
+    public function isFrom(string $vendor): bool
+    {
+        return str_starts_with($this->objectId(), $vendor);
+    }
+
+    /**
+     * Whether this is a Cisco with a copy of some MIBs for each VLAN. See VlanTransport. Their other products do not have this and,
+     * as it needs another community, would not answer.
+     */
+    public function hasMibsForEachVlan(): bool
+    {
+        return $this->isFrom(self::CISCO) && preg_match('/\bCisco (NX-OS|IOS(?! XR)|Internetwork Operating System)/i', $this->system()->description ?? '') === 1;
     }
 
     /**
@@ -161,6 +193,57 @@ final class Discoverer implements DeviceSource
         return $this->once(__FUNCTION__, fn () => Lags::find($this->client, $this));
     }
 
+    public function unattached(): array
+    {
+        return $this->once(__FUNCTION__, fn () => Lags::unattached($this->client));
+    }
+
+    public function neighbours(): array
+    {
+        return $this->once(__FUNCTION__, fn () => Neighbours::find($this->client, $this));
+    }
+
+    public function vlans(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => Vlans::find($this->client, $this, $device));
+    }
+
+    public function macTable(Device $device, ?int $vlan = null): array
+    {
+        $all = $this->found['macTable '] ?? null;
+        // if we already have them all then there is no need to ask again, unless there are some that may or may not be in this VLAN
+        if ($vlan !== null && $all !== null && !array_any($all, fn (MacTableEntry $entry) => $entry->vlan === null)) {
+            return array_values(array_filter($all, fn (MacTableEntry $entry) => $entry->vlan === $vlan));
+        }
+
+        return $this->once("macTable $vlan", fn () => MacTable::find($this->client, $this, $device, $vlan));
+    }
+
+    public function arpTable(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => IpAddresses::arp($this->client, $device));
+    }
+
+    public function ipAddresses(): array
+    {
+        return $this->once(__FUNCTION__, fn () => IpAddresses::find($this->client));
+    }
+
+    public function spanningTree(Device $device): ?SpanningTree
+    {
+        return $this->once(__FUNCTION__, fn () => SpanningTrees::find($this->client, $this, $device));
+    }
+
+    public function health(): Health
+    {
+        return $this->once(__FUNCTION__, fn () => HealthReport::find($this->client, $this));
+    }
+
+    public function bgp(): ?Bgp
+    {
+        return $this->once(__FUNCTION__, fn () => BgpSessions::find($this->client, $this));
+    }
+
     public function kind(IfEntry $interface): InterfaceKind
     {
         $name = $interface->name ?? $interface->descr ?? '';
@@ -192,6 +275,15 @@ final class Discoverer implements DeviceSource
             isset($this->lags()[$interface->index]) => InterfaceKind::Lag,
             default => InterfaceKind::Other,
         };
+    }
+
+    /**
+     * @return int|numeric-string|null
+     */
+    public function outDiscards(IfEntry $interface): int|string|null
+    {
+        // Extreme count what they drop due to congestion separately
+        return $this->congestion()?->row($interface->index)->pkts ?? $interface->outDiscards;
     }
 
     public function media(IfEntry $interface): ?Media
@@ -242,12 +334,23 @@ final class Discoverer implements DeviceSource
     private function measured(): array
     {
         return $this->once(__FUNCTION__, function () {
-            $objectId = $this->objectId();
-
-            return str_starts_with($objectId, self::JUNIPER)
-                ? JuniperTransceivers::find($this->client, $this->hardware()->modules())
-                : SensorTransceivers::find($this->client, $objectId, $this->hardware());
+            return match (true) {
+                $this->isFrom(self::JUNIPER) => JuniperTransceivers::find($this->client, $this->hardware()->modules()),
+                $this->isFrom(self::NOKIA) => NokiaTransceivers::find($this->client, $this->names()),
+                $this->isFrom(self::HUAWEI) => HuaweiTransceivers::find($this->client, $this->hardware()),
+                default => [],
+            } ?: SensorTransceivers::find($this->sensors(), $this->hardware());
         });
+    }
+
+    /**
+     * @return Table<ExtremePortCongestionStatsEntry>|null
+     */
+    private function congestion(): ?Table
+    {
+        return $this->once(__FUNCTION__, fn () => $this->isFrom(self::EXTREME)
+            ? $this->client->mibs()->extremePortMib()->extremePortCongestionStatsTable()
+            : null);
     }
 
     /**
@@ -263,7 +366,60 @@ final class Discoverer implements DeviceSource
         });
     }
 
-    private function hardware(): Hardware
+    /**
+     * @return array<int, \Closure(string): ?Reading> See SensorTransceivers
+     */
+    public function sensors(): array
+    {
+        return $this->once(__FUNCTION__, fn () => SensorTransceivers::values($this->client, $this->objectId(), $this->sensorTable()));
+    }
+
+    /**
+     * @return Table<EntPhySensorEntry>
+     */
+    public function sensorTable(): Table
+    {
+        return $this->once(__FUNCTION__, fn () => $this->client->mibs()->entitySensorMib()->entPhySensorTable());
+    }
+
+    /**
+     * @return Table<Dot1qVlanCurrentEntry>
+     */
+    public function vlanTable(): Table
+    {
+        return $this->once(__FUNCTION__, fn () => $this->client->mibs()->qBridgeMib()->dot1qVlanCurrentTable());
+    }
+
+    /**
+     * @return array<int, array{id: int, name: ?string, table: int}> See Vlans
+     */
+    public function juniperVlans(): array
+    {
+        return $this->once(__FUNCTION__, fn () => Vlans::juniper($this->client));
+    }
+
+    /**
+     * @return Table<ExtremeVlanIfEntry> By ifIndex
+     */
+    public function extremeVlanTable(): Table
+    {
+        return $this->once(__FUNCTION__, fn () => $this->client->mibs()->extremeVlanMib()->extremeVlanIfTable());
+    }
+
+    /**
+     * @return Table<VtpVlanEntry> Cisco's
+     */
+    public function vtpVlanTable(): Table
+    {
+        return $this->once(__FUNCTION__, fn () => $this->client->mibs()->ciscoVtpMib()->vtpVlanTable());
+    }
+
+    public function bridgePorts(): BridgePorts
+    {
+        return $this->once(__FUNCTION__, fn () => new BridgePorts($this->client, $this));
+    }
+
+    public function hardware(): Hardware
     {
         return $this->once(__FUNCTION__, fn () => new Hardware($this->client, $this));
     }

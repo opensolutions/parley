@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace OpenSolutions\Snmp\Discovery;
 
 use OpenSolutions\Snmp\Client;
+use OpenSolutions\Snmp\Mib\EntitySensorMib\EntPhySensorEntry;
+use OpenSolutions\Snmp\Mib\Table;
 use OpenSolutions\Snmp\Network\Lane;
 use OpenSolutions\Snmp\Network\Reading;
 use OpenSolutions\Snmp\Network\Transceiver;
@@ -37,12 +39,13 @@ final class SensorTransceivers
     ];
 
     /**
+     * @param array<int, \Closure(string): ?Reading> $values See values()
      * @return array<int, Transceiver> By ifIndex
      */
-    public static function find(Client $client, string $objectId, Hardware $hardware): array
+    public static function find(array $values, Hardware $hardware): array
     {
         $found = $sensors = [];
-        foreach (self::values($client, $objectId) as $index => $read) {
+        foreach ($values as $index => $read) {
             $part = $hardware->parts->row($index);
             $kind = array_find_key(self::KINDS, fn (string $regex) => preg_match($regex, Hardware::describe($part)) === 1);
             $reading = $kind === null ? null : $read($kind);
@@ -85,17 +88,18 @@ final class SensorTransceivers
     }
 
     /**
+     * @param Table<EntPhySensorEntry> $sensors
      * @return array<int, \Closure(string): ?Reading> By entPhysicalIndex. These get the reading, given what it is of.
      */
-    private static function values(Client $client, string $objectId): array
+    public static function values(Client $client, string $objectId, Table $sensors): array
     {
         $values = [];
         $limits = $client->mibs()->aristaEntitySensorMib()->aristaEntSensorThresholdTable();
-        foreach ($client->mibs()->entitySensorMib()->entPhySensorTable() as $index => $sensor) {
+        foreach ($sensors as $index => $sensor) {
             $values[$index] = fn (string $kind) => str_starts_with($objectId, self::EXTREME)
                 ? self::extreme($kind, $sensor->operStatus?->name, $sensor->value)
                 : self::reading($kind, $sensor->type?->name, $sensor->scale?->value, $sensor->precision, [
-                    $sensor->operStatus?->name === 'ok' ? $sensor->value : null,
+                    in_array($sensor->operStatus?->name, ['ok', null], true) ? $sensor->value : null,
                     $limits->row($index)->thresholdLowCritical,
                     $limits->row($index)->thresholdLowWarning,
                     $limits->row($index)->thresholdHighWarning,
@@ -121,7 +125,7 @@ final class SensorTransceivers
             rsort($high);
 
             $values[$index] = fn (string $kind) => self::reading($kind, $sensor->type?->name, $sensor->scale?->value, $sensor->precision, [
-                $sensor->status?->name === 'ok' ? $sensor->value : null,
+                in_array($sensor->status?->name, ['ok', null], true) ? $sensor->value : null,
                 $low[0] ?? null,
                 $low[1] ?? null,
                 $high[1] ?? null,

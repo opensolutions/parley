@@ -48,6 +48,21 @@ final class Lags
     }
 
     /**
+     * @return list<int> The ifIndex of ports which are configured to be in a LAG but are not
+     */
+    public static function unattached(Client $client): array
+    {
+        $ports = [];
+        foreach ($client->mibs()->ieee8023LagMib()->dot3adAggPortTable() as $port) {
+            if ($port->aggregateOrIndividual === true && $port->attachedAggID === 0) {
+                $ports[] = $port->index;
+            }
+        }
+
+        return $ports;
+    }
+
+    /**
      * @return array<int, list<int>> The members of each LAG, all by ifIndex
      */
     private static function fromLacp(Client $client): array
@@ -91,9 +106,28 @@ final class Lags
     private static function fromVendor(Client $client, string $objectId): array
     {
         return match (true) {
-            str_starts_with($objectId, '1.3.6.1.4.1.1916.') => self::fromExtreme($client),
+            str_starts_with($objectId, Discoverer::EXTREME) => self::fromExtreme($client),
+            str_starts_with($objectId, Discoverer::CISCO) => self::fromPagp($client),
             default => [],
         };
+    }
+
+    /**
+     * Cisco's own protocol. This also has static LAGs.
+     *
+     * @return array<int, list<int>> The members of each LAG, all by ifIndex
+     */
+    private static function fromPagp(Client $client): array
+    {
+        $members = [];
+        foreach ($client->mibs()->ciscoPagpMib()->pagpEtherChannelTable() as $port => $row) {
+            // a port which is not in a LAG is in a group of its own or, if it is down, in none
+            if ($row->groupIfIndex > 0 && $row->groupIfIndex !== $port) {
+                $members[$row->groupIfIndex][] = $port;
+            }
+        }
+
+        return $members;
     }
 
     /**

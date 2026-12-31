@@ -42,4 +42,47 @@ interface DeviceSource
      * @return array<int, list<int>> The members of each LAG, including LAGs with none, all by ifIndex
      */
     public function lags(): array;
+
+    /**
+     * @return list<int> The ifIndex of ports which are configured to be in a LAG but are not
+     */
+    public function unattached(): array;
+
+    /**
+     * @return array<int, list<Neighbour>> By ifIndex
+     */
+    public function neighbours(): array;
+
+    /**
+     * @return array<int, Vlan> By VLAN ID
+     */
+    public function vlans(Device $device): array;
+
+    /**
+     * @param int|null $vlan Just this one, and those where the device does not say which it is. Null is all of them.
+     * @return list<MacTableEntry>
+     */
+    public function macTable(Device $device, ?int $vlan = null): array;
+
+    /**
+     * @return list<ArpEntry>
+     */
+    public function arpTable(Device $device): array;
+
+    /**
+     * @return array<int, list<IpAddress>> By ifIndex
+     */
+    public function ipAddresses(): array;
+
+    /**
+     * Null if the device does not have spanning tree, or does not say
+     */
+    public function spanningTree(Device $device): ?SpanningTree;
+
+    public function health(): Health;
+
+    /**
+     * Null if the device does not have BGP, or does not say
+     */
+    public function bgp(): ?Bgp;
 }
