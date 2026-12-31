@@ -54,6 +54,12 @@ return [
     'TIMETRA-SAP-MIB' => ['sapBaseInfoTable'],
     'TIMETRA-SERV-MIB' => ['svcBaseInfoTable', 'tlsFdbInfoTable'],
     'TIMETRA-SYSTEM-MIB' => ['sgiCpuUsage', 'sgiKbMemoryAvailable', 'sgiKbMemoryPoolAllocated'],
+    'FOUNDRY-SN-AGENT-MIB' => [
+        'snChasActualTemperature', 'snChasWarningTemperature', 'snChasShutdownTemperature',
+        'snChasPwrSupplyTable', 'snChasPwrSupply2Table', 'snChasFanTable', 'snChasFan2Table',
+        'snAgentTempTable', 'snAgentTemp2Table', 'snAgentCpuUtilTable', 'snAgGblCpuUtil1MinAvg',
+        'snAgentBrdTable', 'snAgSystemDRAMTotal', 'snAgSystemDRAMFree', 'snAgGblDynMemTotal', 'snAgGblDynMemFree',
+    ],
     'JUNIPER-MIB' => ['jnxOperatingTable', 'jnxFruTable'],
     'JUNIPER-DOM-MIB' => ['jnxDomCurrentTable', 'jnxDomModuleLaneTable'],
 ];

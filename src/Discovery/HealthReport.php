@@ -12,6 +12,11 @@ use OpenSolutions\Snmp\Mib\EntityMib\EntPhysicalEntry;
 use OpenSolutions\Snmp\Mib\EntityStateMib\EntStateEntry;
 use OpenSolutions\Snmp\Mib\EntityStateMib\EntityOperState;
 use OpenSolutions\Snmp\Mib\ExtremeSystemMib\ExtremePowerSupplyStatus;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnAgentTempEntry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasFan2OperStatus;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasFanOperStatus;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupply2OperStatus;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupplyOperStatus;
 use OpenSolutions\Snmp\Mib\HuaweiEntityExtentMib\HwEntityFanPresent;
 use OpenSolutions\Snmp\Mib\HuaweiEntityExtentMib\HwEntityFanState;
 use OpenSolutions\Snmp\Mib\HuaweiEntityExtentMib\HwEntityPwrPresent;
@@ -48,6 +53,7 @@ final class HealthReport
             $discoverer->isFrom(Discoverer::JUNIPER) => self::juniper($client),
             $discoverer->isFrom(Discoverer::EXTREME) => self::extreme($client),
             $discoverer->isFrom(Discoverer::CISCO) => self::cisco($client, $discoverer->hardware()),
+            $discoverer->isFrom(Discoverer::FOUNDRY) => self::foundry($client),
             $discoverer->isFrom(Discoverer::HUAWEI) => self::huawei($client, $discoverer->hardware()),
             $discoverer->isFrom(Discoverer::NOKIA) => self::nokia($client),
             default => new Health(),
@@ -220,6 +226,102 @@ final class HealthReport
         }
 
         return new Health($temperatures, $fans, $supplies, $processors, $newer ?: $memory ?: $system);
+    }
+
+    /**
+     * Brocade and Ruckus too. A stack has its own tables, with the number of the unit; the others are for just one device.
+     */
+    private static function foundry(Client $client): Health
+    {
+        $mib = $client->mibs()->foundrySnAgentMib();
+        $status = fn (SnChasFanOperStatus|SnChasFan2OperStatus|SnChasPwrSupplyOperStatus|SnChasPwrSupply2OperStatus|null $state) => match ($state?->name) {
+            'normal' => HardwareStatus::Ok,
+            'failure' => HardwareStatus::Failed,
+            default => null,
+        };
+
+        // all temperatures are in half degrees
+        $temperatures = $fans = $supplies = $processors = $memory = [];
+        foreach ($mib->snAgentTemp2Table()->valid('value') as $row) {
+            if ($row->value !== null && $row->value !== 0) {
+                $temperatures[] = new Temperature("Unit $row->unitNum slot $row->slotNum sensor $row->sensorId", new Reading($row->value / 2, 'C'));
+            }
+        }
+        if ($temperatures === []) {
+            $rows = iterator_to_array($mib->snAgentTempTable()->valid('value'));
+            // some describe a few sensors with the same words
+            $uses = array_count_values(array_map(fn (SnAgentTempEntry $row) => Hardware::text($row->sensorDescr) ?? '', $rows));
+            foreach ($rows as $row) {
+                if ($row->value !== null && $row->value !== 0) {
+                    $name = Hardware::text($row->sensorDescr);
+                    $temperatures[] = new Temperature(
+                        $name !== null && $uses[$name] === 1 ? $name : "Slot $row->slotNum sensor $row->sensorId",
+                        new Reading($row->value / 2, 'C'),
+                    );
+                }
+            }
+        }
+        $degrees = $temperatures === [] ? $mib->snChasActualTemperature() : null;
+        if ($degrees !== null && $degrees !== 0) {
+            $limit = fn (?int $limit) => $limit > 0 ? $limit / 2 : null;
+            $temperatures[] = new Temperature('Chassis', new Reading(
+                $degrees / 2,
+                'C',
+                highWarning: $limit($mib->snChasWarningTemperature()),
+                highAlarm: $limit($mib->snChasShutdownTemperature()),
+            ));
+        }
+
+        // the descriptions are often empty, or all the same
+        foreach ($mib->snChasFan2Table() as $row) {
+            $fans[] = new HardwarePart("Fan $row->unit/$row->index", $status($row->operStatus));
+        }
+        if ($fans === []) {
+            foreach ($mib->snChasFanTable() as $index => $row) {
+                $fans[] = new HardwarePart("Fan $index", $status($row->operStatus));
+            }
+        }
+        foreach ($mib->snChasPwrSupply2Table() as $row) {
+            $supplies[] = new HardwarePart("Power supply $row->unit/$row->index", $status($row->operStatus));
+        }
+        if ($supplies === []) {
+            foreach ($mib->snChasPwrSupplyTable() as $index => $row) {
+                $supplies[] = new HardwarePart("Power supply $index", $status($row->operStatus));
+            }
+        }
+
+        foreach ($mib->snAgentCpuUtilTable() as $row) {
+            $load = $row->utilPercent ?? ($row->util100thPercent === null ? null : (int) round($row->util100thPercent / 100));
+            // each is there for a few lengths of time, in seconds
+            if ($row->utilInterval === 60 && $load !== null) {
+                $processors[] = new Processor("Slot $row->utilSlotNum processor $row->utilCpuId", $load);
+            }
+        }
+        $load = $processors === [] ? $mib->snAgGblCpuUtil1MinAvg() : null;
+        if ($load !== null) {
+            $processors[] = new Processor('System', $load);
+        }
+
+        foreach ($mib->snAgentBrdTable() as $index => $row) {
+            if ($row->memoryTotal > 0 && $row->memoryAvailable !== null) {
+                $name = Hardware::text($row->mainBrdDescription) ?? "Module $index";
+                $memory[] = new Memory($name, (int) $row->memoryTotal - (int) $row->memoryAvailable, (int) $row->memoryTotal);
+            }
+        }
+        if ($memory === []) {
+            // the older objects also work above 2 GB, for which the newer ones are too small
+            $total = $mib->snAgSystemDRAMTotal();
+            $free = $mib->snAgSystemDRAMFree();
+            if ($total === null || $total <= 0 || $free === null || $free < 0) {
+                $total = $mib->snAgGblDynMemTotal();
+                $free = $mib->snAgGblDynMemFree();
+            }
+            if ($total > 0 && $free !== null) {
+                $memory[] = new Memory('System', $total - $free, $total);
+            }
+        }
+
+        return new Health($temperatures, $fans, $supplies, $processors, $memory);
     }
 
     /**

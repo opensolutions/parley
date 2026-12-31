@@ -42,6 +42,7 @@ final class Discoverer implements DeviceSource
     public const string ARISTA = '1.3.6.1.4.1.30065.';
     public const string CISCO = '1.3.6.1.4.1.9.';
     public const string EXTREME = '1.3.6.1.4.1.1916.';
+    public const string FOUNDRY = '1.3.6.1.4.1.1991.';
     public const string HUAWEI = '1.3.6.1.4.1.2011.';
     public const string JUNIPER = '1.3.6.1.4.1.2636.';
     public const string NOKIA = '1.3.6.1.4.1.6527.';

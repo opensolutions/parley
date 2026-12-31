@@ -75,6 +75,8 @@ const MIBS = [
     'huawei/HUAWEI-L2VLAN-MIB',
     'huawei/HUAWEI-MIB',
     'ATM-TC-MIB',
+    'brocade/FOUNDRY-SN-AGENT-MIB',
+    'brocade/FOUNDRY-SN-ROOT-MIB',
     'IEEE8021-PAE-MIB',
 ];
 

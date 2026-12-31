@@ -20,6 +20,15 @@ use OpenSolutions\Snmp\Mib\ExtremeSoftwareMonitorMib\ExtremeMemoryMonitorSystemE
 use OpenSolutions\Snmp\Mib\ExtremeSystemMib;
 use OpenSolutions\Snmp\Mib\ExtremeSystemMib\ExtremeFanStatusEntry;
 use OpenSolutions\Snmp\Mib\ExtremeSystemMib\ExtremePowerSupplyEntry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnAgentBrdEntry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnAgentCpuUtilEntry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnAgentTemp2Entry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnAgentTempEntry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasFan2Entry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasFanEntry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupply2Entry;
+use OpenSolutions\Snmp\Mib\FoundrySnAgentMib\SnChasPwrSupplyEntry;
 use OpenSolutions\Snmp\Mib\HostResourcesMib\HrProcessorEntry;
 use OpenSolutions\Snmp\Mib\HostResourcesMib\HrStorageEntry;
 use OpenSolutions\Snmp\Mib\JuniperMib\JnxOperatingEntry;
@@ -199,6 +208,92 @@ final class HealthTest extends TestCase
             'size' => $size,
             'used' => $used,
         ];
+    }
+
+    /**
+     * One device, with a slot for each module. Temperatures are in half degrees.
+     */
+    public function testFoundry(): void
+    {
+        self::assertSame([
+            'temperatures' => ['CPU temperature: 40.50 C ', 'Slot 2 sensor 1: -2.50 C ', 'Slot 2 sensor 2: 30.00 C ', 'Slot 3 sensor 1: 25.00 C '],
+            'fans' => ['Fan 1: ok ', 'Fan 2: failed ', 'Fan 3:  '],
+            'powerSupplies' => ['Power supply 1: ok ', 'Power supply 2: failed '],
+            'processors' => ['Slot 1 processor 1: 7', 'Slot 2 processor 1: 13'],
+            'memory' => ['Management Module: 75% of 4294967296'],
+        ], self::describe(Values::open(Values::device(
+            Values::FOUNDRY,
+            [],
+            Values::table(SnAgentTempEntry::class, [
+                '1.1' => ['sensorDescr' => 'CPU temperature', 'value' => 81],
+                '1.2' => ['sensorDescr' => 'Not there', 'value' => 0],
+                '2.1' => ['sensorDescr' => 'Line module', 'value' => -5],
+                '2.2' => ['sensorDescr' => 'Line module', 'value' => 60],
+                '3.1' => ['value' => 50],
+            ]),
+            Values::table(SnChasFanEntry::class, [1 => ['operStatus' => 2], 2 => ['operStatus' => 3], 3 => ['operStatus' => 1]]),
+            Values::table(SnChasPwrSupplyEntry::class, [1 => ['operStatus' => 2], 2 => ['operStatus' => 3]]),
+            Values::table(SnAgentCpuUtilEntry::class, [
+                '1.1.1' => ['utilPercent' => 99],
+                '1.1.60' => ['utilPercent' => 7],
+                '1.1.300' => ['utilPercent' => 50],
+                '2.1.60' => ['util100thPercent' => 1260],
+            ]),
+            Values::table(SnAgentBrdEntry::class, [
+                1 => ['mainBrdDescription' => 'Management Module', 'memoryTotal' => 4294967296, 'memoryAvailable' => 1073741824],
+                2 => ['mainBrdDescription' => 'Empty', 'memoryTotal' => 0, 'memoryAvailable' => 0],
+            ]),
+        ))->health));
+    }
+
+    /**
+     * Which also has the tables for a single device, but just for one of the units
+     */
+    public function testFoundryStack(): void
+    {
+        $health = self::describe(Values::open(Values::device(
+            Values::FOUNDRY,
+            [],
+            Values::table(SnAgentTempEntry::class, ['1.1' => ['value' => 81]]),
+            Values::table(SnAgentTemp2Entry::class, ['1.1.1' => ['value' => 81], '2.1.1' => ['value' => 90]]),
+            Values::table(SnChasFanEntry::class, [1 => ['operStatus' => 2]]),
+            Values::table(SnChasFan2Entry::class, ['1.1' => ['operStatus' => 2], '2.1' => ['operStatus' => 3]]),
+            Values::table(SnChasPwrSupplyEntry::class, [1 => ['operStatus' => 2]]),
+            Values::table(SnChasPwrSupply2Entry::class, ['1.1' => ['operStatus' => 2], '2.1' => ['operStatus' => 3]]),
+        ))->health);
+
+        self::assertSame(['Unit 1 slot 1 sensor 1: 40.50 C ', 'Unit 2 slot 1 sensor 1: 45.00 C '], $health['temperatures']);
+        self::assertSame(['Fan 1/1: ok ', 'Fan 2/1: failed '], $health['fans']);
+        self::assertSame(['Power supply 1/1: ok ', 'Power supply 2/1: failed '], $health['powerSupplies']);
+    }
+
+    /**
+     * Older ones only have a value for the whole device
+     */
+    public function testOlderFoundry(): void
+    {
+        $health = fn (array $objects) => self::describe(Values::open(Values::device(
+            Values::FOUNDRY,
+            [],
+            Values::objects(FoundrySnAgentMib::OBJECTS, $objects),
+        ))->health);
+        $objects = [
+            'snChasActualTemperature' => 131,
+            'snChasWarningTemperature' => 130,
+            'snChasShutdownTemperature' => 150,
+            'snAgGblCpuUtil1MinAvg' => 12,
+            'snAgGblDynMemTotal' => 3000000000,
+            'snAgGblDynMemFree' => 1500000000,
+        ];
+
+        $found = $health($objects);
+        self::assertSame(['Chassis: 65.50 C warning'], $found['temperatures']);
+        self::assertSame(['System: 12'], $found['processors']);
+        self::assertSame(['System: 50% of 3000000000'], $found['memory']);
+
+        self::assertSame(['System: 25% of 1000'], $health(['snAgSystemDRAMTotal' => 1000, 'snAgSystemDRAMFree' => 750] + $objects)['memory']);
+        // too big for the newer object
+        self::assertSame(['System: 50% of 3000000000'], $health(['snAgSystemDRAMTotal' => -1294967296, 'snAgSystemDRAMFree' => 1500000000] + $objects)['memory']);
     }
 
     /** @return array<string, list<string>> */

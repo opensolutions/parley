@@ -262,6 +262,11 @@ final readonly class Mibs
         return new TimetraSystemMib($this->transport);
     }
 
+    public function foundrySnAgentMib(): FoundrySnAgentMib
+    {
+        return new FoundrySnAgentMib($this->transport);
+    }
+
     public function juniperMib(): JuniperMib
     {
         return new JuniperMib($this->transport);
