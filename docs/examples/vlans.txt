@@ -1,0 +1,13 @@
+// #region vlans
+10 peering
+    tagged:   Ethernet7
+    untagged: Ethernet1, Ethernet2, Ethernet3
+20 management
+    tagged:   Ethernet7
+    untagged: 
+// #endregion vlans
+
+// #region interface
+Ethernet1 is in peering
+Ethernet7 has 10, 20
+// #endregion interface

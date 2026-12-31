@@ -12,22 +12,43 @@ php tools/record.php arista-7280 -v2c -c <community> <host>
 This only reads from the device. It leaves two files:
 
 - `recordings/arista-7280.txt` is the original. Git ignores this, and it should stay with you.
-- `tests/fixtures/devices/arista-7280.txt` is the anonymised copy. Names, descriptions, addresses, serial numbers and traffic have been
-  removed or replaced.
+- `tests/fixtures/devices/arista-7280.txt` is the anonymised copy.
+
+With Cisco, there is also a file for each VLAN in both, such as `cisco@10.txt`, as that is how Cisco has MAC addresses and spanning tree.
+To add just those to a recording that you already have:
+
+```sh
+php tools/record.php cisco --vlans -v2c -c <community> <host>
+```
+
+In the copy:
+
+| | |
+|---|---|
+| **Replaced** | Host names, descriptions, the names of VLANs and neighbours, and MAC addresses |
+| **Set to zero** | Traffic |
+| **Left out** | IP addresses, BGP sessions, serial numbers and anything else that we do not know to be safe |
+| **Kept** | Models, versions, VLAN IDs, hardware health, light levels, and which port each MAC address and neighbour is on |
 
 It then lists all of the text that it kept. **Please read that** before you share the second file, as only you can recognise your
 customers' names.
 
-If you can, also tell us what the CLI says about its LAGs and light levels, so that we can compare them.
+If you can, also tell us what the CLI says about its LAGs, VLANs, neighbours and light levels, so that we can compare them.
 
 ## Adding a vendor
 
 `src/Discovery` is the only place for anything specific to a vendor:
 
-- `Platforms` recognises devices from their description or object ID
-- `Lags` finds LAGs, for those which do not use either of the standard ways
-- `SensorTransceivers` and `JuniperTransceivers` have the light levels
-- `MediaType` has the vendors' own types of transceiver
+| | |
+|---|---|
+| `Platforms` | Recognises devices from their description or object ID |
+| `HealthReport` | Temperatures, fans, power supplies, processors and memory |
+| `SensorTransceivers`, `JuniperTransceivers`, etc. | Light levels |
+| `MediaType` | The vendors' own types of transceiver |
+| `Lags` | LAGs, for those which do not use either of the standard ways |
+| `Vlans`, `MacTable`, `SpanningTrees` | Switching |
+| `IpAddresses`, `BgpSessions` | Routing |
+| `Neighbours` | LLDP and CDP |
 
 Only ask for a vendor's own tables on that vendor's devices, so that others are not slowed down.
 
@@ -83,4 +104,4 @@ npm run dev
 ```
 
 The examples with output are in `docs/examples`. The tests run each of them against a recording and check that the output is what the
-page says.
+page says. As our recordings have no IP addresses or BGP, some use the small, made up network in `docs/examples/network`.

@@ -1,0 +1,21 @@
+// #region all
+FPC: EX4600-40F @ 0/*/*: 48.00 C
+PIC: EX4600-EM-8F @ 0/1/*: 37.00 C
+PIC: EX4600-EM-8F @ 0/2/*: 36.00 C
+Routing Engine 0: 48.00 C
+Fan Tray 0 @ 0/0/*: ok
+Fan Tray 1 @ 0/1/*: ok
+Fan Tray 2 @ 0/2/*: ok
+Fan Tray 3 @ 0/3/*: ok
+Fan Tray 4 @ 0/4/*: ok
+Power Supply 0 @ 0/0/*: ok
+Power Supply 1 @ 0/1/*: ok
+FPC: EX4600-40F @ 0/*/*: 25%
+Routing Engine 0: 25%
+FPC: EX4600-40F @ 0/*/*: 71% used
+Routing Engine 0: 71% used
+// #endregion all
+
+// #region problems
+0 problems
+// #endregion problems

@@ -16,10 +16,10 @@ namespaces, so you can have both installed and move a piece at a time.
 | OSS_SNMP | Now |
 |---|---|
 | `new SNMP($ip, $community)` | `Client::v2c($ip, community: $community)` |
-| `setSecName()`, `setAuthProtocol()`, etc. | `Client::v3()`. See [connecting](./getting-started#connecting). |
+| `setSecName()`, `setAuthProtocol()`, etc. | `Client::v3()`. See [connecting](/introduction/getting-started#connecting). |
 | `setTimeout()`, in microseconds | `timeout:`, in seconds |
 | `disableCache()` | `$client->device()` again |
-| `OSS_SNMP\Exception` | [`SnmpException`](./errors) |
+| `OSS_SNMP\Exception` | [`SnmpException`](/introduction/errors) |
 
 ## Devices
 
@@ -49,11 +49,11 @@ Here, `$host` is the old `SNMP` object, `$client` is the new `Client` and `$swit
 
 For an array by ifIndex, as before:
 
-<<< ./examples/moving.php#names{php}
+<<< @/examples/moving.php#names{php}
 
 If you have stored the numbers for a status, those are still in the MIB:
 
-<<< ./examples/moving.php#numbers{php}
+<<< @/examples/moving.php#numbers{php}
 
 ## LAGs and media
 
@@ -62,16 +62,27 @@ If you have stored the numbers for a status, those are still in the MIB:
 | `useLAG()->getLAGPorts()` | `$switch->lags`, each with `members` |
 | `useLAG()->portAttachedIds()` | `$if->lag?->ifIndex` |
 | `useLAG()->isAggregatePorts()` | `$if->lag !== null` |
+| `useLAG()->findFailedLAGPorts()` | `$switch->unattachedLagPorts` |
 | `useMAU()->types()` | `$if->media?->type` ⚠️ 10GBASE-LR, not 10GigBaseLR |
 | `useMAU()->states()`, `jackTypes()` | `$if->media?->status`, `jack` |
 | `useMAU()->autonegAdminState()` | `$if->media?->autoNegotiationEnabled` |
 
-## Not here yet
+## Everything else
 
-- Neighbours (LLDP and CDP), VLANs, MAC address tables, spanning tree, ARP, BGP sessions and hardware health do not have an API of
-  their own yet. Some of their [MIBs](./mibs) may be available.
-- `findFailedLAGPorts()`
-- `set()`
+| OSS_SNMP | Now |
+|---|---|
+| `useLLDP()`, `useCisco_CDP()->neighbours()` | `$if->neighbours`. See [neighbours](/network/neighbours). |
+| `useCisco_CDP()->crawl()`, `linkTopology()` | `Topology::discover()`. See [network discovery](/network/topology). |
+| `useCisco_VTP()`, `useCisco_VlanMembership()`, `useExtreme_Vlan()` | `$switch->vlans`. See [VLANs](/switching/vlans). |
+| `useBridge()->macAddressList()` | `$switch->macTable`. See [MAC addresses](/switching/mac-addresses). |
+| `useCisco_RSTP()`, `useCisco_MST()`, `useCisco_SMST()` | `$switch->spanningTree`. See [spanning tree](/switching/spanning-tree). |
+| `useIp()`, `useRFC1213()` | `$if->ipAddresses` and `$switch->arpTable`. See [IP addresses](/routing/ip-addresses). |
+| `useBGP()` | `$router->bgp`. See [BGP](/routing/bgp). |
+| `useExtreme_System_Common()`, `useExtreme_SwMonitor_Cpu()`, `useJuniper()`, etc. | `$switch->health`. See [health](/hardware/health). |
+| `useEntity()` | `$client->mibs()->entityMib()` |
+| `set()` | `$client->set()`. See [changing a device](/advanced/changing-a-device). |
 
-There are no plans for Asterisk, VDSL2 or the routing table. If you need one of them, please
+## What is not here
+
+Asterisk, VDSL2 and the routing table, and there are no plans for them. If you need one, please
 [open an issue](https://github.com/opensolutions/snmp/issues).

@@ -1,0 +1,61 @@
+# BGP
+
+<<< @/examples/bgp.php#sessions{php}
+
+<<< @/examples/bgp.txt#sessions{txt}
+
+`$router->bgp` is `null` if the device does not use BGP, or does not say. It has the device's own `as` and `routerId`, and its `sessions`.
+
+## What is down
+
+A session which is shut down on purpose is not a problem, so check `isEnabled` too:
+
+<<< @/examples/bgp.php#down{php}
+
+<<< @/examples/bgp.txt#down{txt}
+
+## Sessions
+
+| Property | |
+|---|---|
+| `address`, `as`, `routerId` | The peer's |
+| `localAddress`, `localAs` | This device's |
+| `description` | From the device's config |
+| `state` | `Idle`, `Connect`, `Active`, `OpenSent`, `OpenConfirm` or `Established`. Or use `isEstablished()`. |
+| `isEnabled` | Whether it is not shut down in the config |
+| `stateFor` | How long it has been established or, if it is not, since it was. In seconds. |
+| `prefixes` | See below |
+| `updatesReceived`, `updatesSent` | |
+| `lastError` | Hold Timer Expired |
+| `instance` | The routing instance, or VRF. `null` is the default one. |
+
+::: tip Active means down
+It is BGP's name for actively trying to connect. Only `Established` is up.
+:::
+
+## Prefixes
+
+These are by address family, as a session can have more than one:
+
+```php
+$session->prefixes['ipv4 unicast']->accepted ?? null;
+$session->prefixes['ipv6 unicast']->received ?? null;       // before any filters
+$session->prefixes['ipv6 unicast']->advertised ?? null;
+```
+
+The standard MIB does not have these, and so they need one of the vendors below.
+
+## Finding a session
+
+`sessions` is an array by the peer's address. As the same address can be in more than one routing instance, those which are not in the
+default one have its name after the address:
+
+```php
+$router->bgp->sessions['192.0.2.1'] ?? null;
+$router->bgp->sessions['192.0.2.1 customers'] ?? null;
+```
+
+## IPv6
+
+The standard MIB for BGP only has IPv4 peers. We have IPv6 for Arista, Cisco, Huawei, Juniper and Nokia SR OS, which have their own.
+From any other vendor, **IPv6 sessions will be missing** rather than shown as down.

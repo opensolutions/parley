@@ -1,9 +1,9 @@
 // #region lanes
 40GBASE-SR4, 27.00 C
 Lane 1: received -2.68 dBm, sent -0.47 dBm, ok
-Lane 2: received -2.63 dBm, sent -0.59 dBm, ok
+Lane 2: received -2.60 dBm, sent -0.50 dBm, ok
 Lane 3: received -2.63 dBm, sent -0.60 dBm, ok
-Lane 4: received -2.77 dBm, sent -0.48 dBm, ok
+Lane 4: received -2.77 dBm, sent -0.58 dBm, ok
 // #endregion lanes
 
 // #region problems

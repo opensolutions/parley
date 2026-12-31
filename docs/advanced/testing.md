@@ -14,9 +14,12 @@ $switch = Client::replay(__DIR__ . '/switch.txt')->device();
 
 Everything else is the same. The options matter: `-m ''` and `-Onx` stop `snmpwalk` from changing the values.
 
+With Cisco, MAC addresses and spanning tree are separate for each VLAN. If you need those, record `.1.3.6.1.2.1.17` for each one, with the
+community as in `public@10`, to a file beside the first called `switch@10.txt`. `Client::replay()` finds them by itself.
+
 ::: danger Recordings have more in them than you might expect
 Descriptions often have customers' names, and a full recording has addresses, serial numbers and more. Do not put one in a public
-repository. Our own are [anonymised](./contributing#adding-a-device).
+repository. Our own are [anonymised](/reference/contributing#adding-a-device).
 :::
 
 It makes this easier if your own code takes a `Device`, rather than making the connection itself:

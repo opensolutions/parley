@@ -2,9 +2,9 @@
 
 ## Light levels
 
-<<< ./examples/transceivers.php#lanes{php}
+<<< @/examples/transceivers.php#lanes{php}
 
-<<< ./examples/transceivers.txt#lanes{txt}
+<<< @/examples/transceivers.txt#lanes{txt}
 
 `$if->transceiver` is `null` if there is nothing there, or if the device does not say.
 
@@ -30,9 +30,9 @@ the reading compares with those: `Ok`, `Warning` or `Alarm`. It is `null` if the
 
 So, to find everything which needs attention:
 
-<<< ./examples/transceivers.php#problems{php}
+<<< @/examples/transceivers.php#problems{php}
 
-<<< ./examples/transceivers.txt#problems{txt}
+<<< @/examples/transceivers.txt#problems{txt}
 
 No light is about -40 dBm (`Reading::NO_LIGHT`). Some devices give a little less.
 
@@ -47,7 +47,7 @@ No light is about -40 dBm (`Reading::NO_LIGHT`). Some devices give a little less
 | `status`, `available`, `jack` | |
 | `autoNegotiationSupported`, `autoNegotiationEnabled` | |
 
-All but the first two need the device to support MAU-MIB. See [vendors](./vendors#what-each-supports).
+All but the first two need the device to support MAU-MIB. See [vendors](/reference/vendors#what-each-supports).
 
 `$if->canHaveTransceiver` is `true` for a slot, even if it is empty. It is `null` if we cannot tell, as many devices do not list their
 empty slots.

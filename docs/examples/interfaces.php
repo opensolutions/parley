@@ -44,5 +44,6 @@ echo "\n";
 $unit = $switch->interface('ae1.0');
 
 echo "{$unit->name} is part of {$unit->parent?->name}\n";
-echo implode(', ', $switch->interface('ae1')->subinterfaces->pluck('name')), "\n";
+$units = $switch->interface('ae1')->subinterfaces;
+echo implode(', ', $units->pluck('name')), "\n";
 // #endregion units

@@ -19,5 +19,7 @@ echo $names[$switch->interface('Gi0/1')->ifIndex], "\n";
 // #region numbers
 $ifIndex = $switch->interface('Gi0/1')->ifIndex;
 
-echo $client->mibs()->ifMib()->ifEntry($ifIndex)->operStatus?->value, "\n";     // 1 is up
+$row = $client->mibs()->ifMib()->ifEntry($ifIndex);
+
+echo $row->operStatus?->value, "\n";        // 1 is up
 // #endregion numbers

@@ -2,9 +2,9 @@
 
 ## One interface
 
-<<< ./examples/interfaces.php#one{php}
+<<< @/examples/interfaces.php#one{php}
 
-<<< ./examples/interfaces.txt#one{txt}
+<<< @/examples/interfaces.txt#one{txt}
 
 Names can be either the short or the long one, such as `Gi0/1` or `GigabitEthernet0/1`. An ifIndex must be an integer: a string is
 always a name.
@@ -22,15 +22,19 @@ always a name.
 | `speed` | In Mbps |
 | `mtu` | |
 | `macAddress` | 00:1b:2c:3d:4e:5f |
-| `media`, `transceiver` | See [transceivers](./transceivers) |
+| `media`, `transceiver` | See [transceivers](/hardware/transceivers) |
+| `untaggedVlan`, `taggedVlans` | See [VLANs](/switching/vlans) |
+| `macTable` | See [MAC addresses](/switching/mac-addresses) |
+| `ipAddresses` | See [IP addresses](/routing/ip-addresses) |
+| `neighbours` | See [neighbours](/network/neighbours) |
 
 ## Many interfaces
 
 `$switch->interfaces` is a collection which you can filter, loop over, count, or use as an array by ifIndex:
 
-<<< ./examples/interfaces.php#filter{php}
+<<< @/examples/interfaces.php#filter{php}
 
-<<< ./examples/interfaces.txt#filter{txt}
+<<< @/examples/interfaces.txt#filter{txt}
 
 The filters are `physical()`, `lags()`, `subinterfaces()`, `vlans()`, `ofKind()`, `up()`, `enabled()` and `filter()`. Each returns another
 collection, so you can chain them. There are also `first()`, `map()`, `pluck()`, `all()`, `isEmpty()` and `isNotEmpty()`.
@@ -59,9 +63,9 @@ filter all allow for this.
 
 ## Subinterfaces
 
-<<< ./examples/interfaces.php#units{php}
+<<< @/examples/interfaces.php#units{php}
 
-<<< ./examples/interfaces.txt#units{txt}
+<<< @/examples/interfaces.txt#units{txt}
 
 ## Counters
 

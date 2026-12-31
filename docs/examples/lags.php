@@ -13,5 +13,6 @@ foreach ($switch->lags as $lag) {
     echo "{$lag->name}: ", implode(', ', $lag->members->pluck('name')), "\n";
 }
 
-echo 'et-0/0/26 is in ', $switch->interface('et-0/0/26')->lag?->name ?? 'no LAG', "\n";
+$if = $switch->interface('et-0/0/26');
+echo "{$if->name} is in ", $if->lag?->name ?? 'no LAG', "\n";
 // #endregion example

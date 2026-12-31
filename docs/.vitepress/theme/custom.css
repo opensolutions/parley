@@ -1,0 +1,4 @@
+/* so that most examples fit without scrolling */
+:root {
+  --vp-code-font-size: 0.8em;
+}

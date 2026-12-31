@@ -50,11 +50,11 @@ final class DocsTest extends TestCase
     /**
      * VitePress does not fail if one is missing
      */
-    public function testExamplesWhichPagesUseExist(): void
+    public function testPagesUseEveryExampleAndNoOthers(): void
     {
-        $used = 0;
-        foreach (glob(self::DOCS . '/*.md') ?: [] as $page) {
-            preg_match_all('/^<<< (\S+?)(?:#(\w+))?(?:\{.*?\})?(?: \[.+\])?$/m', (string) file_get_contents($page), $matches, PREG_SET_ORDER);
+        $used = [];
+        foreach (glob(self::DOCS . '/*/*.md') ?: [] as $page) {
+            preg_match_all('/^<<< @\/(\S+?)(?:#(\w+))?(?:\{.*?\})?(?: \[.+\])?$/m', (string) file_get_contents($page), $matches, PREG_SET_ORDER);
 
             foreach ($matches as $match) {
                 $file = self::DOCS . "/$match[1]";
@@ -62,10 +62,11 @@ final class DocsTest extends TestCase
                 if (($match[2] ?? '') !== '') {
                     self::assertStringContainsString("// #region $match[2]\n", (string) file_get_contents($file), basename($page));
                 }
-                $used++;
+                $used[] = basename($match[1]);
             }
         }
 
-        self::assertGreaterThan(0, $used);
+        $examples = array_map(basename(...), glob(self::DOCS . '/examples/*.*') ?: []);
+        self::assertSame(['moving.txt'], array_values(array_diff($examples, $used)), 'Every example is on a page, less this output');
     }
 }

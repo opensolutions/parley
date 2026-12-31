@@ -1,0 +1,20 @@
+// #region all
+02:00:00:00:00:04 is on Ethernet7 in VLAN 10
+02:00:00:00:00:51 is on Ethernet1 in VLAN 10
+02:00:00:00:00:52 is on Ethernet2 in VLAN 10
+02:00:00:00:00:53 is on Ethernet7 in VLAN 10
+// #endregion all
+
+// #region narrower
+4 in VLAN 10
+1 on Ethernet1: 02:00:00:00:00:51
+// #endregion narrower
+
+// #region find
+edge2 Ethernet1: Customer C
+// #endregion find
+
+// #region several
+Customer A: 02:00:00:00:00:51
+Customer B: 02:00:00:00:00:52
+// #endregion several

@@ -13,31 +13,79 @@ export default defineConfig({
 
   themeConfig: {
     nav: [
-      { text: 'Guide', link: '/getting-started' },
-      { text: 'Vendors', link: '/vendors' },
-      { text: 'Moving from OSS_SNMP', link: '/moving-from-oss-snmp' },
+      { text: 'Guide', link: '/introduction/getting-started' },
+      { text: 'Vendors', link: '/reference/vendors' },
+      { text: 'Moving from OSS_SNMP', link: '/reference/moving-from-oss-snmp' },
     ],
 
     sidebar: [
       {
-        text: 'Guide',
+        text: 'Introduction',
+        collapsed: false,
         items: [
-          { text: 'Getting started', link: '/getting-started' },
-          { text: 'Devices', link: '/devices' },
-          { text: 'Interfaces', link: '/interfaces' },
-          { text: 'LAGs', link: '/lags' },
-          { text: 'Transceivers', link: '/transceivers' },
-          { text: 'Using the MIBs', link: '/mibs' },
-          { text: 'Errors and timeouts', link: '/errors' },
-          { text: 'Testing your application', link: '/testing' },
+          { text: 'Getting started', link: '/introduction/getting-started' },
+          { text: 'How it works', link: '/introduction/how-it-works' },
+          { text: 'Errors and timeouts', link: '/introduction/errors' },
+        ],
+      },
+      {
+        text: 'Hardware',
+        collapsed: false,
+        items: [
+          { text: 'Devices', link: '/hardware/devices' },
+          { text: 'Health', link: '/hardware/health' },
+          { text: 'Transceivers', link: '/hardware/transceivers' },
+        ],
+      },
+      {
+        text: 'Interfaces',
+        collapsed: false,
+        items: [
+          { text: 'Interfaces', link: '/interfaces/interfaces' },
+          { text: 'LAGs', link: '/interfaces/lags' },
+        ],
+      },
+      {
+        text: 'Switching',
+        collapsed: false,
+        items: [
+          { text: 'VLANs', link: '/switching/vlans' },
+          { text: 'MAC addresses', link: '/switching/mac-addresses' },
+          { text: 'Spanning tree', link: '/switching/spanning-tree' },
+        ],
+      },
+      {
+        text: 'Routing',
+        collapsed: false,
+        items: [
+          { text: 'IP addresses and ARP', link: '/routing/ip-addresses' },
+          { text: 'BGP', link: '/routing/bgp' },
+        ],
+      },
+      {
+        text: 'The network',
+        collapsed: false,
+        items: [
+          { text: 'Neighbours', link: '/network/neighbours' },
+          { text: 'Network discovery', link: '/network/topology' },
+        ],
+      },
+      {
+        text: 'Going further',
+        collapsed: false,
+        items: [
+          { text: 'Using the MIBs', link: '/advanced/mibs' },
+          { text: 'Changing a device', link: '/advanced/changing-a-device' },
+          { text: 'Testing your application', link: '/advanced/testing' },
         ],
       },
       {
         text: 'Reference',
+        collapsed: false,
         items: [
-          { text: 'Vendors', link: '/vendors' },
-          { text: 'Moving from OSS_SNMP', link: '/moving-from-oss-snmp' },
-          { text: 'Contributing', link: '/contributing' },
+          { text: 'Vendors', link: '/reference/vendors' },
+          { text: 'Moving from OSS_SNMP', link: '/reference/moving-from-oss-snmp' },
+          { text: 'Contributing', link: '/reference/contributing' },
         ],
       },
     ],

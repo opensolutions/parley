@@ -21,11 +21,11 @@ composer require opensolutions/snmp:dev-main
 
 With SNMP v2c:
 
-<<< ./examples/connect.php#v2c{php}
+<<< @/examples/connect.php#v2c{php}
 
 or with v3, which you should use if your devices support it:
 
-<<< ./examples/connect.php#v3{php}
+<<< @/examples/connect.php#v3{php}
 
 Authentication can be `Auth::sha512()`, `sha256()`, `sha1()` or `md5()`, and encryption can be `Priv::aes128()` or `des()`. Those are
 what PHP's extension supports. Leave out `priv`, or both, if your device does not use them. There is also `Client::v1()`.
@@ -33,23 +33,16 @@ what PHP's extension supports. Leave out `priv`, or both, if your device does no
 Each of these can also have a port, a timeout in seconds and a number of retries. Hosts can be a name, an IPv4 address or an IPv6
 address:
 
-<<< ./examples/connect.php#options{php}
+<<< @/examples/connect.php#options{php}
 
 By default, the timeout is one second and there are two retries.
 
 ## Your first script
 
-<<< ./examples/quick-start.php#example{php}
+<<< @/examples/quick-start.php#example{php}
 
 For a Juniper EX4600, that gives:
 
-<<< ./examples/quick-start.txt{txt}
+<<< @/examples/quick-start.txt{txt}
 
-## How it works
-
-**Nothing is requested until you use it.** Connecting does not send anything, and so a wrong address only shows when you first ask
-for something. See [errors and timeouts](./errors).
-
-**Everything is only requested once**, so that what you see all agrees. To get new values, call `$client->device()` again.
-
-**Anything that the device does not have is `null`.** It is worth using `?->` when you read values.
+Next, see [how it works](/introduction/how-it-works), which explains a few things that are true of everything else here.

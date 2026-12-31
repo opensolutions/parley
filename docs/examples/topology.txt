@@ -1,0 +1,13 @@
+// #region discover
+Asked: core1, edge1, edge2
+core1 Ethernet1 - edge1 Ethernet7
+core1 Ethernet2 - edge2 Ethernet7
+core1 Ethernet3 - router1.example.net xe-0/0/0 (not asked)
+// #endregion discover
+
+// #region graph
+graph LR
+    core1 ---|Ethernet1| edge1
+    core1 ---|Ethernet2| edge2
+    core1 ---|Ethernet3| router1
+// #endregion graph

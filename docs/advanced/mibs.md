@@ -1,11 +1,11 @@
 # Using the MIBs
 
-The [device](./devices) should have what you usually need. For anything else, there is a class for each MIB that we include, with the
+The [device](/hardware/devices) should have what you usually need. For anything else, there is a class for each MIB that we include, with the
 names from the MIB:
 
-<<< ./examples/mibs.php#table{php}
+<<< @/examples/mibs.php#table{php}
 
-<<< ./examples/mibs.txt#table{txt}
+<<< @/examples/mibs.txt#table{txt}
 
 Each MIB has:
 
@@ -13,9 +13,9 @@ Each MIB has:
 - **a method for one row**, such as `ifEntry(525)`. This throws a `NoSuchRowException` if there is no such row.
 - **a method for each single value**, such as `sysObjectID()`.
 
-<<< ./examples/mibs.php#single{php}
+<<< @/examples/mibs.php#single{php}
 
-<<< ./examples/mibs.txt#single{txt}
+<<< @/examples/mibs.txt#single{txt}
 
 `$client->engine()` is the device's SNMP agent, from SNMP-FRAMEWORK-MIB.
 
@@ -51,8 +51,10 @@ for one row asks for just that row, and so is quicker if that is all you need.
 
 If we do not have the MIB, you can still request an OID:
 
-<<< ./examples/mibs.php#raw{php}
+<<< @/examples/mibs.php#raw{php}
 
-<<< ./examples/mibs.txt#raw{txt}
+<<< @/examples/mibs.txt#raw{txt}
 
-`$client->transport->walk($oid)` returns everything below an OID. Please also consider [adding the MIB](./contributing#adding-a-mib).
+`$client->transport->walk($oid)` returns everything below an OID. To change something, see [changing a device](/advanced/changing-a-device).
+
+Please also consider [adding the MIB](/reference/contributing#adding-a-mib).

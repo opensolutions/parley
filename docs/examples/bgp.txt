@@ -1,0 +1,9 @@
+// #region sessions
+AS64500
+AS64501 198.51.100.2: established
+AS64502 198.51.100.3: active
+// #endregion sessions
+
+// #region down
+AS64502 has been down for 2 hours: Hold Timer Expired
+// #endregion down

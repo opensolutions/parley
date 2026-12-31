@@ -7,7 +7,7 @@ All exceptions extend `OpenSolutions\Snmp\Exception\SnmpException`:
 | `TimeoutException` | The device did not respond |
 | `AuthenticationException` | It rejected the v3 credentials, or they do not have access to what you asked for |
 | `NoSuchInterfaceException` | From `$switch->interface()` |
-| `NoSuchRowException` | When you ask a [MIB](./mibs) for one row |
+| `NoSuchRowException` | When you ask a [MIB](/advanced/mibs) for one row |
 
 Mistakes in your own code, such as encryption without authentication, are PHP's `InvalidArgumentException`.
 
@@ -21,10 +21,11 @@ times out, check those first, and then if it allows SNMP from your address.
 As nothing is requested until you use it, connecting does not fail. The exception comes from the first line that needs an answer:
 
 ```php
-$switch = Client::v2c('192.0.2.1', community: 'wrong')->device();   // fine
+// fine
+$switch = Client::v2c('192.0.2.1', community: 'wrong')->device();
 
 try {
-    $name = $switch->name;                                          // the exception is from here
+    $name = $switch->name;      // the exception is from here
 } catch (TimeoutException $e) {
     // ...
 }
@@ -41,6 +42,6 @@ The timeout is for each attempt. With the defaults of one second and two retries
 A value that the device does not have is not an error, and is `null`. An interface that does not exist is one, unless you use
 `findInterface()`:
 
-<<< ./examples/errors.php#missing{php}
+<<< @/examples/errors.php#missing{php}
 
-<<< ./examples/errors.txt{txt}
+<<< @/examples/errors.txt{txt}

@@ -1,0 +1,12 @@
+// #region tree
+Using rstp
+This is the root
+ae0: designated, forwarding
+ae1: designated, forwarding
+// #endregion tree
+
+// #region vlans
+VLAN 1: this is the root
+VLAN 2: the root is 02:00:00:00:00:2a, by Gi1/4
+VLAN 144: the root is 02:00:00:00:00:39, by Po1
+// #endregion vlans

@@ -1,0 +1,10 @@
+// #region addresses
+Ethernet1: 192.0.2.1/24, or just 192.0.2.1
+Ethernet3: 2001:db8::1/64, or just 2001:db8::1
+Ethernet3: 198.51.100.1/24, or just 198.51.100.1
+// #endregion addresses
+
+// #region arp
+198.51.100.2 is 02:00:00:00:00:04 on Ethernet3
+198.51.100.3 is 02:00:00:00:00:51 on Ethernet3
+// #endregion arp

@@ -13,7 +13,8 @@ $ifMib = $client->mibs()->ifMib();
 
 foreach ($ifMib->ifTable() as $ifIndex => $row) {
     if ($row->highSpeed >= 80_000) {
-        echo "$ifIndex: {$row->name}, {$row->type?->name}, {$row->operStatus?->name}\n";
+        echo "$ifIndex: {$row->name}, ",
+            "{$row->type?->name}, {$row->operStatus?->name}\n";
     }
 }
 // #endregion table

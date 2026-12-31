@@ -2,9 +2,9 @@
 
 `$client->device()` is where everything starts:
 
-<<< ./examples/device.php#example{php}
+<<< @/examples/device.php#example{php}
 
-<<< ./examples/device.txt{txt}
+<<< @/examples/device.txt{txt}
 
 ## System
 
@@ -36,13 +36,19 @@ for 68 years, and `$client->engine()->boots` is how many times the agent has sta
 | `osDate` | When that version was built, as a `DateTimeImmutable`. Not all devices say. |
 | `serialNumber` | |
 
-The [vendors](./vendors) page has those that we know.
+The [vendors](/reference/vendors) page has those that we know.
 
-## Interfaces
+## Everything else
 
 | | |
 |---|---|
-| `$switch->interfaces` | All of them. See [interfaces](./interfaces). |
+| `$switch->interfaces` | All of its [interfaces](/interfaces/interfaces) |
 | `$switch->interface('Gi0/1')` | One of them, by name or ifIndex |
 | `$switch->findInterface('Gi0/1')` | The same, but `null` if there is no such interface |
-| `$switch->lags` | See [LAGs](./lags) |
+| `$switch->lags`, `unattachedLagPorts` | [LAGs](/interfaces/lags) |
+| `$switch->health` | [Temperatures, fans, power supplies, processors and memory](/hardware/health) |
+| `$switch->vlans` | [VLANs](/switching/vlans) |
+| `$switch->macTable`, `macTableFor()` | [MAC addresses](/switching/mac-addresses) |
+| `$switch->spanningTree` | [Spanning tree](/switching/spanning-tree) |
+| `$switch->arpTable` | [ARP](/routing/ip-addresses#arp) |
+| `$switch->bgp` | [BGP](/routing/bgp) |
