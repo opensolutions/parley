@@ -1,6 +1,6 @@
 {
     "name": "opensolutions/parley",
-    "description": "Ask any network device the same questions, over SNMP. For people who HATE SNMP, MIBs and OIDs!",
+    "description": "Vendor and protocol independent access to switches, routers and other network devices, for PHP. Supports SNMP.",
     "keywords": [
         "snmp",
         "mib",

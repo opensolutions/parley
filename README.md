@@ -1,9 +1,11 @@
 # Parley
 
-A PHP library which asks any network device the same questions, and gets the same kind of answers, whoever made it. It uses SNMP, and
-is for people who HATE SNMP, MIBs and OIDs!
+Vendor and protocol independent access to switches, routers and other network devices, for PHP.
 
-A parley is a talk between sides which do not speak the same language. Other protocols, such as gNMI and Arista's eAPI, are planned.
+Parley gives you one consistent model of a device: its interfaces, LAGs, transceivers, VLANs, MAC addresses, neighbours, BGP sessions
+and hardware health. You work with that, and Parley takes care of how each vendor and protocol provides it.
+
+Parley currently supports SNMP. The model does not depend on it, so that others can be added: gNMI and Arista's eAPI are planned.
 
 **This is in early development and the API will change.** It is the successor to
 [OSS_SNMP](https://github.com/opensolutions/OSS_SNMP), which you should use for now.

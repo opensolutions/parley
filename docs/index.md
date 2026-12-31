@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: Parley
-  text: SNMP without the SNMP
-  tagline: A PHP library for people who HATE SNMP, MIBs and OIDs!
+  text: One model for every network device
+  tagline: Vendor and protocol independent access to switches and routers, for PHP. Over SNMP today, with gNMI and eAPI planned.
   actions:
     - theme: brand
       text: Get started
@@ -14,8 +14,8 @@ hero:
       link: /reference/moving-from-oss-snmp
 
 features:
-  - title: The same for every vendor
-    details: Ask for a LAG's members or a port's light levels. Where each vendor hides them is our problem.
+  - title: Vendor and protocol independent
+    details: Ask for a LAG's members or a port's light levels in the same way, whoever made the device and however it is queried.
     link: /reference/vendors
   - title: Joined up
     details: From an interface to its LAG, its VLANs and its transceiver, without looking up an index.
@@ -29,7 +29,7 @@ features:
   - title: See what is wrong
     details: Failed fans and power supplies, weak light, BGP sessions which are down, and ports missing from a LAG.
     link: /hardware/health
-  - title: The MIBs, if you need them
-    details: Classes generated from the MIBs themselves, with real types and enums, that your editor can complete.
+  - title: Full detail when you need it
+    details: With SNMP, there are also classes generated from the MIBs themselves, with real types and enums, that your editor can complete.
     link: /advanced/mibs
 ---

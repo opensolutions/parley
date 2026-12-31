@@ -1,7 +1,7 @@
 # Getting started
 
 ::: warning This is in early development
-The API will change, and the library will probably get a new name before its first release. For now, use its predecessor,
+The API will change before the first release. For now, use its predecessor,
 [OSS_SNMP](https://github.com/opensolutions/OSS_SNMP), in production.
 :::
 

@@ -4,7 +4,7 @@ const repository = 'https://github.com/opensolutions/parley'
 
 export default defineConfig({
   title: 'Parley',
-  description: 'A PHP SNMP library for people who HATE SNMP, MIBs and OIDs!',
+  description: 'Vendor and protocol independent access to switches, routers and other network devices, for PHP',
 
   // the site is at opensolutions.github.io/parley/
   base: '/parley/',

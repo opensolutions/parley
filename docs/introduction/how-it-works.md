@@ -4,8 +4,8 @@
 
 There are two objects to know about:
 
-- a **`Client`** is a connection: an address, and how to log in to it
-- a **`Device`**, from `$client->device()`, is what is there: its interfaces, VLANs, fans, etc.
+- a **`Client`** is a connection: an address, and how to log in to it. Each protocol has its own, and SNMP is the only one so far.
+- a **`Device`**, from `$client->device()`, is what is there: its interfaces, VLANs, fans, etc. It is the same for any protocol.
 
 Nearly everything in this guide is about the device. In the examples, that is `$switch` or `$router`.
 
