@@ -1,0 +1,9 @@
+Juniper Networks EX4600-40F, JUNOS 20.4R3.8
+
+ae0: 40000 Mbps
+    et-0/0/24, 40GBASE-SR4
+ae1: 80000 Mbps
+    et-0/0/26, 40GBASE-SR4
+    et-0/0/27, 40GBASE-SR4
+ae2: 10000 Mbps
+    xe-0/0/15, 10GBASE-LR

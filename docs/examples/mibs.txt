@@ -1,0 +1,13 @@
+// #region table
+525: ae1, ieee8023adLag, up
+526: ae1.0, propVirtual, up
+// #endregion table
+
+// #region single
+1.3.6.1.4.1.2636.1.1.1.2.109
+2 restarts of the SNMP agent
+// #endregion single
+
+// #region raw
+ObjectIdentifier: 1.3.6.1.4.1.2636.1.1.1.2.109
+// #endregion raw

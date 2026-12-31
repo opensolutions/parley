@@ -1,0 +1,17 @@
+// #region one
+et-0/0/26 is up
+40000 Mbps, with an MTU of 1514
+Kind: physical, admin status: up
+// #endregion one
+
+// #region filter
+89 interfaces
+20 physical, of which 17 are up
+ae0, ae1, ae2 are LAGs
+et-0/0/26, et-0/0/27, et-0/0/24 are 40G or faster
+// #endregion filter
+
+// #region units
+ae1.0 is part of ae1
+ae1.0
+// #endregion units

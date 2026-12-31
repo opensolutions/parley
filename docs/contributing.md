@@ -1,0 +1,86 @@
+# Contributing
+
+## Adding a device
+
+A recording of a real device is the most useful thing that you can give us. From a copy of the repository, with `snmpwalk` installed:
+
+```sh
+composer install
+php tools/record.php arista-7280 -v2c -c <community> <host>
+```
+
+This only reads from the device. It leaves two files:
+
+- `recordings/arista-7280.txt` is the original. Git ignores this, and it should stay with you.
+- `tests/fixtures/devices/arista-7280.txt` is the anonymised copy. Names, descriptions, addresses, serial numbers and traffic have been
+  removed or replaced.
+
+It then lists all of the text that it kept. **Please read that** before you share the second file, as only you can recognise your
+customers' names.
+
+If you can, also tell us what the CLI says about its LAGs and light levels, so that we can compare them.
+
+## Adding a vendor
+
+`src/Discovery` is the only place for anything specific to a vendor:
+
+- `Platforms` recognises devices from their description or object ID
+- `Lags` finds LAGs, for those which do not use either of the standard ways
+- `SensorTransceivers` and `JuniperTransceivers` have the light levels
+- `MediaType` has the vendors' own types of transceiver
+
+Only ask for a vendor's own tables on that vendor's devices, so that others are not slowed down.
+
+## Adding a MIB
+
+The classes in `src/Mib` which say so are generated, so do not edit them. To add one:
+
+1. If it does not come with net-snmp, add it to `tools/download-mibs.php`, along with any that it imports.
+2. Add it to `tools/mibs.php`. For a large one, list just the tables that are useful.
+3. Generate the classes:
+
+```sh
+python3 -m venv tools/.venv && tools/.venv/bin/pip install pysmi==2.0.1
+php tools/download-mibs.php
+php tools/generate.php
+```
+
+The MIBs themselves are not in the repository, as they have their own copyright.
+
+## How it fits together
+
+There are three layers, each of which only uses those below it:
+
+| | |
+|---|---|
+| `Network` | The model: devices, interfaces, transceivers, etc. It knows nothing of SNMP. |
+| `Discovery` | Fills in that model using SNMP |
+| `Mib` | What is in the MIBs |
+
+Another protocol would implement `DeviceSource` and extend `NetworkInterface`.
+
+## Running the tests
+
+```sh
+composer test
+```
+
+That needs neither a device nor the SNMP extension. The integration tests need an SNMP agent, which the VM has:
+
+```sh
+vagrant up
+vagrant ssh -c 'cd /vagrant && vendor/bin/phpunit --testsuite unit,integration'
+```
+
+## Changing this site
+
+It is in `docs`, and uses [VitePress](https://vitepress.dev):
+
+```sh
+cd docs
+npm ci
+npm run dev
+```
+
+The examples with output are in `docs/examples`. The tests run each of them against a recording and check that the output is what the
+page says.
