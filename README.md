@@ -131,3 +131,14 @@ The unit tests need neither the extension nor a device. The integration tests qu
 To add a real device to the tests, with anything which identifies it removed:
 
     php tools/record.php arista-7280 -v2c -c <community> <host>
+
+## Licence
+
+Copyright (c) 2026, Open Solutions.
+
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with
+this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+That is the licence of every file here. In short, you can use this in anything, open source or not. If you change these files and
+distribute the result then you need to share those changes, but not the rest of your own code. The [licence](LICENSE) itself is what
+counts.
