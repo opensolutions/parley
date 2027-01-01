@@ -29,6 +29,9 @@ features:
   - title: See what is wrong
     details: Failed fans and power supplies, weak light, BGP sessions which are down, and ports missing from a LAG.
     link: /monitoring/problems
+  - title: Ready for Nagios
+    details: One command to check hardware, light levels, errors, LAGs and BGP, whoever made the device.
+    link: /nagios/getting-started
   - title: Full detail when you need it
     details: With SNMP, there are also classes generated from the MIBs themselves, with real types and enums, that your editor can complete.
     link: /advanced/mibs

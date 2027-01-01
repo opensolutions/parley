@@ -14,6 +14,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/introduction/getting-started' },
+      { text: 'Nagios', link: '/nagios/getting-started' },
       { text: 'Vendors', link: '/reference/vendors' },
       { text: 'Moving from OSS_SNMP', link: '/reference/moving-from-oss-snmp' },
     ],
@@ -81,6 +82,15 @@ export default defineConfig({
         items: [
           { text: 'What is wrong', link: '/monitoring/problems' },
           { text: 'Rates and graphs', link: '/monitoring/rates' },
+        ],
+      },
+      {
+        text: 'Nagios',
+        collapsed: false,
+        items: [
+          { text: 'Getting started', link: '/nagios/getting-started' },
+          { text: 'Configuring Nagios', link: '/nagios/configuration' },
+          { text: 'The checks', link: '/nagios/checks' },
         ],
       },
       {

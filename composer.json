@@ -11,6 +11,7 @@
         "mib",
         "network",
         "monitoring",
+        "nagios",
         "lldp",
         "switch",
         "router"
@@ -38,6 +39,9 @@
             "Parley\\Tools\\": "tools/"
         }
     },
+    "bin": [
+        "nagios/check_parley"
+    ],
     "scripts": {
         "test": "phpunit"
     }

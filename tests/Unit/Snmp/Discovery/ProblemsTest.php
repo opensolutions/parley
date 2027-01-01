@@ -8,8 +8,10 @@ use Parley\Network\Device;
 use Parley\Network\Duplex;
 use Parley\Network\HardwareTable;
 use Parley\Network\Problem;
+use Parley\Network\ProblemKind;
 use Parley\Network\Queue;
 use Parley\Network\Severity;
+use Parley\Snmp\Client;
 use Parley\Snmp\Mib\AristaConfigManMib;
 use Parley\Snmp\Mib\AristaConfigManMib\AristaCmdHistoryEventEntry;
 use Parley\Snmp\Mib\AristaHardwareUtilizationMib\AristaHardwareUtilizationEntry;
@@ -27,6 +29,7 @@ use Parley\Snmp\Mib\JuniperCfgmgmtMib;
 use Parley\Snmp\Mib\JuniperCosMib\JnxCosFcEntry;
 use Parley\Snmp\Mib\JuniperCosMib\JnxCosQstatEntry;
 use Parley\Snmp\Mib\Snmpv2Mib;
+use Parley\Snmp\Transport\ReplayTransport;
 use Parley\Snmp\Value;
 use Parley\Snmp\ValueType;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -47,6 +50,22 @@ final class ProblemsTest extends TestCase
     public function testNothingIsWrong(): void
     {
         self::assertCount(0, self::open(Values::ARISTA, [1 => 'et1'], up: [1])->problems());
+    }
+
+    public function testOnlySomeKinds(): void
+    {
+        $transport = ReplayTransport::fromFile(__DIR__ . '/../../../fixtures/devices/juniper-ex4600.txt');
+        $device = new Client($transport)->device();
+
+        self::assertSame(['The disk / is 90.3% full'], array_map(strval(...), $device->problems(ProblemKind::Disk)->all()));
+        $asked = count($transport->queries);
+        self::assertSame(
+            ['The device has a warning alarm', 'The disk / is 90.3% full'],
+            array_map(strval(...), $device->problems(ProblemKind::Disk, ProblemKind::Alarm, ProblemKind::Temperature)->all()),
+        );
+        self::assertCount($asked, $transport->queries, 'These are all from the same place');
+        self::assertSame(['xe-0/0/23: light received is -0.59 dBm'], array_map(strval(...), $device->problems(ProblemKind::Transceiver)->all()));
+        self::assertSame([], preg_grep('/1\.3\.6\.1\.2\.1\.(14|15|68|138|191|207|222)\./', $transport->queries), 'Nothing about routing');
     }
 
     public function testPortsDisabledByTheDevice(): void
@@ -147,7 +166,7 @@ final class ProblemsTest extends TestCase
             $names,
         ));
         $device = self::open(Values::ARISTA, [], Values::table(AristaHardwareUtilizationEntry::class, [
-            $index('LEM', '', '') => ['inUseEntries' => 79, 'freeEntries' => 21, 'highWatermark' => 90],
+            $index('LEM', '', '') => ['inUseEntries' => 74, 'freeEntries' => 26, 'highWatermark' => 90],
             $index('TCAM', 'ACL', 'Fap0.1') => ['inUseEntries' => 80, 'freeEntries' => 20],
             $index('FEC', 'Routing', '') => ['inUseEntries' => 1000, 'freeEntries' => 0],
             // the maximum is not what is used and free, as other features use it too
@@ -155,8 +174,8 @@ final class ProblemsTest extends TestCase
             $index('None', '', '') => ['inUseEntries' => 0, 'freeEntries' => 0],
         ]));
 
-        self::assertEquals(new HardwareTable('LEM', null, null, 79, 21, 90), $device->health->tables[0]);
-        self::assertSame([79.0, 80.0, 100.0, 0.0], array_column($device->health->tables, 'percentUsed'));
+        self::assertEquals(new HardwareTable('LEM', null, null, 74, 26, 90), $device->health->tables[0]);
+        self::assertSame([74.0, 80.0, 100.0, 0.0], array_column($device->health->tables, 'percentUsed'));
         self::assertSame(
             ['The hardware table TCAM ACL Fap0.1 is 80% full', 'The hardware table FEC Routing is 100% full'],
             self::describe($device),

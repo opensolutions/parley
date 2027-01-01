@@ -85,7 +85,6 @@ An interface has the same `ifIndex` with both, so you can move from one to the o
 | `contact` and `location` | ✓ | `null` |
 | BGP `lastError`, `localAddress`, `routerId` and updates | ✓ | `null` |
 | `processors` | One for each | One for all of them, right now rather than over a minute |
-| `memory` | Four, including caches | One, which counts caches as free |
 | Speed of a fan | Measured | Worked out from a percentage |
 
 Do not compare [counters](/monitoring/rates) from one with those from the other. With eAPI they start again if someone uses

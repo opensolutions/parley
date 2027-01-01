@@ -5,6 +5,6 @@
 // #endregion all
 
 // #region filter
-0 are critical
+Critical: 0
 Check the light on xe-0/0/23
 // #endregion filter

@@ -58,6 +58,16 @@ final class IndependenceTest extends TestCase
         }
     }
 
+    public function testNothingElseUsesTheNagiosChecks(): void
+    {
+        $source = __DIR__ . '/../../../src';
+        foreach ([...glob("$source/*/*.php"), ...glob("$source/*/*/*.php")] as $file) {
+            if (!str_starts_with($file, "$source/Nagios/")) {
+                self::assertStringNotContainsString('Parley\\Nagios', file_get_contents($file), basename($file));
+            }
+        }
+    }
+
     public function testWithAnotherProtocol(): void
     {
         $device = new Device(new FakeSource(['et1' => 1, 'et2' => 2, 'ae1' => 3, 'ae1.10' => 4], [4 => 3], [3 => [1, 2]]));

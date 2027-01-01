@@ -123,6 +123,7 @@ final class DiscoveryTest extends TestCase
 
         self::assertSame(['Ethernet1'], $device->interface('Port-Channel1')->members->pluck('name'));
         self::assertSame(['Ethernet2'], $device->unattachedLagPorts->pluck('name'));
+        self::assertSame('Port-Channel1', $device->interface('Ethernet2')->configuredLag?->name);
         self::assertSame(['Ethernet2: should be in a LAG but is not'], array_map(strval(...), $device->problems()->all()));
 
         $lacp = $device->interface('Ethernet1')->lacp;

@@ -36,6 +36,7 @@ Every vendor puts these somewhere different, in different units and with differe
 |---|---|
 | [Getting started](https://opensolutions.github.io/parley/introduction/getting-started) | Installing, and connecting with SNMP v2c or v3 |
 | [What is wrong](https://opensolutions.github.io/parley/monitoring/problems) | Failed hardware, bad light, broken LAGs, BGP sessions which are down, full disks and more, in one list |
+| [Nagios checks](https://opensolutions.github.io/parley/nagios/getting-started) | A ready made command for Nagios and Icinga, for any of the vendors below |
 | [MAC addresses](https://opensolutions.github.io/parley/switching/mac-addresses) | Find which port of which switch something is plugged in to |
 | [Transceivers](https://opensolutions.github.io/parley/hardware/transceivers) | Light levels, and whether they are within their limits |
 | [Network discovery](https://opensolutions.github.io/parley/network/topology) | Map a whole network, starting from one switch |

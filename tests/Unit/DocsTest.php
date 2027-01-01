@@ -67,6 +67,6 @@ final class DocsTest extends TestCase
         }
 
         $examples = array_map(basename(...), glob(self::DOCS . '/examples/*.*') ?: []);
-        self::assertSame(['moving.txt'], array_values(array_diff($examples, $used)), 'Every example is on a page, less this output');
+        self::assertSame(['moving.txt', 'nagios.php'], array_values(array_diff($examples, $used)), 'Every example is on a page, less these');
     }
 }

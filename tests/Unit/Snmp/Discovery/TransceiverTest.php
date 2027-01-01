@@ -113,6 +113,7 @@ final class TransceiverTest extends TestCase
             6 => ['Ethernet1/49 Transceiver Voltage Sensor', 4, 9, 2, 328],
             7 => ['Module 1 Temperature Sensor', 8, 9, 0, 40],
             8 => ['Ethernet1/4 Port Temperature Sensor', 8, 9, 0, 40],
+            9 => ['Module 2 Temperature Sensor', 8, 9, 1, -32768],
         ];
 
         $integers = $strings = [];
@@ -136,6 +137,8 @@ final class TransceiverTest extends TestCase
 
         $device = self::device('1.3.6.1.4.1.9.12.3.1.3.1', $integers, $strings);
         self::assertNull($device->interface('Ethernet1/4')->transceiver, 'This is not optical');
+        self::assertNotContains('Module 2 Temperature Sensor', array_column($device->health->temperatures, 'name'), 'IOS XR has this for no reading');
+        self::assertContains('Module 1 Temperature Sensor', array_column($device->health->temperatures, 'name'));
 
         $transceiver = $device->interface('Ethernet1/49')->transceiver;
         self::assertNotNull($transceiver);

@@ -14,23 +14,44 @@ use Parley\Exception\AuthenticationException;
 final class Problems
 {
     /** How full a hardware table is, as a percentage */
-    private const int NEARLY_FULL = 80;
-    private const int FULL = 95;
+    private const int NEARLY_FULL = 75;
+    private const int FULL = 90;
 
-    /** As those can be expected to be quite full */
+    /** Likewise, as a small disk in a switch is often quite full */
     private const int DISK_NEARLY_FULL = 90;
+    private const int DISK_FULL = 95;
 
-    public static function find(Device $device): ProblemCollection
+    /**
+     * @param list<ProblemKind> $kinds Only what these need is requested from the device. Empty is all of them.
+     */
+    public static function find(Device $device, array $kinds = []): ProblemCollection
     {
-        return new ProblemCollection([
-            ...self::hardware($device->health),
-            ...self::tables($device->health),
-            ...self::disks($device->health),
-            ...self::switches($device),
-            ...self::interfaces($device),
-            ...self::bgp($device->bgp),
-            ...self::routing($device),
-        ]);
+        // what each looks for, in the order that they are returned
+        $finders = [
+            [[ProblemKind::Alarm, ProblemKind::Hardware, ProblemKind::Temperature], fn () => self::hardware($device->health)],
+            [[ProblemKind::HardwareTable], fn () => self::tables($device->health)],
+            [[ProblemKind::Disk], fn () => self::disks($device->health)],
+            [[ProblemKind::Stack], fn () => self::stack($device->stack)],
+            [[ProblemKind::Mlag], fn () => self::mlag($device->mlag)],
+            [[ProblemKind::ErrorDisabled], fn () => self::errorDisabled($device)],
+            [[ProblemKind::Duplex, ProblemKind::Transceiver], fn () => self::ports($device)],
+            [[ProblemKind::Lag], fn () => self::lags($device)],
+            [[ProblemKind::Bgp, ProblemKind::BgpPrefixLimit], fn () => self::bgp($device->bgp)],
+            [[ProblemKind::Ospf], fn () => self::ospf($device)],
+            [[ProblemKind::Isis], fn () => self::isis($device)],
+            [[ProblemKind::Bfd], fn () => self::bfd($device)],
+            [[ProblemKind::VirtualRouter], fn () => self::virtualRouterProblems($device)],
+        ];
+
+        $problems = [];
+        foreach ($finders as [$of, $find]) {
+            if ($kinds === [] || array_any($of, fn (ProblemKind $kind) => in_array($kind, $kinds, true))) {
+                $problems = [...$problems, ...$find()];
+            }
+        }
+        $problems = new ProblemCollection($problems);
+
+        return $kinds === [] ? $problems : $problems->ofKind(...$kinds);
     }
 
     /**
@@ -76,31 +97,34 @@ final class Problems
     {
         foreach ($health->disks as $disk) {
             if ($disk->percentUsed >= self::DISK_NEARLY_FULL) {
-                $severity = $disk->percentUsed >= self::FULL ? Severity::Critical : Severity::Warning;
+                $severity = $disk->percentUsed >= self::DISK_FULL ? Severity::Critical : Severity::Warning;
                 yield new Problem(ProblemKind::Disk, $severity, "The disk $disk->name is $disk->percentUsed% full");
             }
         }
     }
 
     /**
-     * Those which work together with this one
-     *
      * @return iterable<Problem>
      */
-    private static function switches(Device $device): iterable
+    private static function stack(?Stack $stack): iterable
     {
-        foreach ($device->stack->members ?? [] as $member) {
+        foreach ($stack->members ?? [] as $member) {
             if ($member->isReady === false) {
                 yield new Problem(ProblemKind::Stack, Severity::Critical, "Stack member $member->id is not ready: $member->status");
             }
         }
-        foreach ($device->stack->ports ?? [] as $port) {
+        foreach ($stack->ports ?? [] as $port) {
             if ($port->isEnabled === true && !$port->isUp) {
                 yield new Problem(ProblemKind::Stack, Severity::Warning, "Stack port $port->name of member $port->member: down");
             }
         }
+    }
 
-        $mlag = $device->mlag;
+    /**
+     * @return iterable<Problem>
+     */
+    private static function mlag(?Mlag $mlag): iterable
+    {
         if ($mlag?->isPeerUp === false) {
             yield new Problem(ProblemKind::Mlag, Severity::Critical, 'MLAG: cannot reach the other switch');
         }
@@ -122,14 +146,20 @@ final class Problems
     /**
      * @return iterable<Problem>
      */
-    private static function interfaces(Device $device): iterable
+    private static function errorDisabled(Device $device): iterable
     {
         foreach ($device->interfaces as $if) {
             if ($if->errorDisabledReason !== null) {
                 yield new Problem(ProblemKind::ErrorDisabled, Severity::Critical, "$if->name: disabled due to $if->errorDisabledReason", $if);
             }
         }
+    }
 
+    /**
+     * @return iterable<Problem>
+     */
+    private static function ports(Device $device): iterable
+    {
         // no light is normal for a port that is down
         foreach ($device->interfaces->physical()->up() as $if) {
             if ($if->duplex === Duplex::Half) {
@@ -142,7 +172,13 @@ final class Problems
                 }
             }
         }
+    }
 
+    /**
+     * @return iterable<Problem>
+     */
+    private static function lags(Device $device): iterable
+    {
         $unattached = $device->unattachedLagPorts->enabled();
         foreach ($unattached as $if) {
             yield new Problem(ProblemKind::Lag, Severity::Warning, "$if->name: should be in a LAG but is not", $if);
@@ -190,23 +226,41 @@ final class Problems
     /**
      * @return iterable<Problem>
      */
-    private static function routing(Device $device): iterable
+    private static function ospf(Device $device): iterable
     {
         foreach ($device->ospf?->neighbours->down() ?? [] as $neighbour) {
             $state = "OSPF neighbour $neighbour->routerId: {$neighbour->state?->value}";
             yield new Problem(ProblemKind::Ospf, Severity::Critical, $state, $neighbour->interface);
         }
+    }
 
+    /**
+     * @return iterable<Problem>
+     */
+    private static function isis(Device $device): iterable
+    {
         foreach ($device->isis?->adjacencies->down() ?? [] as $adjacency) {
             $name = $adjacency->name ?? $adjacency->systemId;
             yield new Problem(ProblemKind::Isis, Severity::Critical, "IS-IS adjacency with $name: {$adjacency->state?->value}", $adjacency->interface);
         }
+    }
 
+    /**
+     * @return iterable<Problem>
+     */
+    private static function bfd(Device $device): iterable
+    {
         foreach ($device->bfdSessions->down() as $session) {
             $who = $session->address ?? $session->interface->name ?? 'an unknown device';
             yield new Problem(ProblemKind::Bfd, Severity::Critical, "BFD session with $who: {$session->state?->value}", $session->interface);
         }
+    }
 
+    /**
+     * @return iterable<Problem>
+     */
+    private static function virtualRouterProblems(Device $device): iterable
+    {
         // one on an interface which is shut down is on purpose
         foreach (self::virtualRouters($device) as $router) {
             if ($router->state === VirtualRouterState::Down && $router->interface?->isEnabled() !== false) {

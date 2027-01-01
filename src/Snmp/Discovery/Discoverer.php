@@ -36,6 +36,7 @@ use Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
 use Parley\Snmp\Mib\IfMib\IfEntry;
 use Parley\Snmp\Mib\OspfMib\OspfIfEntry;
 use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
+use Parley\Snmp\Mib\SnmpFrameworkMib;
 use Parley\Snmp\Mib\Snmpv2Mib;
 use Parley\Snmp\Mib\Table;
 use Parley\Snmp\Type\TimeTicks;
@@ -58,11 +59,21 @@ final class Discoverer implements DeviceSource
     public const string MIKROTIK = '1.3.6.1.4.1.14988.';
     public const string NOKIA = '1.3.6.1.4.1.6527.';
 
+    /** In seconds. It is 32 bits of hundredths of a second. */
+    private const float UPTIME_WRAP = 2 ** 32 / 100;
+
+    /** They do not start at quite the same time, in seconds, and can drift apart: one that we have seen did by two hours in four years */
+    private const int UPTIME_TOLERANCE = 3600;
+    private const float UPTIME_DRIFT = 0.0002;
+
     /** @var array<string, mixed> */
     private array $found = [];
 
     /** When we got the uptime, as a Unix time */
     private float $systemAskedAt = 0;
+
+    /** In seconds. See Engine::$time. */
+    private ?int $engineTime = null;
 
     public function __construct(private readonly Client $client)
     {
@@ -77,11 +88,24 @@ final class Discoverer implements DeviceSource
             return new System(
                 $mib->sysName(),
                 $mib->sysDescr(),
-                $uptime === null ? null : (int) $uptime->seconds,
+                $uptime === null ? null : self::uptime((int) $uptime->seconds, $this->engineTime),
                 $mib->sysContact(),
                 $mib->sysLocation(),
             );
         });
+    }
+
+    /**
+     * sysUpTime starts again from zero after 497 days. The engine's time does not, but is only the same thing if the two agree other than
+     * for that.
+     */
+    private static function uptime(int $seconds, ?int $engineTime): int
+    {
+        $wraps = (int) round((($engineTime ?? 0) - $seconds) / self::UPTIME_WRAP);
+
+        $difference = abs($seconds + $wraps * self::UPTIME_WRAP - $engineTime);
+
+        return $wraps > 0 && $difference < self::UPTIME_TOLERANCE + self::UPTIME_DRIFT * $engineTime ? (int) $engineTime : $seconds;
     }
 
     public function platform(): Platform
@@ -209,7 +233,7 @@ final class Discoverer implements DeviceSource
 
     public function unattached(): array
     {
-        return $this->once(__FUNCTION__, fn () => Lags::unattached($this->client));
+        return $this->once(__FUNCTION__, fn () => Lags::unattached($this->client, $this->parents()));
     }
 
     public function neighbours(): array
@@ -488,8 +512,10 @@ final class Discoverer implements DeviceSource
     private function systemMib(): Snmpv2Mib
     {
         return $this->once(__FUNCTION__, function () {
-            $objects = $this->client->fetch(array_slice(Snmpv2Mib::OBJECTS, 0, 7));
+            $engineTime = SnmpFrameworkMib::OBJECTS['snmpEngineTime'];
+            $objects = $this->client->fetch([...array_slice(Snmpv2Mib::OBJECTS, 0, 7), 'snmpEngineTime' => $engineTime]);
             $this->systemAskedAt = microtime(true);
+            $this->engineTime = new SnmpFrameworkMib($objects)->snmpEngineTime();
 
             return new Snmpv2Mib($objects);
         });

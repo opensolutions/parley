@@ -286,7 +286,9 @@ final class HealthReport
         foreach ($client->mibs()->ciscoEnhancedMempoolMib()->cempMemPoolTable() as $index => $row) {
             $used = $row->hcUsed ?? $row->used;
             $free = $row->hcFree ?? $row->free;
-            if ($used !== null && $free !== null && $row->valid !== false) {
+            // IOS XR has the parts of its memory which are set aside for its software too, and those are always full
+            $isFixed = $free === 0 && in_array($row->name, ['image', 'reserved'], true);
+            if ($used !== null && $free !== null && $row->valid !== false && !$isFixed) {
                 $newer[] = new Memory(Hardware::text($row->name) ?? "Pool $index", (int) $used, (int) $used + (int) $free);
             }
         }
@@ -688,6 +690,14 @@ final class HealthReport
             [, $name, $used, $total] = $ram['physical memory'];
             $available = $rows['available memory'][3] ?? null;
             $used = $available > 0 ? $total - $available : $used - ($rows['memory buffers'][2] ?? 0) - ($rows['cached memory'][2] ?? 0);
+
+            return [new Memory($name, max(0, $used), $total)];
+        }
+
+        if (isset($ram['ram'], $rows['ram (cache)'])) {
+            // likewise with EOS, which has what is not available in newer versions
+            [, $name, $used, $total] = $ram['ram'];
+            $used = $rows['ram (unavailable)'][2] ?? $used - ($rows['ram (buffers)'][2] ?? 0) - $rows['ram (cache)'][2];
 
             return [new Memory($name, max(0, $used), $total)];
         }

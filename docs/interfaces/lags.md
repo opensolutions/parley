@@ -23,6 +23,8 @@ foreach ($switch->unattachedLagPorts as $if) {
 
 They could be down, or the other end might not be set up for it. This only works with LACP, and not on Extreme.
 
+`$if->configuredLag` is the LAG that a port is meant to be in, whether or not it is in it now. It is `null` if the device does not say.
+
 ## LACP
 
 `$if->lacp` is how a port is getting on with the other end. It is `null` for a port in a static LAG, or in none.

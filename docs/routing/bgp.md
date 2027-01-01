@@ -53,7 +53,7 @@ how close it is:
 ```php
 foreach ($router->bgp->sessions ?? [] as $session) {
     foreach ($session->prefixes as $family => $prefixes) {
-        if ($prefixes->percentOfLimit >= 80) {
+        if ($prefixes->percentOfLimit >= 75) {
             echo "AS{$session->as} has used {$prefixes->percentOfLimit}% of {$prefixes->limit}\n";
         }
     }
@@ -61,7 +61,7 @@ foreach ($router->bgp->sessions ?? [] as $session) {
 ```
 
 There are also `limit`, and `warnAt` which is the percentage that the device itself warns at. All of these are `null` if there is no limit.
-[`problems()`](/monitoring/problems) has any session which has reached `warnAt`, or 80% if there is none.
+[`problems()`](/monitoring/problems) has any session which has reached `warnAt`, or 75% if there is none.
 
 Only Arista, Cisco and Huawei say what their limits are, and for Arista this is only over SNMP.
 

@@ -13,6 +13,12 @@ Each problem has a `kind`, a `severity`, a `description` for a person to read an
 
 <<< @/examples/problems.txt#filter{txt}
 
+To look for only some kinds, ask for just those. That is quicker, as only what they need is requested from the device:
+
+```php
+$switch->problems(ProblemKind::Hardware, ProblemKind::Temperature);
+```
+
 ## What it looks for
 
 | `ProblemKind::` | | Severity |
@@ -20,7 +26,7 @@ Each problem has a `kind`, a `severity`, a `description` for a person to read an
 | `Alarm` | The device has [raised an alarm](/hardware/health#alarms) itself. Juniper only. | As the device says |
 | `Hardware` | A [fan or power supply](/hardware/health) has failed, or has a warning | Critical, or a warning |
 | `Temperature` | One is outside of the limits that the device has for it | Critical, or a warning |
-| `HardwareTable` | One of the [tables in its chips](/hardware/health#hardware-tables) is at least 80% full. Arista only. | Critical from 95%, or a warning |
+| `HardwareTable` | One of the [tables in its chips](/hardware/health#hardware-tables) is at least 75% full. Arista only. | Critical from 90%, or a warning |
 | `Transceiver` | Light, temperature, voltage or current is [outside of its limits](/hardware/transceivers#readings), on a port which is up | Critical, or a warning |
 | `ErrorDisabled` | The device has [disabled a port](/interfaces/interfaces#disabled-by-the-device). Arista and Cisco only. | Critical |
 | `Lag` | A port is [not in the LAG that it should be](/interfaces/lags#ports-which-should-be-in-a-lag), is down while part of one, or its LACP is not working | Warning |
@@ -43,17 +49,19 @@ What a device does not say cannot be here, and so if this is empty it means that
 
 - **Anything shut down in the device's config**, as that is on purpose.
 - **Ports which are down**, unless they are in a LAG. We cannot know if something should be plugged in. If you do, such as from the
-  description, look for those yourself:
+  [description](/interfaces/interfaces#descriptions), look for those yourself:
 
 ```php
 $down = $switch->interfaces->physical()->enabled()
-    ->filter(fn ($if) => !$if->isUp() && $if->alias !== '');
+    ->filter(fn ($if) => !$if->isUp() && $if->description?->type === 'core');
 ```
 
 - **Neighbours and stack members which have gone**, as most devices forget them. Keep what you had before, and compare.
 - **Errors and dropped packets**, as what matters is whether there are more of them than before. See [rates](/monitoring/rates).
 
 ## Using it for alerts
+
+For Nagios, Icinga, etc. there is [a command for this](/nagios/getting-started). For anything else:
 
 - Compare the `kind` and the interface's name, rather than the `description`, to see if a problem is the same one as last time. A
   description can include a measurement, and we may change the words.

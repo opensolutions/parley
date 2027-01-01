@@ -1,0 +1,26 @@
+// #region first
+OK: 8 fans, 2 power supplies, 42 temperatures
+// #endregion first
+
+// #region problems
+CRITICAL: BGP session with 198.51.100.3 (AS64502): active; OSPF neighbour 203.0.113.4: exchange-start (router1); BFD session with 198.51.100.3: down (router1)
+CRITICAL: BGP session with 198.51.100.3 (AS64502): active
+CRITICAL: OSPF neighbour 203.0.113.4: exchange-start (router1)
+CRITICAL: BFD session with 198.51.100.3: down (router1)
+// #endregion problems
+
+// #region disk
+WARNING: The disk / is 90.3% full | '/'=90.3%;90;95 '/var'=2.2%;90;95
+// #endregion disk
+
+// #region optics
+WARNING: xe-0/0/23 (Description of 559): light received is -0.59 dBm, and should be under -1 | 'xe-0/0/23 rx'=-0.59 'xe-0/0/23 tx'=-1.53
+// #endregion optics
+
+// #region routing
+CRITICAL: There should be at least 2 active virtual routers, and there is 1
+// #endregion routing
+
+// #region memory
+OK: FPC: EX4600-40F @ 0/*/* 71%, Routing Engine 0 71% | 'FPC: EX4600-40F @ 0/*/*'=71%;75;90 'Routing Engine 0'=71%;75;90
+// #endregion memory

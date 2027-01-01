@@ -67,6 +67,11 @@ If you can, also tell us what the CLI says about its LAGs, VLANs, neighbours and
 
 Only ask for a vendor's own tables on that vendor's devices, so that others are not slowed down.
 
+## Adding a Nagios check
+
+Each is a class in `src/Nagios/Checks`, which says what its options are and adds what it finds to a report. Add it to the list in
+`Application`, and it is then in the help too. Anything which could be useful elsewhere belongs in the model, and not in the check.
+
 ## Adding a MIB
 
 The classes in `src/Snmp/Mib` which say so are generated, so do not edit them. To add one:
@@ -95,6 +100,7 @@ These are the parts. Each protocol uses the model, and none of them use each oth
 | `Snmp\Discovery` | Fills in that model using SNMP |
 | `Snmp\Mib` | What is in the MIBs |
 | `Eapi\Discovery` | Fills in that model using Arista's eAPI |
+| `Nagios` | The command for Nagios. It uses all of these, and none of them use it. |
 
 Another protocol would implement `DeviceSource` and extend `NetworkInterface`.
 

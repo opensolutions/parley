@@ -179,7 +179,7 @@ final class CollectionsTest extends TestCase
 
             return new Device($source)->problems()->map(fn (Problem $problem) => [$problem->severity, $problem->description]);
         };
-        self::assertSame([], $problems(new BgpPrefixes(79, null, null, 100)));
+        self::assertSame([], $problems(new BgpPrefixes(74, null, null, 100)));
         self::assertSame(
             [[Severity::Warning, 'BGP session with 192.0.2.1 (AS64501): 80% of its limit of 100 ipv4 unicast prefixes']],
             $problems(new BgpPrefixes(80, null, null, 100)),

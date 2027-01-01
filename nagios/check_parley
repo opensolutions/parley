@@ -1,0 +1,51 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Checks a switch or router for Nagios, Icinga, etc. For help:
+ *
+ *     check_parley --help
+ *
+ * This needs only PHP 8.4, and its snmp extension or its curl extension for Arista's eAPI. It can be used from a copy of the repository, or
+ * from vendor/bin with Composer.
+ */
+
+// this file has to work with any version of PHP, so as to be able to say so
+if (PHP_VERSION_ID < 80400) {
+    echo 'UNKNOWN: Parley needs PHP 8.4, and this is ', PHP_VERSION, "\n";
+    exit(3);
+}
+
+// warnings would otherwise be in what Nagios shows
+ini_set('display_errors', 'stderr');
+ini_set('log_errors', '0');
+
+// anything which ends this before it has an answer, such as too little memory, is not one of Nagios's exit codes
+$hasFinished = false;
+register_shutdown_function(function () use (&$hasFinished) {
+    if (!$hasFinished) {
+        $error = error_get_last();
+        echo 'UNKNOWN: ', $error === null ? 'It stopped before it finished' : strtok($error['message'], "\n"), "\n";
+        exit(3);
+    }
+});
+
+// with Composer, and otherwise on its own
+$autoload = isset($_composer_autoload_path) ? $_composer_autoload_path : dirname(__DIR__) . '/vendor/autoload.php';
+if (is_file($autoload)) {
+    require $autoload;
+}
+spl_autoload_register(function ($class) {
+    if (strncmp($class, 'Parley\\', 7) === 0) {
+        $file = dirname(__DIR__) . '/src/' . str_replace('\\', '/', substr($class, 7)) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
+
+$application = new Parley\Nagios\Application();
+$result = $application->run(array_slice($argv, 1));
+echo $result->output, "\n";
+$hasFinished = true;
+exit($result->status->value);

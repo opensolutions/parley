@@ -107,6 +107,15 @@ abstract class NetworkInterface
     /** Null if we do not know, as many devices do not list empty slots */
     abstract public ?bool $canHaveTransceiver { get; }
 
+    /**
+     * What the alias says, if it is written as in: Core: router2 [10G] (By the east route) {CCT-1234}
+     *
+     * Null if it does not start with a word and a colon.
+     */
+    public ?Description $description {
+        get => Description::parse($this->alias);
+    }
+
     /** The LAG that this is a member of. On some devices (Extreme), this is the LAG's first member and so can be itself. */
     public ?self $lag {
         get {
@@ -117,6 +126,18 @@ abstract class NetworkInterface
             }
 
             return null;
+        }
+    }
+
+    /**
+     * The LAG that this is configured to be in, even if it is not in it now such as when it is down. Null if it is not meant to be in
+     * one, or if the device does not say which.
+     */
+    public ?self $configuredLag {
+        get {
+            $lag = $this->source->unattached()[$this->ifIndex] ?? null;
+
+            return $this->lag ?? ($lag === null ? null : $this->device->linked($lag));
         }
     }
 

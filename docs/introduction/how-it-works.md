@@ -57,6 +57,7 @@ Anything else is an array, such as an interface's neighbours or a device's fans.
 | Its parts and their serial numbers | [Inventory](/hardware/inventory) |
 | Light levels | [Transceivers](/hardware/transceivers) |
 | **What is wrong with it** | [Problems](/monitoring/problems) |
+| **To be told when something is wrong** | [Nagios checks](/nagios/getting-started) |
 | Which ports are up | [Interfaces](/interfaces/interfaces) |
 | How busy they are | [Rates and graphs](/monitoring/rates) |
 | Why a port has errors | [Errors](/interfaces/interfaces#errors) |

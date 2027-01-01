@@ -18,9 +18,9 @@
 | `contact` | |
 | `location` | |
 
-::: tip The uptime wraps
-This is really how long the SNMP agent has been running, and goes back to zero after about 497 days. `$client->engine()->time` lasts
-for 68 years, and `$client->engine()->boots` is how many times the agent has started.
+::: tip The uptime is that of the SNMP agent
+That usually starts with the device. What SNMP has for it goes back to zero after about 497 days, but we allow for that if the device also
+has the time of its SNMP engine, as nearly all do. `$client->engine()->boots` is how many times the agent has started.
 :::
 
 ## Platform

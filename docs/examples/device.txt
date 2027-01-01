@@ -1,5 +1,5 @@
 Name:    device01
-Up for:  386 days
+Up for:  1380 days
 Vendor:  Cisco Systems
 Model:   WS-C3560X-24T-L
 OS:      IOS 15.2(4)E10

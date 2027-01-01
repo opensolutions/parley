@@ -51,18 +51,44 @@ final class Lags
     }
 
     /**
-     * @return list<int> The ifIndex of ports which are configured to be in a LAG but are not
+     * @param array<int, int> $parents What each subinterface is part of, all by ifIndex
+     * @return array<int, int|null> Ports which are configured to be in a LAG but are not, and the LAG if we can tell, all by ifIndex
      */
-    public static function unattached(Client $client): array
+    public static function unattached(Client $client, array $parents): array
     {
         $ports = [];
+        $byKey = null;
         foreach ($client->mibs()->ieee8023LagMib()->dot3adAggPortTable() as $port) {
-            if ($port->aggregateOrIndividual === true && $port->attachedAggID === 0) {
-                $ports[] = $port->index;
+            if ($port->aggregateOrIndividual !== true || $port->attachedAggID !== 0) {
+                continue;
             }
+            // what it has chosen, or otherwise the only LAG with the same key
+            $lag = $port->selectedAggID > 0 ? $port->selectedAggID : null;
+            if ($lag === null && $port->actorAdminKey > 0) {
+                $byKey ??= self::byKey($client);
+                $lag = count($byKey[$port->actorAdminKey] ?? []) === 1 ? $byKey[$port->actorAdminKey][0] : null;
+            }
+
+            // with Junos these are units of the port
+            $ports[$parents[$port->index] ?? $port->index] = $lag === $port->index ? null : $lag;
         }
 
         return $ports;
+    }
+
+    /**
+     * @return array<int, list<int>> The ifIndex of each LAG, by the key which its ports have too
+     */
+    private static function byKey(Client $client): array
+    {
+        $lags = [];
+        foreach ($client->mibs()->ieee8023LagMib()->dot3adAggTable() as $lag) {
+            if ($lag->actorAdminKey !== null) {
+                $lags[$lag->actorAdminKey][] = $lag->index;
+            }
+        }
+
+        return $lags;
     }
 
     /**

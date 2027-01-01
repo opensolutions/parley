@@ -44,7 +44,7 @@ interface DeviceSource
     public function lags(): array;
 
     /**
-     * @return list<int> The ifIndex of ports which are configured to be in a LAG but are not
+     * @return array<int, int|null> Ports which are configured to be in a LAG but are not, and the LAG if the device says, all by ifIndex
      */
     public function unattached(): array;
 

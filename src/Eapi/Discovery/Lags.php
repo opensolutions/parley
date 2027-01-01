@@ -31,13 +31,13 @@ final class Lags
     }
 
     /**
-     * @return list<int> The ifIndex of ports which are configured to be in a LAG but are not
+     * @return array<int, int|null> Ports which are configured to be in a LAG but are not, and the LAG, all by ifIndex
      */
     public static function unattached(Commands $commands, Discoverer $discoverer): array
     {
         $ports = [];
         foreach (array_keys(self::output($commands)) as $name) {
-            $ports = [...$ports, ...self::ports($commands, $discoverer, $name, 'inactivePorts')];
+            $ports += array_fill_keys(self::ports($commands, $discoverer, $name, 'inactivePorts'), $discoverer->ifIndex($name));
         }
 
         return $ports;

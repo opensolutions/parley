@@ -11,6 +11,7 @@ use Parley\Network\NetworkInterface;
 use Parley\Snmp\Client;
 use Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
 use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\SnmpFrameworkMib;
 use Parley\Snmp\Mib\Snmpv2Mib;
 use Parley\Snmp\Transport\ReplayTransport;
 use Parley\Snmp\Value;
@@ -35,6 +36,27 @@ final class DeviceTest extends TestCase
         self::assertSame('noc@example.com', $device->system->contact);
         self::assertSame('', $device->system->location);
         self::assertCount(1, $transport->queries);
+    }
+
+    /**
+     * sysUpTime is 32 bits of hundredths of a second, and so starts again from zero after 497 days
+     *
+     * @param int|null $engine In seconds
+     */
+    #[TestWith([1000, null, 1000])]
+    #[TestWith([1000, 1005, 1000])]
+    #[TestWith([1000, 42_950_673, 42_950_673])]
+    #[TestWith([1000, 128_850_000, 128_850_000], 'three times')]
+    #[TestWith([33_411_504, 119_303_942, 119_303_942], 'a real one, which has drifted by two hours')]
+    #[TestWith([1000, 20_000_000, 1000], 'not the same thing')]
+    public function testUptime(int $seconds, ?int $engine, int $expected): void
+    {
+        $values = [Snmpv2Mib::OBJECTS['sysUpTime'] . '.0' => new Value(ValueType::TimeTicks, $seconds * 100)];
+        if ($engine !== null) {
+            $values[SnmpFrameworkMib::OBJECTS['snmpEngineTime'] . '.0'] = new Value(ValueType::Integer, $engine);
+        }
+
+        self::assertSame($expected, new Client(new ReplayTransport($values))->device()->system->uptime);
     }
 
     public function testSystemIsMadeOfTheFirstObjectsInItsMib(): void

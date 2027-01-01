@@ -53,7 +53,7 @@ final class Device
      * for LAGs which use LACP.
      */
     public InterfaceCollection $unattachedLagPorts {
-        get => $this->collect($this->source->unattached());
+        get => $this->collect(array_keys($this->source->unattached()));
     }
 
     /** @var array<int, Vlan> By VLAN ID */
@@ -197,11 +197,13 @@ final class Device
      * down. Anything that is shut down in the device's config is left out.
      *
      * A port which is down is not here unless it is part of a LAG, as we do not know if it should be up. For those see
-     * $interfaces->enabled(). This needs a lot from the device, and so can be slow.
+     * $interfaces->enabled().
+     *
+     * This needs a lot from the device, and so can be slow. With any $kinds, only what those need is requested.
      */
-    public function problems(): ProblemCollection
+    public function problems(ProblemKind ...$kinds): ProblemCollection
     {
-        return Problems::find($this);
+        return Problems::find($this, array_values($kinds));
     }
 
     /**

@@ -9,6 +9,7 @@ use Parley\Network\NetworkInterface;
 use Parley\Snmp\Client;
 use Parley\Snmp\Mib\CiscoPagpMib\PagpEtherChannelEntry;
 use Parley\Snmp\Mib\ExtremePortMib\ExtremePortLoadshare2Entry;
+use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggEntry;
 use Parley\Snmp\Mib\Ieee8023LagMib\Dot3adAggPortEntry;
 use Parley\Snmp\Mib\IfMib\IfEntry;
 use Parley\Snmp\Mib\IfMib\IfStackEntry;
@@ -118,16 +119,22 @@ final class LagsTest extends TestCase
     {
         $device = Values::open(Values::device(
             Values::OTHER,
-            [1 => 'et1', 2 => 'et2', 3 => 'et3', 4 => 'et4'],
+            [1 => 'et1', 2 => 'et2', 3 => 'et3', 4 => 'et4', 5 => 'et5', 6 => 'et6', 100 => 'Po1', 101 => 'Po2', 102 => 'Po3', 103 => 'Po4'],
+            Values::table(Dot3adAggEntry::class, [100 => ['actorAdminKey' => 10], 101 => ['actorAdminKey' => 20], 102 => ['actorAdminKey' => 30], 103 => ['actorAdminKey' => 30]]),
             Values::table(Dot3adAggPortEntry::class, [
                 1 => ['attachedAggID' => 100, 'aggregateOrIndividual' => 1],
-                2 => ['attachedAggID' => 0, 'aggregateOrIndividual' => 1],
+                2 => ['attachedAggID' => 0, 'aggregateOrIndividual' => 1, 'selectedAggID' => 101, 'actorAdminKey' => 10],
+                5 => ['attachedAggID' => 0, 'aggregateOrIndividual' => 1, 'selectedAggID' => 0, 'actorAdminKey' => 20],
+                6 => ['attachedAggID' => 0, 'aggregateOrIndividual' => 1, 'actorAdminKey' => 30], // two have this key
                 3 => ['attachedAggID' => 0, 'aggregateOrIndividual' => 2], // not in a LAG
                 4 => ['aggregateOrIndividual' => 1], // does not say
             ]),
         ));
 
-        self::assertSame(['et2'], $device->unattachedLagPorts->pluck('name'));
+        self::assertSame(['et2', 'et5', 'et6'], $device->unattachedLagPorts->pluck('name'));
+        $lags = array_map(fn (string $name) => $device->interface($name)->configuredLag?->name, ['et1', 'et2', 'et3', 'et4', 'et5', 'et6']);
+        self::assertSame(['Po1', 'Po2', null, null, 'Po2', null], $lags);
+        self::assertNull($device->interface('et2')->lag);
     }
 
     public function testVendorTablesAreOnlyRequestedFromThatVendor(): void

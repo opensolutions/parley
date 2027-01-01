@@ -20,7 +20,7 @@ echo "\n";
 // #region filter
 $problems = $switch->problems();
 
-echo count($problems->critical()), " are critical\n";
+echo "Critical: ", count($problems->critical()), "\n";
 
 foreach ($problems->ofKind(ProblemKind::Transceiver) as $problem) {
     echo "Check the light on {$problem->interface?->name}\n";

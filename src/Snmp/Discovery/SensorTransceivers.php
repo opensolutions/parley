@@ -87,6 +87,9 @@ final class SensorTransceivers
         return $transceivers;
     }
 
+    /** What IOS XR has for a transceiver that does not measure something, such as -3276.8 C */
+    private const int NO_READING = -32768;
+
     /**
      * @param Table<EntPhySensorEntry> $sensors
      * @return array<int, \Closure(string): ?Reading> By entPhysicalIndex. These get the reading, given what it is of.
@@ -164,6 +167,7 @@ final class SensorTransceivers
      */
     private static function reading(string $kind, ?string $type, ?int $scale, ?int $precision, array $numbers): ?Reading
     {
+        $numbers = array_map(fn (?int $n) => $n === self::NO_READING ? null : $n, $numbers);
         if ($numbers[0] === null || $scale === null) {
             return null;
         }

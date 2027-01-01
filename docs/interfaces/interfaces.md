@@ -15,6 +15,7 @@ always a name.
 | `name` | xe-0/0/1 |
 | `descr` | What the device calls it, which is often a longer version of the name |
 | `alias` | **The description from the device's config** |
+| `description` | What that says, if it is written in [a certain way](#descriptions) |
 | `kind` | What it really is. See [below](#kinds). |
 | `type` | The number for the type that the device gives it, such as 6 for Ethernet |
 | `adminStatus`, `operStatus` | Or use `isEnabled()` and `isUp()` |
@@ -43,6 +44,31 @@ always a name.
 
 The filters are `physical()`, `lags()`, `subinterfaces()`, `vlans()`, `ofKind()`, `up()`, `enabled()` and `filter()`. Each returns another
 collection, so you can chain them. See [collections](/introduction/how-it-works#collections) for what else it has.
+
+## Descriptions
+
+Many networks write their descriptions in the way that LibreNMS and Observium use:
+
+```txt
+Core: router2 [10G] (By the east route) {CCT-1234}
+```
+
+`description` has each part of that. It is `null` if the alias does not start with a word and a colon.
+
+| Property | | |
+|---|---|---|
+| `type` | `core` | Always in lower case. Usually `core`, `transit`, `peering` or `cust`, but it can be any word. |
+| `name` | `router2` | |
+| `speed` | `10G` | Or the kind of service |
+| `note` | `By the east route` | |
+| `circuit` | `CCT-1234` | |
+
+So these are your transit ports which are down:
+
+```php
+$down = $switch->interfaces->physical()->enabled()
+    ->filter(fn ($if) => $if->description?->type === 'transit' && !$if->isUp());
+```
 
 ## Kinds
 

@@ -81,4 +81,4 @@ or may be slow, and there is often little else to show why. Arista says how full
 | `percentUsed` | |
 | `highest` | The most that have been used at any time |
 
-[`$switch->problems()`](/monitoring/problems) has any which are at least 80% full.
+[`$switch->problems()`](/monitoring/problems) has any which are at least 75% full.
