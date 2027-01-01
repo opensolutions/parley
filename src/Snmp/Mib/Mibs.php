@@ -326,4 +326,79 @@ final readonly class Mibs
     {
         return new JuniperDomMib($this->transport);
     }
+
+    public function ospfMib(): OspfMib
+    {
+        return new OspfMib($this->transport);
+    }
+
+    public function ospfv3Mib(): Ospfv3Mib
+    {
+        return new Ospfv3Mib($this->transport);
+    }
+
+    public function isisMib(): IsisMib
+    {
+        return new IsisMib($this->transport);
+    }
+
+    public function bfdStdMib(): BfdStdMib
+    {
+        return new BfdStdMib($this->transport);
+    }
+
+    public function vrrpMib(): VrrpMib
+    {
+        return new VrrpMib($this->transport);
+    }
+
+    public function vrrpv3Mib(): Vrrpv3Mib
+    {
+        return new Vrrpv3Mib($this->transport);
+    }
+
+    public function ipForwardMib(): IpForwardMib
+    {
+        return new IpForwardMib($this->transport);
+    }
+
+    public function ciscoHsrpMib(): CiscoHsrpMib
+    {
+        return new CiscoHsrpMib($this->transport);
+    }
+
+    public function ciscoIetfBfdMib(): CiscoIetfBfdMib
+    {
+        return new CiscoIetfBfdMib($this->transport);
+    }
+
+    public function ciscoIetfIsisMib(): CiscoIetfIsisMib
+    {
+        return new CiscoIetfIsisMib($this->transport);
+    }
+
+    public function ciscoStackwiseMib(): CiscoStackwiseMib
+    {
+        return new CiscoStackwiseMib($this->transport);
+    }
+
+    public function ciscoVpcMib(): CiscoVpcMib
+    {
+        return new CiscoVpcMib($this->transport);
+    }
+
+    public function huaweiBfdMib(): HuaweiBfdMib
+    {
+        return new HuaweiBfdMib($this->transport);
+    }
+
+    public function juniperVirtualchassisMib(): JuniperVirtualchassisMib
+    {
+        return new JuniperVirtualchassisMib($this->transport);
+    }
+
+    public function timetraVrtrMib(): TimetraVrtrMib
+    {
+        return new TimetraVrtrMib($this->transport);
+    }
 }

@@ -64,10 +64,14 @@ An interface has the same `ifIndex` with both, so you can move from one to the o
 
 | | SNMP | eAPI |
 |---|---|---|
-| Vendor and model of a transceiver | Not for all | ✓ |
 | Type of a 400G transceiver | `null` | ✓ |
 | BGP address families | Those in the MIB | EVPN too |
 | `lastConfigChange` | ✓ | `null` |
+| [MLAG](/switching/stacks-mlag#mlag) | `null` for Arista | ✓ |
+| [BFD](/routing/ospf-isis-bfd#bfd) | Empty | ✓ |
+| The VRF of OSPF, IS-IS and VRRP | `null` | ✓ |
+| BGP prefix limits | ✓ | `null` |
+| The disk in the [inventory](/hardware/inventory) | Not there | ✓ |
 | `contact` and `location` | ✓ | `null` |
 | BGP `lastError`, `localAddress`, `routerId` and updates | ✓ | `null` |
 | `processors` | One for each | One for all of them, right now rather than over a minute |

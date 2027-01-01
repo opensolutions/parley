@@ -34,3 +34,13 @@ foreach ($health->problems() as $part) {
 
 echo count($health->problems()), " problems\n";
 // #endregion problems
+
+echo "\n";
+
+// #region disks
+foreach ($health->disks as $disk) {
+    if ($disk->percentUsed >= 10) {
+        echo "{$disk->name}: {$disk->percentUsed}% full\n";
+    }
+}
+// #endregion disks

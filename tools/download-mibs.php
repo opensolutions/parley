@@ -12,6 +12,9 @@
 declare(strict_types=1);
 
 const COMMIT = '87546d65181de84af6714c5c88408fa54f751083';
+/** Cisco's own, for those that LibreNMS does not have */
+const CISCO_COMMIT = '7ef6a5a42b1b8cde755705b96bcc405d38d05b8f';
+const CISCO_MIBS = ['CISCO-IETF-BFD-MIB', 'CISCO-VPC-MIB'];
 const MIBS = [
     'IEEE8023-LAG-MIB',
     'MAU-MIB',
@@ -91,12 +94,31 @@ const MIBS = [
     'juniper/junos/JUNIPER-CFGMGMT-MIB',
     'juniper/junos/JUNIPER-COS-MIB',
     'IEEE8021-PAE-MIB',
+    'OSPF-MIB',
+    'DIFFSERV-MIB',
+    'DIFFSERV-DSCP-TC',
+    'INTEGRATED-SERVICES-MIB',
+    'OSPFV3-MIB',
+    'ISIS-MIB',
+    'BFD-STD-MIB',
+    'BFD-TC-STD-MIB',
+    'IANA-BFD-TC-STD-MIB',
+    'VRRP-MIB',
+    'VRRPV3-MIB',
+    'cisco/CISCO-HSRP-MIB',
+    'cisco/CISCO-IETF-ISIS-MIB',
+    'cisco/CISCO-STACKWISE-MIB',
+    'huawei/HUAWEI-BFD-MIB',
+    'juniper/junos/JUNIPER-VIRTUALCHASSIS-MIB',
+    ...CISCO_MIBS,
 ];
 
 is_dir(__DIR__ . '/.mibs') || mkdir(__DIR__ . '/.mibs');
 
 foreach (array_slice($argv, 1) ?: MIBS as $mib) {
-    $contents = file_get_contents('https://raw.githubusercontent.com/librenms/librenms/' . COMMIT . "/mibs/$mib");
+    $contents = file_get_contents('https://raw.githubusercontent.com/' . (in_array($mib, CISCO_MIBS, true)
+        ? 'cisco/cisco-mibs/' . CISCO_COMMIT . "/v2/$mib.my"
+        : 'librenms/librenms/' . COMMIT . "/mibs/$mib"));
     if ($contents === false) {
         exit(1);
     }

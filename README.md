@@ -80,6 +80,8 @@ foreach ($switch->macTable as $entry) {      // or macTableFor(10), which is qui
 $switch->health->temperatures;              // and fans, powerSupplies, processors and memory
 $switch->health->alarms;                    // on the front of it
 $switch->health->tables;                    // how full those in its chips are
+$switch->health->disks;                     // and its filesystems
+$switch->inventory->withSerialNumber('...');    // line cards, power supplies, transceivers, etc.
 
 foreach ($switch->problems() as $problem) {     // failed hardware, bad light, LAGs with ports missing, BGP sessions down, etc.
     echo "{$problem->severity->value}: {$problem->description}\n";
@@ -92,6 +94,11 @@ $switch->arpTable;                          // see also $if->ipAddresses
 foreach ($switch->bgp->sessions ?? [] as $session) {
     echo "AS{$session->as} {$session->address}: {$session->state?->value}\n";
 }
+
+$switch->ospf?->neighbours->down();         // and $switch->isis?->adjacencies, and $switch->bfdSessions
+$switch->virtualRouters->active();          // VRRP and HSRP
+$switch->routeCount?->total;
+$switch->stack?->members;                   // Virtual Chassis and StackWise. See also $switch->mlag.
 ```
 
 To find a whole network, by asking each device for its neighbours:

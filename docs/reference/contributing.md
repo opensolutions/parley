@@ -34,9 +34,9 @@ In the copy:
 
 | | |
 |---|---|
-| **Replaced** | Host names, descriptions, the names of VLANs and neighbours, and MAC addresses |
+| **Replaced** | Host names, descriptions, the names of VLANs and neighbours, MAC addresses and serial numbers |
 | **Set to zero** | Traffic |
-| **Left out** | IP addresses, BGP sessions, serial numbers and anything else that we do not know to be safe |
+| **Left out** | IP addresses, BGP and other routing protocols, and anything else that we do not know to be safe |
 | **Kept** | Models, versions, VLAN IDs, hardware health, light levels, and which port each MAC address and neighbour is on |
 
 It then lists all of the text that it kept. **Please read that** before you share the copy, as only you can recognise your
@@ -51,7 +51,9 @@ If you can, also tell us what the CLI says about its LAGs, VLANs, neighbours and
 | | |
 |---|---|
 | `Platforms` | Recognises devices from their description or object ID |
-| `HealthReport` | Temperatures, fans, power supplies, processors, memory, alarms and hardware tables |
+| `HealthReport` | Temperatures, fans, power supplies, processors, memory, disks, alarms and hardware tables |
+| `Inventory` | Its parts and their serial numbers |
+| `Stacks`, `Mlags` | Virtual Chassis and StackWise, and vPC |
 | `PortDetails` | Errors, duplex and ports that the device has disabled |
 | `Queues` | What each queue of an interface has sent and dropped |
 | `ConfigChanges` | When the config was last changed |
@@ -60,6 +62,7 @@ If you can, also tell us what the CLI says about its LAGs, VLANs, neighbours and
 | `Lags` | LAGs, for those which do not use either of the standard ways, and LACP |
 | `Vlans`, `MacTable`, `SpanningTrees` | Switching |
 | `IpAddresses`, `BgpSessions` | Routing |
+| `RoutingProtocols`, `VirtualRouters` | OSPF, IS-IS, BFD and route counts, and then VRRP and HSRP |
 | `Neighbours` | LLDP and CDP |
 
 Only ask for a vendor's own tables on that vendor's devices, so that others are not slowed down.

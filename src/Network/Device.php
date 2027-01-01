@@ -79,7 +79,7 @@ final class Device
         get => $this->source->spanningTree($this);
     }
 
-    /** Temperatures, fans, power supplies, processors, memory, alarms and hardware tables */
+    /** Temperatures, fans, power supplies, processors, memory, disks, alarms and hardware tables */
     public Health $health {
         get => $this->source->health();
     }
@@ -87,6 +87,46 @@ final class Device
     /** Null if the device does not have BGP, or does not say */
     public ?Bgp $bgp {
         get => $this->source->bgp();
+    }
+
+    /** Null if the device does not have OSPF, or does not say. This is for both IPv4 and IPv6. */
+    public ?Ospf $ospf {
+        get => $this->source->ospf($this);
+    }
+
+    /** Null if the device does not have IS-IS, or does not say */
+    public ?Isis $isis {
+        get => $this->source->isis($this);
+    }
+
+    /** Empty if there are none, or the device does not say */
+    public BfdSessionCollection $bfdSessions {
+        get => new BfdSessionCollection($this->source->bfdSessions($this));
+    }
+
+    /** VRRP, and Cisco's HSRP. Empty if there are none, or the device does not say. */
+    public VirtualRouterCollection $virtualRouters {
+        get => new VirtualRouterCollection($this->source->virtualRouters($this));
+    }
+
+    /** Null if the device does not say */
+    public ?RouteCount $routeCount {
+        get => $this->source->routeCount();
+    }
+
+    /** Null if this is only one switch, or the device does not say */
+    public ?Stack $stack {
+        get => $this->source->stack();
+    }
+
+    /** Null if the device does not have MLAG, or does not say. Cisco calls this vPC. */
+    public ?Mlag $mlag {
+        get => $this->source->mlag($this);
+    }
+
+    /** What it is made of: line cards, power supplies, transceivers, etc. with their serial numbers */
+    public InventoryCollection $inventory {
+        get => new InventoryCollection($this->source->inventory($this));
     }
 
     /** Null if the device does not say */

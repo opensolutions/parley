@@ -106,6 +106,9 @@ final class BgpSessions
                 $row->inPrefixes,
                 $row->inPrefixesAccepted,
                 $row->outPrefixes,
+                $limit = self::limit($row->maxRoutes),
+                // theirs is a number of prefixes rather than a percentage
+                $limit > 0 && $row->maxRoutesWarnThreshold > 0 ? (int) round(100 * $row->maxRoutesWarnThreshold / $limit) : null,
             );
         }
 
@@ -132,7 +135,7 @@ final class BgpSessions
                 BgpState::tryFrom($row->state->name ?? ''),
                 self::isEnabled($row->adminStatus?->name),
                 $row->fsmEstablishedTime,
-                $prefixes["$row->instance $address"] ?? [],
+                self::used($prefixes["$row->instance $address"] ?? [], $address),
                 $row->inUpdates,
                 $row->outUpdates,
                 $code === null ? null : self::error(chr($code & 0xFF) . chr(($subcode ?? 0) & 0xFF)),
@@ -191,7 +194,7 @@ final class BgpSessions
         $prefixes = [];
         foreach ($client->mibs()->ciscoBgp4Mib()->cbgpPeer2AddrFamilyPrefixTable()->valid() as $row) {
             $prefixes[Address::ip($row->cbgpPeer2RemoteAddr) ?? ''][self::family($row->cbgpPeer2AddrFamilyAfi, $row->cbgpPeer2AddrFamilySafi)]
-                = new BgpPrefixes(null, $row->acceptedPrefixes, $row->advertisedPrefixes);
+                = new BgpPrefixes(null, $row->acceptedPrefixes, $row->advertisedPrefixes, self::limit($row->prefixAdminLimit), $row->prefixThreshold ?: null);
         }
 
         $sessions = [];
@@ -244,7 +247,13 @@ final class BgpSessions
             if ($address !== null) {
                 $peers["$row->instanceId $address"] ??= [$address, $row];
                 $prefixes["$row->instanceId $address"][self::family($row->addrFamilyAfi, $row->addrFamilySafi)]
-                    = new BgpPrefixes($row->prefixRcvCounter, null, $row->prefixAdvCounter);
+                    = new BgpPrefixes(
+                        $row->prefixRcvCounter,
+                        null,
+                        $row->prefixAdvCounter,
+                        self::limit($row->configRouteLimitNum),
+                        $row->configRouteLimitThreshold ?: null,
+                    );
             }
         }
 
@@ -319,6 +328,30 @@ final class BgpSessions
         }
 
         return $sessions;
+    }
+
+    /**
+     * Arista has every address family that there is for each session, with zero for those which it does not use. One which it does use can
+     * also have zero, and so we keep that which is the same as the address.
+     *
+     * @param array<string, BgpPrefixes> $prefixes
+     * @return array<string, BgpPrefixes>
+     */
+    private static function used(array $prefixes, string $address): array
+    {
+        $own = str_contains($address, ':') ? 'ipv6 unicast' : 'ipv4 unicast';
+
+        return array_filter(
+            $prefixes,
+            fn (BgpPrefixes $of, string $family) => $family === $own || $of->received > 0 || $of->advertised > 0 || $of->limit !== null,
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
+    /** Zero, or the biggest number that there can be, is that there is none */
+    private static function limit(?int $limit): ?int
+    {
+        return in_array($limit, [0, 2 ** 31 - 1, 2 ** 32 - 1], true) ? null : $limit;
     }
 
     private static function key(string $address, ?string $instance): string

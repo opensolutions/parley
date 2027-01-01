@@ -40,7 +40,7 @@ final class Hardware
         if ($this->modules === null) {
             $this->modules = [];
             foreach ($this->parts as $part) {
-                if ($this->isTransceiver($part)) {
+                if (self::isTransceiver($part)) {
                     foreach ($this->where($part) as [$ifIndex]) {
                         $this->modules[$ifIndex] ??= $part;
                     }
@@ -81,6 +81,8 @@ final class Hardware
         }
 
         foreach (preg_split('/[\s,()]+/', $text, flags: PREG_SPLIT_NO_EMPTY) as $word) {
+            // as in, Xcvr for Ethernet1: model ...
+            $word = rtrim($word, ':');
             if (isset($names[$word])) {
                 return [[$names[$word], $lane]];
             }
@@ -129,11 +131,11 @@ final class Hardware
         return $text === '' ? null : $text;
     }
 
-    private function isTransceiver(EntPhysicalEntry $part): bool
+    public static function isTransceiver(EntPhysicalEntry $part): bool
     {
         // empty slots do not have a model, and sensors can have that of what they are in
         return preg_match(self::TRANSCEIVER, self::describe($part)) === 1
-            && $part->class?->name !== 'sensor'
+            && !in_array($part->class?->name, ['sensor', 'chassis', 'powerSupply', 'fan'], true)
             && self::text($part->modelName) !== null;
     }
 

@@ -15,4 +15,12 @@ enum ProblemKind: string
     case Lag = 'lag';
     case Duplex = 'duplex';
     case Bgp = 'bgp';
+    case BgpPrefixLimit = 'bgp-prefix-limit';
+    case Ospf = 'ospf';
+    case Isis = 'isis';
+    case Bfd = 'bfd';
+    case VirtualRouter = 'virtual-router';
+    case Stack = 'stack';
+    case Mlag = 'mlag';
+    case Disk = 'disk';
 }

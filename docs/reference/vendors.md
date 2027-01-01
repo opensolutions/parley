@@ -16,6 +16,8 @@
 | [Ports it has disabled](/interfaces/interfaces#disabled-by-the-device) | ○ | ○ | – | – | – | – |
 | [Alarms](/hardware/health#alarms) | – | – | – | ✓ | – | – |
 | [Hardware tables](/hardware/health#hardware-tables) | ✓ | – | – | – | – | – |
+| [Inventory](/hardware/inventory) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
+| [Disks](/hardware/health#disks) | ✓ | – | – | ✓ | – | – |
 | [Queues](/interfaces/interfaces#queues) | ✓ | – | – | ✓ | – | – |
 | [Changes to its config](/hardware/devices#changes-to-its-config) | ✓ | ○ | – | ✓ | – | – |
 | [Light levels](/hardware/transceivers) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
@@ -28,11 +30,20 @@
 | [Neighbours](/network/neighbours) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
 | [IP addresses and ARP](/routing/ip-addresses) | ○ | ○ | ○ | ○ | ○ | ○ |
 | [BGP](/routing/bgp), including IPv6 | ○ | ○ | IPv4 only ○ | ○ | ○ | ○ |
+| [BGP prefix limits](/routing/bgp#limits) | ○ | ○ | ✗ | ✗ | ○ | – |
+| [OSPF](/routing/ospf-isis-bfd) | ○ | ○ | ○ | ○ | ○ | ○ |
+| [IS-IS](/routing/ospf-isis-bfd#is-is) | ○ | ○ | ○ | ○ | ○ | ○ |
+| [BFD](/routing/ospf-isis-bfd#bfd) | eAPI only ✓ | ○ | ○ | – | ○ | ○ |
+| [VRRP](/routing/vrrp) | ○ | ○ and HSRP | ○ | ○ | ○ | ○ |
+| [Route counts](/routing/ospf-isis-bfd#how-many-routes-there-are) | ○ | ○ | ○ | ○ | ○ | ○ |
+| [Stacks](/switching/stacks-mlag) | – | ○ | – | ○ | – | – |
+| [MLAG](/switching/stacks-mlag#mlag) | eAPI only ○ | NX-OS ○ | – | – | – | – |
 
-IP addresses and BGP are ○ for everyone as we [never keep them](/reference/contributing#adding-a-device) in a recording.
+IP addresses, BGP and the other routing protocols are ○ for everyone as we [never keep them](/reference/contributing#adding-a-device) in a
+recording. We have checked OSPF, IS-IS, VRRP, HSRP and stacks against public recordings of Cisco and Juniper devices.
 
-For any other vendor, what is in the standard MIBs should work: interfaces, LACP, VLANs, MAC addresses, spanning tree, LLDP, IP addresses and
-BGP with IPv4.
+For any other vendor, what is in the standard MIBs should work: interfaces, LACP, VLANs, MAC addresses, spanning tree, LLDP, IP addresses, BGP
+with IPv4, OSPF, IS-IS, BFD and VRRP.
 
 ## The devices that we have
 
@@ -52,7 +63,8 @@ Models and versions differ, even from the same vendor.
 - Everything above is with SNMP. There is also [their own API](/introduction/arista-eapi), which gives the same `Device` and says a little
   more about some things. We compare the two using recordings of the same 7280CR3A,
   running EOS 4.35. Other versions may differ.
-- With eAPI, trunk ports, ports in a spanning tree, ports that it has disabled, EVPN sessions and IPv6 are written from Arista's own
+- With eAPI, trunk ports, ports in a spanning tree, ports that it has disabled, EVPN sessions, IPv6, OSPF, IS-IS,
+  VRRP, MLAG, route counts and disks are written from Arista's own
   examples or documentation, as that switch does not use them.
 
 ## Extreme

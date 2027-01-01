@@ -13,6 +13,7 @@
 | `powerSupplies` | A `name` and a `status` |
 | `processors` | A `name` and a `load`, which is a percentage. It is over the last minute if the device has that. |
 | `memory` | A `name`, `used` and `total` in bytes, and `percentUsed` |
+| `disks` | See [below](#disks) |
 | `alarms` | See [below](#alarms) |
 | `tables` | See [below](#hardware-tables) |
 
@@ -35,6 +36,19 @@ two that work, count those which are `HardwareStatus::Ok`.
 
 This is only fans and power supplies. For temperatures, and everything else that is wrong with the device, use
 [`$switch->problems()`](/monitoring/problems).
+
+## Disks
+
+A full disk stops a device from saving its config, being upgraded or keeping logs, and nothing may say so until you try:
+
+<<< @/examples/health.php#disks{php}
+
+<<< @/examples/health.txt#disks{txt}
+
+Each has a `name`, `used` and `total` in bytes, and `percentUsed`. Those which nothing can be written to are left out, as they are always
+full: Junos has dozens. [`$switch->problems()`](/monitoring/problems) has any which are at least 90% full.
+
+Arista and Juniper have these. So do others which use the standard MIB, but Cisco and Extreme do not.
 
 ## Alarms
 

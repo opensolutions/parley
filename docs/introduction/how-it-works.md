@@ -25,8 +25,8 @@ ask it. It is worth using `?->` when you read values.
 ## Collections
 
 What there can be a lot of comes as a collection: [interfaces](/interfaces/interfaces#many-interfaces),
-[MAC addresses](/switching/mac-addresses), [ARP](/routing/ip-addresses#arp), [BGP sessions](/routing/bgp#finding-a-session) and
-[problems](/monitoring/problems). You can loop over one, `count()` it, or use it as an array. Each has its own filters, which return another
+[MAC addresses](/switching/mac-addresses), [ARP](/routing/ip-addresses#arp), [BGP sessions](/routing/bgp#finding-a-session),
+[OSPF, IS-IS and BFD](/routing/ospf-isis-bfd), [VRRP](/routing/vrrp), [inventory](/hardware/inventory) and [problems](/monitoring/problems). You can loop over one, `count()` it, or use it as an array. Each has its own filters, which return another
 collection and so can be chained:
 
 ```php
@@ -54,6 +54,7 @@ Anything else is an array, such as an interface's neighbours or a device's fans.
 |---|---|
 | What it is, and how long it has been up | [Devices](/hardware/devices) |
 | Whether its fans, power supplies, etc. are working | [Health](/hardware/health) |
+| Its parts and their serial numbers | [Inventory](/hardware/inventory) |
 | Light levels | [Transceivers](/hardware/transceivers) |
 | **What is wrong with it** | [Problems](/monitoring/problems) |
 | Which ports are up | [Interfaces](/interfaces/interfaces) |
@@ -64,7 +65,10 @@ Anything else is an array, such as an interface's neighbours or a device's fans.
 | **Which port something is plugged in to** | [MAC addresses](/switching/mac-addresses) |
 | Which switch is the root | [Spanning tree](/switching/spanning-tree) |
 | Who has an IP address | [IP addresses and ARP](/routing/ip-addresses) |
-| Which sessions are down | [BGP](/routing/bgp) |
+| Which BGP sessions are down | [BGP](/routing/bgp) |
+| Which other routers it is talking to | [OSPF, IS-IS and BFD](/routing/ospf-isis-bfd) |
+| Which router has the shared address | [VRRP and HSRP](/routing/vrrp) |
+| Which switches are in a stack | [Stacks and MLAG](/switching/stacks-mlag) |
 | What a port is connected to | [Neighbours](/network/neighbours) |
 | **A map of the whole network** | [Network discovery](/network/topology) |
 | Anything else | [Using the MIBs](/advanced/mibs) |

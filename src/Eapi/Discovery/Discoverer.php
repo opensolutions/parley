@@ -10,13 +10,18 @@ use Parley\Network\ConfigChange;
 use Parley\Network\Device;
 use Parley\Network\DeviceSource;
 use Parley\Network\Health;
+use Parley\Network\Isis;
 use Parley\Network\Lacp;
 use Parley\Network\MacTableEntry;
 use Parley\Network\Media;
+use Parley\Network\Mlag;
 use Parley\Network\NetworkInterface;
+use Parley\Network\Ospf;
 use Parley\Network\Platform;
 use Parley\Network\Queue;
+use Parley\Network\RouteCount;
 use Parley\Network\SpanningTree;
+use Parley\Network\Stack;
 use Parley\Network\System;
 use Parley\Network\Transceiver;
 
@@ -178,6 +183,47 @@ final class Discoverer implements DeviceSource
     public function health(): Health
     {
         return $this->once(__FUNCTION__, fn () => HealthReport::find($this->commands));
+    }
+
+    public function inventory(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => Inventory::find($this->commands, $this, $device));
+    }
+
+    public function ospf(Device $device): ?Ospf
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::ospf($this->commands, $this, $device));
+    }
+
+    public function isis(Device $device): ?Isis
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::isis($this->commands, $this, $device));
+    }
+
+    public function bfdSessions(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::bfd($this->commands, $this, $device));
+    }
+
+    public function virtualRouters(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::virtualRouters($this->commands, $this, $device));
+    }
+
+    /** Arista does not have these */
+    public function stack(): ?Stack
+    {
+        return null;
+    }
+
+    public function mlag(Device $device): ?Mlag
+    {
+        return $this->once(__FUNCTION__, fn () => Mlags::find($this->commands, $this, $device));
+    }
+
+    public function routeCount(): ?RouteCount
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::routes($this->commands));
     }
 
     /** There is no command with just this */

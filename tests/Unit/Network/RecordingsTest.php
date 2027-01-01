@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Parley\Tests\Unit\Network;
 
 use Parley\Network\Device;
+use Parley\Network\InventoryKind;
 use Parley\Network\Duplex;
 use Parley\Network\HardwareStatus;
 use Parley\Network\HardwareTable;
@@ -245,7 +246,7 @@ final class RecordingsTest extends TestCase
 
         // which the transceiver and the front of the switch both say
         self::assertSame(
-            ['The device has a warning alarm', 'xe-0/0/23: light received is -0.59 dBm'],
+            ['The device has a warning alarm', 'The disk / is 90.3% full', 'xe-0/0/23: light received is -0.59 dBm'],
             array_map(strval(...), $device->problems()->all()),
         );
         self::assertSame(1445496, $device->interface('ge-0/0/3')->errorDetail?->tooLong);
@@ -304,7 +305,7 @@ final class RecordingsTest extends TestCase
     }
 
     /**
-     * The description of both Junipers has been changed. Serial numbers are not recorded.
+     * The description of both Junipers has been changed, and so have all serial numbers
      */
     #[TestWith(['arista-7280', 'Arista', 'DCS-7280SR-48C6', 'EOS', '4.18.0F', null])]
     #[TestWith(['cisco', 'Cisco Systems', 'WS-C3560X-24T-L', 'IOS', '15.2(4)E10', '2020-03-31'])]
@@ -316,9 +317,46 @@ final class RecordingsTest extends TestCase
         $platform = self::device($name)->platform;
 
         self::assertSame(
-            [$vendor, $model, $os, $version, $date, null],
+            [$vendor, $model, $os, $version, $date, $name === 'arista-7280' ? null : 'SERIAL1'],
             [$platform->vendor, $platform->model, $platform->os, $platform->osVersion, $platform->osDate?->format('Y-m-d'), $platform->serialNumber],
         );
+    }
+
+    #[TestWith(['arista-7280cr3a', ['chassis' => 1, 'power-supply' => 2, 'transceiver' => 21]])]
+    #[TestWith(['cisco', ['chassis' => 1, 'power-supply' => 2, 'module' => 1, 'transceiver' => 2]])]
+    #[TestWith(['extreme', ['chassis' => 1, 'power-supply' => 2, 'fan' => 1, 'transceiver' => 22]])]
+    #[TestWith(['juniper-ex4600', ['chassis' => 1, 'power-supply' => 1, 'module' => 2, 'transceiver' => 20]])]
+    #[TestWith(['juniper-mx204', ['chassis' => 1, 'power-supply' => 2, 'module' => 1, 'transceiver' => 12]])]
+    public function testInventory(string $name, array $expected): void
+    {
+        $device = self::device($name);
+
+        self::assertEquals($expected, array_count_values(array_map(fn ($item) => $item->kind->value, $device->inventory->all())));
+        self::assertSame($device->platform->serialNumber, $device->inventory->ofKind(InventoryKind::Chassis)[0]?->serialNumber);
+        foreach ($device->inventory as $item) {
+            self::assertNotNull($item->serialNumber);
+            self::assertNotNull($item->model);
+            self::assertNotSame('', $item->name);
+            self::assertSame($item->kind === InventoryKind::Transceiver, $item->interface !== null);
+        }
+        foreach ($device->inventory->ofKind(InventoryKind::Transceiver) as $item) {
+            self::assertSame($item->interface?->transceiver?->serialNumber, $item->serialNumber, $item->name);
+            self::assertSame($item->interface?->transceiver?->model, $item->model);
+        }
+    }
+
+    public function testDisks(): void
+    {
+        $disks = fn (string $name) => array_column(self::device($name)->health->disks, 'percentUsed', 'name');
+
+        self::assertSame(['Flash' => 1.2, 'Tmp' => 0.0, 'Root' => 1.2, 'Log' => 2.7, 'Core' => 0.0], $disks('arista-7280cr3a'));
+        self::assertSame(
+            ['/', '/config', '/var', '/tmp', '/var/tmp', '/var/log', '/altconfig', '/user', '/var/mfs/var/run', '/var/rundb'],
+            array_keys($disks('juniper-ex4600')),
+            'Not those which are part of Junos, which are always full',
+        );
+        self::assertSame(['/' => 22.7, '/config' => 0.0, '/var' => 2.4], array_slice($disks('juniper-mx204'), 0, 3));
+        self::assertSame([], $disks('cisco'));
     }
 
     private static function device(string $name): Device

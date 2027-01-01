@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Parley\Snmp\Discovery;
 
 use Parley\Network\Alarm;
+use Parley\Network\Disk;
 use Parley\Network\HardwarePart;
 use Parley\Network\HardwareStatus;
 use Parley\Network\HardwareTable;
@@ -51,6 +52,15 @@ final class HealthReport
     /** hrStorageRam */
     private const string RAM = '1.3.6.1.2.1.25.2.1.2';
 
+    /** hrStorageFixedDisk and hrStorageFlashMemory */
+    private const array DISKS = ['1.3.6.1.2.1.25.2.1.4', '1.3.6.1.2.1.25.2.1.9'];
+
+    /** hrStorageVirtualMemory */
+    private const string VIRTUAL = '1.3.6.1.2.1.25.2.1.3';
+
+    /** What is always full, as nothing can be written to it: devices, and the parts of an operating system */
+    private const string NOT_A_DISK = '~^(devfs|procfs|\w*procfs)\b|\.uzip\b|/packages/mnt/|/dev$|/proc$|\buswitchd\b|/dev/loop\d|/run/initramfs$|^/(sys|snap|media|mnt/air|run/credentials)\b|squashfs|cdrom~i';
+
     private const string TRANSCEIVER = '/\b(xcvr|transceiver|sfp|xfp|cfp|gbic|optic|dom)\b|sfp|\bmodule temperature\b/i';
 
     public static function find(Client $client, Discoverer $discoverer): Health
@@ -72,9 +82,10 @@ final class HealthReport
             $health->fans ?: self::parts($client, $discoverer, $states, 'fan'),
             $health->powerSupplies ?: self::parts($client, $discoverer, $states, 'powerSupply'),
             $health->processors ?: self::processors($client),
-            array_values(array_filter($health->memory ?: self::memory($client), fn (Memory $memory) => $memory->total > 0)),
+            array_values(array_filter($health->memory ?: self::memory($discoverer), fn (Memory $memory) => $memory->total > 0)),
             $discoverer->isFrom(Discoverer::JUNIPER) ? self::juniperAlarms($client, $discoverer) : [],
             $discoverer->isFrom(Discoverer::ARISTA) ? self::aristaTables($client) : [],
+            self::disks($discoverer),
         );
     }
 
@@ -579,12 +590,39 @@ final class HealthReport
     }
 
     /**
+     * @return list<Disk>
+     */
+    private static function disks(Discoverer $discoverer): array
+    {
+        // Arista has those which are in memory as another type. Others use that for swap.
+        $types = $discoverer->isFrom(Discoverer::ARISTA) ? [...self::DISKS, self::VIRTUAL] : self::DISKS;
+
+        $disks = [];
+        foreach ($discoverer->storage() as $row) {
+            $name = Hardware::text($row->descr) ?? '';
+            if (!in_array($row->type, $types, true) || $row->size <= 0 || preg_match(self::NOT_A_DISK, $name) === 1) {
+                continue;
+            }
+
+            // Junos has these as in: /dev/ad1s1f: var file system, mounted on: /var
+            // and Junos Evolved as in: re0:/dev/sda5, mounted on /var
+            if (preg_match('~^(re\d+:)?.*mounted on:? (?:/\.mount(?=/|$))?(.*)$~', $name, $m) === 1) {
+                $name = $m[1] . ($m[2] === '' ? '/' : $m[2]);
+            }
+            $unit = $row->allocationUnits ?? 1;
+            $disks[$name] ??= new Disk($name, ($row->used ?? 0) * $unit, $row->size * $unit);
+        }
+
+        return array_values($disks);
+    }
+
+    /**
      * @return list<Memory>
      */
-    private static function memory(Client $client): array
+    private static function memory(Discoverer $discoverer): array
     {
         $rows = [];
-        foreach ($client->mibs()->hostResourcesMib()->hrStorageTable() as $row) {
+        foreach ($discoverer->storage() as $row) {
             $unit = $row->allocationUnits ?? 1;
             $rows[strtolower($row->descr ?? '')] = [$row->type, $row->descr ?? 'Memory', ($row->used ?? 0) * $unit, ($row->size ?? 0) * $unit];
         }

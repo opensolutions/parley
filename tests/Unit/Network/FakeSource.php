@@ -14,13 +14,18 @@ use Parley\Network\Duplex;
 use Parley\Network\ErrorDetail;
 use Parley\Network\Health;
 use Parley\Network\InterfaceKind;
+use Parley\Network\Isis;
 use Parley\Network\Lacp;
 use Parley\Network\Media;
+use Parley\Network\Mlag;
 use Parley\Network\Neighbour;
 use Parley\Network\NetworkInterface;
 use Parley\Network\OperStatus;
+use Parley\Network\Ospf;
 use Parley\Network\Platform;
+use Parley\Network\RouteCount;
 use Parley\Network\SpanningTree;
+use Parley\Network\Stack;
 use Parley\Network\System;
 use Parley\Network\Transceiver;
 use Parley\Network\Vlan;
@@ -42,6 +47,7 @@ final readonly class FakeSource implements DeviceSource
         private array $lags = [],
         private array $neighbours = [],
         private string $name = 'switch1',
+        private ?Bgp $bgp = null,
     ) {
     }
 
@@ -182,6 +188,46 @@ final readonly class FakeSource implements DeviceSource
     }
 
     public function bgp(): ?Bgp
+    {
+        return $this->bgp;
+    }
+
+    public function inventory(Device $device): array
+    {
+        return [];
+    }
+
+    public function ospf(Device $device): ?Ospf
+    {
+        return null;
+    }
+
+    public function isis(Device $device): ?Isis
+    {
+        return null;
+    }
+
+    public function bfdSessions(Device $device): array
+    {
+        return [];
+    }
+
+    public function virtualRouters(Device $device): array
+    {
+        return [];
+    }
+
+    public function stack(): ?Stack
+    {
+        return null;
+    }
+
+    public function mlag(Device $device): ?Mlag
+    {
+        return null;
+    }
+
+    public function routeCount(): ?RouteCount
     {
         return null;
     }

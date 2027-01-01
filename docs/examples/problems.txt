@@ -1,5 +1,6 @@
 // #region all
 [warning] The device has a warning alarm
+[warning] The disk / is 90.3% full
 [warning] xe-0/0/23: light received is -0.59 dBm
 // #endregion all
 

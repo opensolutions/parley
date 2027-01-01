@@ -43,6 +43,18 @@ final class Commands
         'show ip bgp summary vrf all',
         'show ipv6 bgp summary vrf all',
         'show bgp evpn summary',
+        'show ip ospf',
+        'show ip ospf neighbor',
+        'show ospfv3 neighbor',
+        'show isis summary',
+        'show isis neighbors',
+        'show bfd peers',
+        'show vrrp',
+        'show mlag',
+        'show mlag interfaces',
+        'show ip route summary',
+        'show ipv6 route summary',
+        'show file systems',
     ];
 
     /** @var array<string, array<string, mixed>> */

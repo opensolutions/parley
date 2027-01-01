@@ -10,14 +10,19 @@ use Parley\Network\Device;
 use Parley\Network\DeviceSource;
 use Parley\Network\Health;
 use Parley\Network\InterfaceKind;
+use Parley\Network\Isis;
 use Parley\Network\Lacp;
 use Parley\Network\MacTableEntry;
 use Parley\Network\Media;
+use Parley\Network\Mlag;
 use Parley\Network\NetworkInterface;
+use Parley\Network\Ospf;
 use Parley\Network\Platform;
 use Parley\Network\Queue;
 use Parley\Network\Reading;
+use Parley\Network\RouteCount;
 use Parley\Network\SpanningTree;
+use Parley\Network\Stack;
 use Parley\Network\System;
 use Parley\Network\Transceiver;
 use Parley\Snmp\Client;
@@ -26,8 +31,10 @@ use Parley\Snmp\Mib\CiscoVtpMib\VtpVlanEntry;
 use Parley\Snmp\Mib\EntitySensorMib\EntPhySensorEntry;
 use Parley\Snmp\Mib\ExtremePortMib\ExtremePortCongestionStatsEntry;
 use Parley\Snmp\Mib\ExtremeVlanMib\ExtremeVlanIfEntry;
+use Parley\Snmp\Mib\HostResourcesMib\HrStorageEntry;
 use Parley\Snmp\Mib\IANAifTypeMib\IANAifType;
 use Parley\Snmp\Mib\IfMib\IfEntry;
+use Parley\Snmp\Mib\OspfMib\OspfIfEntry;
 use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
 use Parley\Snmp\Mib\Snmpv2Mib;
 use Parley\Snmp\Mib\Table;
@@ -292,6 +299,62 @@ final class Discoverer implements DeviceSource
     public function bgp(): ?Bgp
     {
         return $this->once(__FUNCTION__, fn () => BgpSessions::find($this->client, $this));
+    }
+
+    /**
+     * @return Table<HrStorageEntry> Memory and disks
+     */
+    public function storage(): Table
+    {
+        return $this->once(__FUNCTION__, fn () => $this->client->mibs()->hostResourcesMib()->hrStorageTable());
+    }
+
+    public function inventory(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => Inventory::find($this->client, $this, $device));
+    }
+
+    public function ospf(Device $device): ?Ospf
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::ospf($this->client, $this, $device));
+    }
+
+    /**
+     * @return Table<OspfIfEntry>
+     */
+    public function ospfInterfaces(): Table
+    {
+        return $this->once(__FUNCTION__, fn () => $this->client->mibs()->ospfMib()->ospfIfTable());
+    }
+
+    public function isis(Device $device): ?Isis
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::isis($this->client, $this, $device));
+    }
+
+    public function bfdSessions(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::bfd($this->client, $this, $device));
+    }
+
+    public function virtualRouters(Device $device): array
+    {
+        return $this->once(__FUNCTION__, fn () => VirtualRouters::find($this->client, $this, $device));
+    }
+
+    public function stack(): ?Stack
+    {
+        return $this->once(__FUNCTION__, fn () => Stacks::find($this->client, $this));
+    }
+
+    public function mlag(Device $device): ?Mlag
+    {
+        return $this->once(__FUNCTION__, fn () => Mlags::find($this->client, $this, $device));
+    }
+
+    public function routeCount(): ?RouteCount
+    {
+        return $this->once(__FUNCTION__, fn () => RoutingProtocols::routes($this->client));
     }
 
     public function kind(IfEntry $interface): InterfaceKind

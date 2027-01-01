@@ -113,7 +113,7 @@ final class AnonymiserTest extends TestCase
         self::assertSame(['vl_customer2', 'Vlan-Customer', "Port\xFC"], $anonymiser->replaced);
     }
 
-    public function testTransceiversAreKeptWithoutTheirSerialNumbers(): void
+    public function testTransceiversAreKeptWithOtherSerialNumbers(): void
     {
         $string = fn (string $value) => new Value(ValueType::OctetString, $value);
         $kept = [
@@ -123,14 +123,34 @@ final class AnonymiserTest extends TestCase
             '1.3.6.1.4.1.2636.3.60.1.2.1.1.2.500.0' => "\x40",
         ];
         $values = new Anonymiser()->anonymise(array_map($string, $kept + [
-            '1.3.6.1.2.1.47.1.1.1.1.11.100' => 'SERIAL1',
+            '1.3.6.1.2.1.47.1.1.1.1.11.100' => 'SECRET1 ',
+            '1.3.6.1.2.1.47.1.1.1.1.11.101' => 'SECRET2',
+            '1.3.6.1.2.1.47.1.1.1.1.11.102' => 'SECRET1',
+            '1.3.6.1.2.1.47.1.1.1.1.11.103' => 'BUILTIN',
             '1.3.6.1.2.1.47.1.1.1.1.14.100' => 'an alias',
             '1.3.6.1.2.1.47.1.1.1.1.15.100' => 'an asset tag',
             '1.3.6.1.4.1.2636.3.1.3.0' => 'SERIAL2',
             '1.3.6.1.4.1.2636.3.1.8.1.7.2.1.1.0' => 'SERIAL3',
         ]));
 
-        self::assertSame($kept, array_map(fn (Value $value) => $value->raw, $values));
+        self::assertEquals($kept + [
+            '1.3.6.1.2.1.47.1.1.1.1.11.100' => 'SERIAL1',
+            '1.3.6.1.2.1.47.1.1.1.1.11.101' => 'SERIAL2',
+            '1.3.6.1.2.1.47.1.1.1.1.11.102' => 'SERIAL1',
+            '1.3.6.1.2.1.47.1.1.1.1.11.103' => 'BUILTIN',
+        ], array_map(fn (Value $value) => $value->raw, $values));
+    }
+
+    public function testDisks(): void
+    {
+        $name = '1.3.6.1.2.1.25.2.3.1.3';
+        $names = ['Flash', 'RAM', '/dev/ad1s1f: var file system, mounted on: /var', '/mnt/secret', 'secret'];
+        $values = new Anonymiser()->anonymise(array_combine(
+            ["$name.1", "$name.2", "$name.3", "$name.4", "$name.5"],
+            array_map(fn (string $value) => new Value(ValueType::OctetString, $value), $names),
+        ));
+
+        self::assertSame(array_slice($names, 0, 3), array_values(array_map(fn (Value $value) => $value->raw, $values)));
     }
 
     public function testNeighboursAndVlans(): void

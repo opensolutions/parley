@@ -1,0 +1,11 @@
+// #region all
+chassis: EX4600-40F-AFO, SERIAL1
+power-supply: JPSU-650W-AC-AFO, SERIAL2
+module: EX4600-EM-8F, SERIAL3
+module: EX4600-EM-8F, SERIAL4
+// #endregion all
+
+// #region filter
+20 transceivers
+740-011783 is in ge-0/0/3
+// #endregion filter

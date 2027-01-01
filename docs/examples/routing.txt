@@ -1,0 +1,18 @@
+// #region ospf
+192.0.2.2 on Ethernet1: full
+203.0.113.4 on Ethernet3: exchange-start
+1 down
+// #endregion ospf
+
+// #region bfd
+2 sessions
+198.51.100.3 is down: Control Detection Time Expired
+// #endregion bfd
+
+// #region vrrp
+VRRP 10 on Ethernet1: active for 192.0.2.254
+// #endregion vrrp
+
+// #region routes
+1034 routes: 812 are IPv4 and 222 are IPv6
+// #endregion routes

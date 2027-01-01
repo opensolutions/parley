@@ -86,6 +86,8 @@ final class Anonymiser
         '1.3.6.1.4.1.1916.1.4.3',   // EXTREME-PORT-MIB's LAGs
         '1.3.6.1.4.1.1916.1.4.13.1', // EXTREME-PORT-MIB's transceivers
         '1.3.6.1.4.1.1916.1.4.14.1', // EXTREME-PORT-MIB's packets dropped due to congestion
+        '1.3.6.1.2.1.4.24.3',       // IP-FORWARD-MIB: how many routes
+        '1.3.6.1.2.1.4.24.6',
         '1.3.6.1.2.1.47.1.1.1',     // ENTITY-MIB: the hardware, which includes transceivers and their sensors
         '1.3.6.1.2.1.47.1.3.2',     // ENTITY-MIB: which hardware is which interface
         '1.3.6.1.2.1.99.1.1',       // ENTITY-SENSOR-MIB
@@ -126,7 +128,7 @@ final class Anonymiser
         '1.3.6.1.4.1.2011.5.25.42.3.1.1', // HUAWEI-L2VLAN-MIB
         '1.3.6.1.4.1.2636.3.48.1.3.1', // JUNIPER-L2ALD-MIB
         '1.3.6.1.2.1.131.1.1',      // ENTITY-STATE-MIB
-        '1.3.6.1.2.1.25.2.3',       // HOST-RESOURCES-MIB: memory
+        '1.3.6.1.2.1.25.2.3',       // HOST-RESOURCES-MIB: memory and disks
         '1.3.6.1.2.1.25.3.3',       // HOST-RESOURCES-MIB: processors
         '1.3.6.1.4.1.9.9.13.1',     // CISCO-ENVMON-MIB
         '1.3.6.1.4.1.9.9.48.1.1',   // CISCO-MEMORY-POOL-MIB
@@ -234,6 +236,11 @@ final class Anonymiser
     /** hrStorageDescr, which also has the names of file systems */
     private const string STORAGE = '1.3.6.1.2.1.25.2.3.1.3';
 
+    /** Memory, and the file systems that EOS and Junos have */
+    private const string STORAGE_NAMES = '~^((ram|(physical|virtual|cached|shared|available|swap) (memory|space)|memory buffers)\b|(flash|tmp|root|log|core)$|[\w/.:, -]+, mounted on: /[\w/.-]*$)~i';
+
+    private const string SERIAL_NUMBERS = '1.3.6.1.2.1.47.1.1.1.1.11';
+
     private const string NAME = 'device01';
 
     /** Something with at least one letter. For example: Port-Channel1, X670G2-48x-4q */
@@ -259,6 +266,9 @@ final class Anonymiser
 
     /** @var array<string, string> Fake MAC addresses by real one, so that those which were the same still are */
     private array $macs = [];
+
+    /** @var array<string, string> Fake serial numbers by real one */
+    private array $serialNumbers = [];
 
     /** @var array<string, string> Fake words by real one */
     private array $words = [];
@@ -326,9 +336,8 @@ final class Anonymiser
                     preg_match('/^[\x20-\x7E]+$/', $text) === 1 => $this->text($this->interfaceName($text, $known), $names),
                     default => $this->mac($text),
                 },
-                self::isIn($oid, [self::STORAGE]) => preg_match('/^(ram|(physical|virtual|cached|shared|available|swap) (memory|space)|memory buffers)\b/i', $text) === 1
-                    ? $text
-                    : null,
+                self::isIn($oid, [self::SERIAL_NUMBERS]) => $this->serialNumber($text),
+                self::isIn($oid, [self::STORAGE]) => preg_match(self::STORAGE_NAMES, $text) === 1 ? $this->text($text, $names) : null,
                 self::isIn($oid, self::numberColumns()) => preg_match('/^[-+\d., ]+$/', $text) === 1 ? $text : null,
                 $oid === $description, self::isIn($oid, self::HARDWARE_TEXT) => $this->text($text, $names),
                 self::isIn($oid, [IfEntry::COLUMNS['descr'], IfEntry::COLUMNS['name']]) => $this->text(
@@ -377,6 +386,14 @@ final class Anonymiser
             preg_match('/^[\x20-\x7E]+$/', $value) === 1 => 'STRING: "' . addcslashes($value, '"\\') . '"',
             default => 'Hex-STRING: ' . strtoupper(implode(' ', str_split(bin2hex($value), 2))),
         };
+    }
+
+    /** Junos has BUILTIN for what has none, and others N/A */
+    private function serialNumber(string $serialNumber): string
+    {
+        $real = trim($serialNumber, " \0");
+
+        return in_array($real, ['', 'BUILTIN', 'N/A'], true) ? $real : $this->serialNumbers[$real] ??= 'SERIAL' . count($this->serialNumbers) + 1;
     }
 
     /**

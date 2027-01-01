@@ -216,10 +216,10 @@ final class DeviceTest extends TestCase
     /**
      * That is, looping over all interfaces costs no more than looking at one
      */
-    #[TestWith(['arista-7280', 80])]
-    #[TestWith(['cisco', 170])]
-    #[TestWith(['extreme', 100])]
-    #[TestWith(['juniper-ex4600', 120])]
+    #[TestWith(['arista-7280', 105])]
+    #[TestWith(['cisco', 195])]
+    #[TestWith(['extreme', 125])]
+    #[TestWith(['juniper-ex4600', 150])]
     public function testEverythingIsOnlyRequestedOnce(string $recording, int $most): void
     {
         $transport = ReplayTransport::fromFile(__DIR__ . "/../../fixtures/devices/$recording.txt");
@@ -231,6 +231,7 @@ final class DeviceTest extends TestCase
         }
         for ($i = 0; $i < 2; $i++) {
             [$device->platform, $device->health, $device->vlans, $device->macTable, $device->arpTable, $device->spanningTree, $device->bgp];
+            [$device->inventory, $device->ospf, $device->isis, $device->bfdSessions, $device->virtualRouters, $device->stack, $device->mlag, $device->routeCount];
         }
 
         self::assertSame([], array_filter(array_count_values(preg_grep('/^walk/', $transport->queries)), fn (int $times) => $times > 1));

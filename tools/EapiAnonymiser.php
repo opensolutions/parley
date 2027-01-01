@@ -25,7 +25,7 @@ final class EapiAnonymiser
         // show version
         'uptime', 'bootupTimestamp', 'memTotal', 'memFree',
         // show inventory
-        'xcvrSlots',
+        'xcvrSlots', 'systemInformation', 'numFans',
         // show interfaces
         'interfaces', 'bandwidth', 'mtu', 'lastStatusChangeTimestamp', 'interfaceCounters', 'inDiscards', 'outDiscards', 'lastClear',
         'linkStatusChanges', 'totalInErrors', 'totalOutErrors', 'inputErrorsDetail', 'outputErrorsDetail', 'runtFrames', 'giantFrames',
@@ -55,6 +55,9 @@ final class EapiAnonymiser
         'tables', 'used', 'free', 'highWatermark',
     ];
 
+    /** Each is replaced, and always by the same one */
+    private const array SERIAL_NUMBERS = ['serialNumber', 'vendorSn', 'serialNum'];
+
     /** How busy it is */
     private const array TRAFFIC = [
         'inOctets', 'outOctets', 'inUcastPkts', 'outUcastPkts', 'inMulticastPkts', 'outMulticastPkts', 'inBroadcastPkts', 'outBroadcastPkts',
@@ -78,6 +81,9 @@ final class EapiAnonymiser
 
     /** @var array<string, string> */
     private array $neighbours = [];
+
+    /** @var array<string, string> Fake serial numbers by real one */
+    private array $serialNumbers = [];
 
     /** @var array<string, true> Text for a person to check */
     public private(set) array $text = [];
@@ -125,14 +131,19 @@ final class EapiAnonymiser
     private function string(string $key, string $value, string $command, array $path): ?string
     {
         if ($value === '') {
-            return in_array($key, ['serialNumber', 'vendorSn', 'serialNum'], true) ? null : '';
+            return in_array($key, self::SERIAL_NUMBERS, true) ? null : '';
         }
 
         return match (true) {
             in_array($key, ['hostname', 'fqdn'], true) => 'device01',
             in_array($key, ['macAddress', 'physicalAddress', 'chassisId', 'partnerSysId'], true) => $this->mac($value),
             $key === 'systemName' => $this->neighbours[strtolower(explode('.', $value)[0])] ??= 'neighbour' . count($this->neighbours) + 1,
+            in_array($key, self::SERIAL_NUMBERS, true) => trim($value) === 'N/A' ? $value : $this->serialNumbers[trim($value)] ??= 'SERIAL' . count($this->serialNumbers) + 1,
             $key === 'interfaceDescription' => 'Description',
+            $command === 'show inventory' => match ($key) {
+                'name', 'description', 'modelName', 'mfgName', 'hardwareRev' => $this->kept($value),
+                default => null,
+            },
             in_array($key, ['interfaceId', 'interfaceId_v2', 'interface'], true) => preg_match(self::SAFE_NAME, trim($value, '"')) === 1 ? $value : null,
             $key === 'description' && $command === 'show interfaces' => 'Description of ' . end($path),
             $key === 'description' && in_array('tempSensors', $path, true),

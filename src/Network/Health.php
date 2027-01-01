@@ -17,6 +17,7 @@ final readonly class Health
      * @param list<Memory> $memory
      * @param list<Alarm> $alarms
      * @param list<HardwareTable> $tables
+     * @param list<Disk> $disks
      */
     public function __construct(
         public array $temperatures = [],
@@ -26,6 +27,7 @@ final readonly class Health
         public array $memory = [],
         public array $alarms = [],
         public array $tables = [],
+        public array $disks = [],
     ) {
     }
 

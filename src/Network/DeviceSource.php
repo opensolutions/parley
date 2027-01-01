@@ -90,4 +90,44 @@ interface DeviceSource
      * Null if the device does not have BGP, or does not say
      */
     public function bgp(): ?Bgp;
+
+    /**
+     * @return list<InventoryItem>
+     */
+    public function inventory(Device $device): array;
+
+    /**
+     * Null if the device does not have OSPF, or does not say
+     */
+    public function ospf(Device $device): ?Ospf;
+
+    /**
+     * Null if the device does not have IS-IS, or does not say
+     */
+    public function isis(Device $device): ?Isis;
+
+    /**
+     * @return list<BfdSession>
+     */
+    public function bfdSessions(Device $device): array;
+
+    /**
+     * @return list<VirtualRouter>
+     */
+    public function virtualRouters(Device $device): array;
+
+    /**
+     * Null if the device is not a stack, or does not say
+     */
+    public function stack(): ?Stack;
+
+    /**
+     * Null if the device does not have MLAG, or does not say
+     */
+    public function mlag(Device $device): ?Mlag;
+
+    /**
+     * Null if the device does not say
+     */
+    public function routeCount(): ?RouteCount;
 }

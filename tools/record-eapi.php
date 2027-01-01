@@ -55,7 +55,11 @@ if ($argc > 2) {
         } catch (CommandException $e) {
             echo "$command: left out, as the device said: {$e->getMessage()}\n";
         } catch (ParleyException $e) {
-            exit("{$e->getMessage()}\n");
+            // if the first does not work then none will
+            if ($command === Commands::ALL[0]) {
+                exit("{$e->getMessage()}\n");
+            }
+            echo "$command: LEFT OUT: ", $e::class, ": {$e->getMessage()}\n";
         }
     }
 }

@@ -45,6 +45,26 @@ $session->prefixes['ipv6 unicast']->advertised ?? null;
 
 The standard MIB does not have these, and so they need one of the vendors below.
 
+### Limits
+
+If the device's config has a limit on how many prefixes a peer can send, going over it usually shuts the session down. `percentOfLimit` is
+how close it is:
+
+```php
+foreach ($router->bgp->sessions ?? [] as $session) {
+    foreach ($session->prefixes as $family => $prefixes) {
+        if ($prefixes->percentOfLimit >= 80) {
+            echo "AS{$session->as} has used {$prefixes->percentOfLimit}% of {$prefixes->limit}\n";
+        }
+    }
+}
+```
+
+There are also `limit`, and `warnAt` which is the percentage that the device itself warns at. All of these are `null` if there is no limit.
+[`problems()`](/monitoring/problems) has any session which has reached `warnAt`, or 80% if there is none.
+
+Only Arista, Cisco and Huawei say what their limits are, and for Arista this is only over SNMP.
+
 ## Finding a session
 
 `sessions` is a [collection](/introduction/how-it-works#collections), and so its filters can be chained:

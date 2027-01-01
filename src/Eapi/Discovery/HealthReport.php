@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Parley\Eapi\Discovery;
 
+use Parley\Network\Disk;
 use Parley\Network\HardwarePart;
 use Parley\Network\HardwareStatus;
 use Parley\Network\HardwareTable;
@@ -65,6 +66,7 @@ final class HealthReport
                 : [],
             [],
             self::tables($commands),
+            self::disks($commands),
         );
     }
 
@@ -113,6 +115,22 @@ final class HealthReport
         }
 
         return $tables;
+    }
+
+    /**
+     * @return list<Disk>
+     */
+    private static function disks(Commands $commands): array
+    {
+        $disks = [];
+        foreach ($commands->run('show file systems')['fileSystems'] ?? [] as $system) {
+            // others, such as those of other devices, do not have a size
+            if (($system['size'] ?? 0) > 0 && isset($system['free'])) {
+                $disks[] = new Disk(rtrim($system['prefix'] ?? '', ':'), (int) ($system['size'] - $system['free']), (int) $system['size']);
+            }
+        }
+
+        return $disks;
     }
 
     private static function status(?string $status): ?HardwareStatus

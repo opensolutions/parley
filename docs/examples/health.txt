@@ -19,3 +19,8 @@ Routing Engine 0: 71% used
 // #region problems
 0 problems
 // #endregion problems
+
+// #region disks
+/: 90.3% full
+/var/rundb: 17.8% full
+// #endregion disks

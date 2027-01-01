@@ -34,7 +34,7 @@ for 68 years, and `$client->engine()->boots` is how many times the agent has sta
 | `os` | JUNOS |
 | `osVersion` | 20.4R3.8 |
 | `osDate` | When that version was built, as a `DateTimeImmutable`. Not all devices say. |
-| `serialNumber` | |
+| `serialNumber` | For those of its parts, see [inventory](/hardware/inventory) |
 
 The [vendors](/reference/vendors) page has those that we know.
 
@@ -68,11 +68,16 @@ For any other vendor `lastConfigChange` is `null`.
 | `$switch->interface('Gi0/1')` | One of them, by name or ifIndex |
 | `$switch->findInterface('Gi0/1')` | The same, but `null` if there is no such interface |
 | `$switch->lags`, `unattachedLagPorts` | [LAGs](/interfaces/lags) |
-| `$switch->health` | [Temperatures, fans, power supplies, processors, memory, alarms and hardware tables](/hardware/health) |
+| `$switch->health` | [Temperatures, fans, power supplies, processors, memory, disks, alarms and hardware tables](/hardware/health) |
+| `$switch->inventory` | [Its parts and their serial numbers](/hardware/inventory) |
 | `$switch->vlans` | [VLANs](/switching/vlans) |
 | `$switch->macTable`, `macTableFor()` | [MAC addresses](/switching/mac-addresses) |
 | `$switch->spanningTree` | [Spanning tree](/switching/spanning-tree) |
 | `$switch->arpTable` | [ARP](/routing/ip-addresses#arp) |
+| `$switch->stack`, `mlag` | [Stacks and MLAG](/switching/stacks-mlag) |
 | `$switch->bgp` | [BGP](/routing/bgp) |
+| `$switch->ospf`, `isis`, `bfdSessions` | [OSPF, IS-IS and BFD](/routing/ospf-isis-bfd) |
+| `$switch->virtualRouters` | [VRRP and HSRP](/routing/vrrp) |
+| `$switch->routeCount` | [How many routes there are](/routing/ospf-isis-bfd#how-many-routes-there-are) |
 | `$switch->lastConfigChange` | [Changes to its config](#changes-to-its-config) |
 | `$switch->problems()` | [What is wrong](/monitoring/problems) |

@@ -6,6 +6,7 @@ namespace Parley\Tests\Unit\Eapi;
 
 use Parley\Eapi\Client as EapiClient;
 use Parley\Network\Device;
+use Parley\Network\InventoryKind;
 use Parley\Network\NetworkInterface;
 use Parley\Network\Vlan;
 use Parley\Snmp\Client as SnmpClient;
@@ -32,6 +33,19 @@ final class SameAsSnmpTest extends TestCase
         self::assertSame(self::$snmp->system->description, self::$eapi->system->description);
         self::assertEquals(self::$snmp->platform, self::$eapi->platform);
         self::assertCount(0, self::$eapi->problems());
+    }
+
+    /**
+     * SNMP does not have its disk
+     */
+    public function testInventory(): void
+    {
+        $inventory = fn (Device $device) => $device->inventory->filter(fn ($item) => $item->kind !== InventoryKind::Storage)->map(
+            fn ($item) => [$item->kind, $item->name, $item->model, $item->interface?->name, $item->serialNumber !== null],
+        );
+
+        self::assertCount(24, $inventory(self::$eapi));
+        self::assertSame($inventory(self::$snmp), $inventory(self::$eapi));
     }
 
     /**

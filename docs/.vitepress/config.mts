@@ -35,6 +35,7 @@ export default defineConfig({
         items: [
           { text: 'Devices', link: '/hardware/devices' },
           { text: 'Health', link: '/hardware/health' },
+          { text: 'Inventory', link: '/hardware/inventory' },
           { text: 'Transceivers', link: '/hardware/transceivers' },
         ],
       },
@@ -53,6 +54,7 @@ export default defineConfig({
           { text: 'VLANs', link: '/switching/vlans' },
           { text: 'MAC addresses', link: '/switching/mac-addresses' },
           { text: 'Spanning tree', link: '/switching/spanning-tree' },
+          { text: 'Stacks and MLAG', link: '/switching/stacks-mlag' },
         ],
       },
       {
@@ -61,6 +63,8 @@ export default defineConfig({
         items: [
           { text: 'IP addresses and ARP', link: '/routing/ip-addresses' },
           { text: 'BGP', link: '/routing/bgp' },
+          { text: 'OSPF, IS-IS and BFD', link: '/routing/ospf-isis-bfd' },
+          { text: 'VRRP and HSRP', link: '/routing/vrrp' },
         ],
       },
       {

@@ -7,6 +7,7 @@ namespace Parley\Tests\Unit\Network;
 use Parley\Network\ArpEntry;
 use Parley\Network\ArpTableCollection;
 use Parley\Network\Bgp;
+use Parley\Network\BgpPrefixes;
 use Parley\Network\BgpSession;
 use Parley\Network\BgpSessionCollection;
 use Parley\Network\BgpState;
@@ -164,6 +165,28 @@ final class CollectionsTest extends TestCase
         self::assertSame(['a', 'd'], $problems->onInterface($one)->pluck('description'));
         self::assertSame(['a', 'b'], $problems->ofKind(ProblemKind::Bgp, ProblemKind::Lag)->pluck('description'));
         self::assertTrue($problems->onInterface($one)->critical()->isEmpty());
+    }
+
+    public function testPrefixLimits(): void
+    {
+        self::assertNull(new BgpPrefixes(50, 50, 50)->percentOfLimit);
+        self::assertSame(50.0, new BgpPrefixes(50, 10, null, 100)->percentOfLimit, 'Those received, before any filters');
+        self::assertSame(10.0, new BgpPrefixes(null, 10, null, 100)->percentOfLimit);
+
+        $problems = function (BgpPrefixes $prefixes): array {
+            $session = new BgpSession('192.0.2.1', 64501, null, null, null, null, BgpState::Established, true, null, ['ipv4 unicast' => $prefixes], null, null, null);
+            $source = new FakeSource([], bgp: new Bgp(64500, null, ['192.0.2.1' => $session]));
+
+            return new Device($source)->problems()->map(fn (Problem $problem) => [$problem->severity, $problem->description]);
+        };
+        self::assertSame([], $problems(new BgpPrefixes(79, null, null, 100)));
+        self::assertSame(
+            [[Severity::Warning, 'BGP session with 192.0.2.1 (AS64501): 80% of its limit of 100 ipv4 unicast prefixes']],
+            $problems(new BgpPrefixes(80, null, null, 100)),
+        );
+        self::assertSame([], $problems(new BgpPrefixes(80, null, null, 100, 90)), 'The device warns later than we do');
+        self::assertCount(1, $problems(new BgpPrefixes(50, null, null, 100, 50)));
+        self::assertSame(Severity::Critical, $problems(new BgpPrefixes(100, null, null, 100))[0][0]);
     }
 
     private static function session(string $address, ?int $as, ?BgpState $state, ?bool $isEnabled = true): BgpSession

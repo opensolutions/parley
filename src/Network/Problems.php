@@ -15,13 +15,19 @@ final class Problems
     private const int NEARLY_FULL = 80;
     private const int FULL = 95;
 
+    /** As those can be expected to be quite full */
+    private const int DISK_NEARLY_FULL = 90;
+
     public static function find(Device $device): ProblemCollection
     {
         return new ProblemCollection([
             ...self::hardware($device->health),
             ...self::tables($device->health),
+            ...self::disks($device->health),
+            ...self::switches($device),
             ...self::interfaces($device),
             ...self::bgp($device->bgp),
+            ...self::routing($device),
         ]);
     }
 
@@ -57,6 +63,56 @@ final class Problems
                 $severity = $table->percentUsed >= self::FULL ? Severity::Critical : Severity::Warning;
                 $name = implode(' ', array_filter([$table->name, $table->feature, $table->part]));
                 yield new Problem(ProblemKind::HardwareTable, $severity, "The hardware table $name is $table->percentUsed% full");
+            }
+        }
+    }
+
+    /**
+     * @return iterable<Problem>
+     */
+    private static function disks(Health $health): iterable
+    {
+        foreach ($health->disks as $disk) {
+            if ($disk->percentUsed >= self::DISK_NEARLY_FULL) {
+                $severity = $disk->percentUsed >= self::FULL ? Severity::Critical : Severity::Warning;
+                yield new Problem(ProblemKind::Disk, $severity, "The disk $disk->name is $disk->percentUsed% full");
+            }
+        }
+    }
+
+    /**
+     * Those which work together with this one
+     *
+     * @return iterable<Problem>
+     */
+    private static function switches(Device $device): iterable
+    {
+        foreach ($device->stack->members ?? [] as $member) {
+            if ($member->isReady === false) {
+                yield new Problem(ProblemKind::Stack, Severity::Critical, "Stack member $member->id is not ready: $member->status");
+            }
+        }
+        foreach ($device->stack->ports ?? [] as $port) {
+            if ($port->isEnabled === true && !$port->isUp) {
+                yield new Problem(ProblemKind::Stack, Severity::Warning, "Stack port $port->name of member $port->member: down");
+            }
+        }
+
+        $mlag = $device->mlag;
+        if ($mlag?->isPeerUp === false) {
+            yield new Problem(ProblemKind::Mlag, Severity::Critical, 'MLAG: cannot reach the other switch');
+        }
+        if ($mlag?->isPeerLinkUp === false) {
+            yield new Problem(ProblemKind::Mlag, Severity::Critical, 'MLAG: the link to the other switch is down', $mlag->peerLink);
+        }
+        if ($mlag?->isConsistent === false) {
+            yield new Problem(ProblemKind::Mlag, Severity::Warning, 'MLAG: the config of the two switches does not agree');
+        }
+        foreach ($mlag->interfaces ?? [] as $interface) {
+            if ($interface->isPartial()) {
+                $where = $interface->isUp ? 'the other switch' : 'this switch';
+                $name = $interface->interface->name ?? "MLAG $interface->id";
+                yield new Problem(ProblemKind::Mlag, Severity::Warning, "$name: down on $where", $interface->interface);
             }
         }
     }
@@ -111,6 +167,49 @@ final class Problems
         foreach ($bgp?->sessions->down() ?? [] as $session) {
             $as = $session->as === null ? '' : " (AS$session->as)";
             yield new Problem(ProblemKind::Bgp, Severity::Critical, "BGP session with $session->address$as: {$session->state?->value}");
+        }
+
+        foreach ($bgp->sessions ?? [] as $session) {
+            foreach ($session->prefixes as $family => $prefixes) {
+                $percent = $prefixes->percentOfLimit;
+                if ($percent !== null && $percent >= min(100, $prefixes->warnAt ?? self::NEARLY_FULL)) {
+                    $severity = $percent >= 100 ? Severity::Critical : Severity::Warning;
+                    $as = $session->as === null ? '' : " (AS$session->as)";
+                    yield new Problem(
+                        ProblemKind::BgpPrefixLimit,
+                        $severity,
+                        "BGP session with $session->address$as: $percent% of its limit of $prefixes->limit $family prefixes",
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * @return iterable<Problem>
+     */
+    private static function routing(Device $device): iterable
+    {
+        foreach ($device->ospf?->neighbours->down() ?? [] as $neighbour) {
+            $state = "OSPF neighbour $neighbour->routerId: {$neighbour->state?->value}";
+            yield new Problem(ProblemKind::Ospf, Severity::Critical, $state, $neighbour->interface);
+        }
+
+        foreach ($device->isis?->adjacencies->down() ?? [] as $adjacency) {
+            $name = $adjacency->name ?? $adjacency->systemId;
+            yield new Problem(ProblemKind::Isis, Severity::Critical, "IS-IS adjacency with $name: {$adjacency->state?->value}", $adjacency->interface);
+        }
+
+        foreach ($device->bfdSessions->down() as $session) {
+            yield new Problem(ProblemKind::Bfd, Severity::Critical, "BFD session with $session->address: {$session->state?->value}", $session->interface);
+        }
+
+        // one on an interface which is shut down is on purpose
+        foreach ($device->virtualRouters as $router) {
+            if ($router->state === VirtualRouterState::Down && $router->interface?->isEnabled() !== false) {
+                $name = $router->interface->name ?? 'an unknown interface';
+                yield new Problem(ProblemKind::VirtualRouter, Severity::Warning, "$router->protocol group $router->id on $name: not running", $router->interface);
+            }
         }
     }
 

@@ -97,7 +97,9 @@ final class BgpTest extends TestCase
             Values::objects(Bgp4Mib::OBJECTS, ['bgpLocalAs' => 23456]),
             Values::table(AristaBgp4V2PeerEntry::class, ['1.' . self::IPV6 => $peer]),
             Values::table(AristaBgp4V2PrefixGaugesEntry::class, [
-                '1.' . self::IPV6 . '.2.1' => ['inPrefixes' => 5, 'inPrefixesAccepted' => 4, 'outPrefixes' => 3],
+                '1.' . self::IPV6 . '.2.1' => ['inPrefixes' => 5, 'inPrefixesAccepted' => 4, 'outPrefixes' => 3, 'maxRoutes' => 200, 'maxRoutesWarnThreshold' => 150],
+                // which it does not use
+                '1.' . self::IPV6 . '.1.128' => ['inPrefixes' => 0, 'inPrefixesAccepted' => 0, 'outPrefixes' => 0, 'maxRoutes' => 0],
             ]),
         ))->bgp;
 
@@ -112,7 +114,7 @@ final class BgpTest extends TestCase
             BgpState::Established,
             true,
             60,
-            ['ipv6 unicast' => new BgpPrefixes(5, 4, 3)],
+            ['ipv6 unicast' => new BgpPrefixes(5, 4, 3, 200, 75)],
             1,
             2,
             'Hold Timer Expired', // the most recent
@@ -160,11 +162,11 @@ final class BgpTest extends TestCase
             Values::CISCO,
             [],
             Values::table(CbgpPeer2Entry::class, [self::IPV6 => ['state' => 6, 'adminStatus' => 2, 'remoteAs' => 64501, 'localAs' => 64500, 'remoteIdentifier' => self::ip('198.51.100.2')]]),
-            Values::table(CbgpPeer2AddrFamilyPrefixEntry::class, [self::IPV6 . '.2.1' => ['acceptedPrefixes' => 4, 'advertisedPrefixes' => 3]]),
+            Values::table(CbgpPeer2AddrFamilyPrefixEntry::class, [self::IPV6 . '.2.1' => ['acceptedPrefixes' => 4, 'advertisedPrefixes' => 3, 'prefixAdminLimit' => 100, 'prefixThreshold' => 80]]),
         ))->bgp?->sessions;
 
         self::assertSame(['2001:db8::2'], array_keys($sessions?->all() ?? []));
-        self::assertEquals(['ipv6 unicast' => new BgpPrefixes(null, 4, 3)], $sessions['2001:db8::2']->prefixes);
+        self::assertEquals(['ipv6 unicast' => new BgpPrefixes(null, 4, 3, 100, 80)], $sessions['2001:db8::2']->prefixes);
         self::assertSame('198.51.100.2', $sessions['2001:db8::2']->routerId);
     }
 
