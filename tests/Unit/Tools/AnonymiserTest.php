@@ -153,6 +153,33 @@ final class AnonymiserTest extends TestCase
         self::assertSame(array_slice($names, 0, 3), array_values(array_map(fn (Value $value) => $value->raw, $values)));
     }
 
+    public function testMikrotik(): void
+    {
+        $string = fn (string $value) => new Value(ValueType::OctetString, $value);
+        $mib = '1.3.6.1.4.1.14988.1.1';
+        $values = new Anonymiser()->anonymise([
+            '1.3.6.1.2.1.31.1.1.1.1.2' => $string('sfp1-SecretCustomer'),
+            "$mib.7.3.0" => $string('SECRET1'),
+            "$mib.3.100.1.2.17" => $string('cpu-temperature'),
+            "$mib.3.100.1.3.17" => new Value(ValueType::Integer, 41),
+            "$mib.11.1.1.2.1" => new Value(ValueType::IpAddress, '10.1.2.3'),
+            "$mib.11.1.1.3.1" => $string("\x64\xD1\x54\x00\x00\x01"),
+            "$mib.11.1.1.6.1" => $string('secret-router'),
+            "$mib.11.1.1.7.1" => $string('SECRET-LICENCE'),
+            "$mib.19.1.1.2.2" => $string('sfp1-SecretCustomer'),
+            "$mib.19.1.1.12.2" => $string('SECRET2'),
+            "$mib.4.1.0" => $string('SECRET-LICENCE'),
+        ]);
+        $raw = array_map(fn (Value $value) => $value->raw, $values);
+
+        self::assertStringNotContainsStringIgnoringCase('secret', implode(' ', $raw));
+        self::assertSame($raw['1.3.6.1.2.1.31.1.1.1.1.2'], $raw["$mib.19.1.1.2.2"], 'So that they still match');
+        self::assertSame(['SERIAL1', 'SERIAL2'], [$raw["$mib.7.3.0"], $raw["$mib.19.1.1.12.2"]]);
+        self::assertSame("\x02\0\0\0\0\x01", $raw["$mib.11.1.1.3.1"]);
+        self::assertSame(['cpu-temperature', 41], [$raw["$mib.3.100.1.2.17"], $raw["$mib.3.100.1.3.17"]]);
+        self::assertArrayNotHasKey("$mib.11.1.1.2.1", $raw);
+    }
+
     public function testNeighboursAndVlans(): void
     {
         $string = fn (string $value) => new Value(ValueType::OctetString, $value);

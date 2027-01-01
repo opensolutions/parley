@@ -55,6 +55,7 @@ final class Discoverer implements DeviceSource
     public const string FOUNDRY = '1.3.6.1.4.1.1991.';
     public const string HUAWEI = '1.3.6.1.4.1.2011.';
     public const string JUNIPER = '1.3.6.1.4.1.2636.';
+    public const string MIKROTIK = '1.3.6.1.4.1.14988.';
     public const string NOKIA = '1.3.6.1.4.1.6527.';
 
     /** @var array<string, mixed> */
@@ -432,6 +433,10 @@ final class Discoverer implements DeviceSource
             return false;
         }
 
+        if ($this->isFrom(self::MIKROTIK)) {
+            return array_key_exists($interface->index, $this->mikrotikTransceivers()) ?: null;
+        }
+
         // copper could be either fixed or a transceiver
         $media = $this->media($interface);
         if ($media !== null && preg_match('/BASE-(T|TX|T2|T4)\b/', $media->type ?? '') !== 1) {
@@ -451,9 +456,18 @@ final class Discoverer implements DeviceSource
                 $this->isFrom(self::JUNIPER) => JuniperTransceivers::find($this->client, $this->hardware()->modules()),
                 $this->isFrom(self::NOKIA) => NokiaTransceivers::find($this->client, $this->names()),
                 $this->isFrom(self::HUAWEI) => HuaweiTransceivers::find($this->client, $this->hardware()),
+                $this->isFrom(self::MIKROTIK) => array_filter($this->mikrotikTransceivers()),
                 default => [],
             } ?: SensorTransceivers::find($this->sensors(), $this->hardware());
         });
+    }
+
+    /**
+     * @return array<int, Transceiver|null> By ifIndex, including those which are empty
+     */
+    private function mikrotikTransceivers(): array
+    {
+        return $this->once(__FUNCTION__, fn () => MikrotikTransceivers::find($this->client, $this->names()));
     }
 
     /**

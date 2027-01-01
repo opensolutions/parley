@@ -37,6 +37,9 @@ use Parley\Snmp\Mib\JuniperAlarmMib\JnxRedAlarmState;
 use Parley\Snmp\Mib\JuniperAlarmMib\JnxYellowAlarmState;
 use Parley\Snmp\Mib\JuniperMib\JnxOperatingEntry;
 use Parley\Snmp\Mib\JuniperMib\JnxOperatingState;
+use Parley\Snmp\Mib\MikrotikMib;
+use Parley\Snmp\Mib\MikrotikMib\BoolValue;
+use Parley\Snmp\Mib\MikrotikMib\MtxrGaugeUnit;
 use Parley\Snmp\Mib\Table;
 use Parley\Snmp\Mib\TimetraChassisMib\TmnxHwClass;
 use Parley\Snmp\Mib\TimetraChassisMib\TmnxHwOperState;
@@ -71,6 +74,7 @@ final class HealthReport
             $discoverer->isFrom(Discoverer::CISCO) => self::cisco($client, $discoverer->hardware()),
             $discoverer->isFrom(Discoverer::FOUNDRY) => self::foundry($client),
             $discoverer->isFrom(Discoverer::HUAWEI) => self::huawei($client, $discoverer->hardware()),
+            $discoverer->isFrom(Discoverer::MIKROTIK) => self::mikrotik($client),
             $discoverer->isFrom(Discoverer::NOKIA) => self::nokia($client),
             default => new Health(),
         };
@@ -432,6 +436,57 @@ final class HealthReport
         }
 
         return new Health($temperatures, $fans, $supplies, $processors, $memory);
+    }
+
+    private static function mikrotik(Client $client): Health
+    {
+        $temperatures = $speeds = $supplies = [];
+        $areFansOk = null;
+        foreach ($client->mibs()->mikrotikMib()->mtxrGaugeTable()->valid('name') as $row) {
+            $name = Hardware::text($row->name) ?? "Gauge $row->index";
+            if ($row->value === null) {
+                continue;
+            }
+
+            if ($row->unit === MtxrGaugeUnit::celsius) {
+                $temperatures[] = new Temperature($name, new Reading($row->value, 'C'));
+            } elseif ($row->unit === MtxrGaugeUnit::rpm) {
+                $speeds[preg_replace('/-speed$/', '', $name)] = $row->value;
+            } elseif ($row->unit === MtxrGaugeUnit::status && $name === 'fan-state') {
+                $areFansOk = $row->value === 0;
+            } elseif ($row->unit === MtxrGaugeUnit::status && str_starts_with($name, 'psu')) {
+                $supplies[] = new HardwarePart(preg_replace('/-state$/', '', $name), $row->value === 0 ? HardwareStatus::Ok : HardwareStatus::Failed);
+            }
+        }
+
+        // from before RouterOS had those, as tenths of a degree
+        if ($temperatures === [] && $speeds === [] && $supplies === []) {
+            $mib = new MikrotikMib($client->fetch(MikrotikMib::OBJECTS));
+            foreach (['temperature' => $mib->mtxrHlTemperature(), 'cpu-temperature' => $mib->mtxrHlProcessorTemperature()] as $name => $value) {
+                if ($value !== null) {
+                    $temperatures[] = new Temperature($name, new Reading($value / 10, 'C'));
+                }
+            }
+            $speeds = array_filter(['fan1' => $mib->mtxrHlFanSpeed1(), 'fan2' => $mib->mtxrHlFanSpeed2()], fn (?int $speed) => $speed !== null);
+            foreach (['psu1' => $mib->mtxrHlPowerSupplyState(), 'psu2' => $mib->mtxrHlBackupPowerSupplyState()] as $name => $state) {
+                if ($state !== null) {
+                    $supplies[] = new HardwarePart($name, $state === BoolValue::true ? HardwareStatus::Ok : HardwareStatus::Failed);
+                }
+            }
+        }
+
+        $fans = [];
+        foreach ($speeds as $name => $speed) {
+            $fans[] = new HardwarePart($name, match ($areFansOk) {
+                // it does not say, and those which are stopped can just not be needed
+                null => null,
+                true => HardwareStatus::Ok,
+                // nor does it say which it is, unless one has stopped
+                false => $speed === 0 || !in_array(0, $speeds, true) ? HardwareStatus::Failed : HardwareStatus::Ok,
+            }, $speed);
+        }
+
+        return new Health($temperatures, $fans, $supplies);
     }
 
     private static function nokia(Client $client): Health

@@ -7,37 +7,37 @@
 - **✗** is something that the device does not say over SNMP
 - **–** is something that we do not ask it for
 
-| | Arista | Cisco IOS | Extreme | Juniper | Huawei | Nokia SR OS |
-|---|---|---|---|---|---|---|
-| [Interfaces](/interfaces/interfaces) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [LAGs](/interfaces/lags) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [LACP detail](/interfaces/lags#lacp) | ✓ | ✓ | ✗ | ✓ | ○ | ○ |
-| [Errors and duplex](/interfaces/interfaces#errors) | ✓ | ○ | ○ | ✓ | ○ | ○ |
-| [Ports it has disabled](/interfaces/interfaces#disabled-by-the-device) | ○ | ○ | – | – | – | – |
-| [Alarms](/hardware/health#alarms) | – | – | – | ✓ | – | – |
-| [Hardware tables](/hardware/health#hardware-tables) | ✓ | – | – | – | – | – |
-| [Inventory](/hardware/inventory) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [Disks](/hardware/health#disks) | ✓ | – | – | ✓ | – | – |
-| [Queues](/interfaces/interfaces#queues) | ✓ | – | – | ✓ | – | – |
-| [Changes to its config](/hardware/devices#changes-to-its-config) | ✓ | ○ | – | ✓ | – | – |
-| [Light levels](/hardware/transceivers) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [Limits for those](/hardware/transceivers#readings) | ✓ | ✓ | ✗ | ✓ | ○ | ○ |
-| [Media status and auto-negotiation](/hardware/transceivers#media) | ✓ | ✗ | ✓ | ✗ | ○ | ○ |
-| [Health](/hardware/health) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [VLANs](/switching/vlans) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [MAC addresses](/switching/mac-addresses) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [Spanning tree](/switching/spanning-tree) | ○ | ✓ | ○ | ✓ | ○ | ○ |
-| [Neighbours](/network/neighbours) | ✓ | ✓ | ✓ | ✓ | ○ | ○ |
-| [IP addresses and ARP](/routing/ip-addresses) | ○ | ○ | ○ | ○ | ○ | ○ |
-| [BGP](/routing/bgp), including IPv6 | ○ | ○ | IPv4 only ○ | ○ | ○ | ○ |
-| [BGP prefix limits](/routing/bgp#limits) | ○ | ○ | ✗ | ✗ | ○ | – |
-| [OSPF](/routing/ospf-isis-bfd) | ○ | ○ | ○ | ○ | ○ | ○ |
-| [IS-IS](/routing/ospf-isis-bfd#is-is) | ○ | ○ | ○ | ○ | ○ | ○ |
-| [BFD](/routing/ospf-isis-bfd#bfd) | eAPI only ✓ | ○ | ○ | ○ | ○ | ○ |
-| [VRRP](/routing/vrrp) | ○ | ○ and HSRP | ○ | ○ | ○ | ○ |
-| [Route counts](/routing/ospf-isis-bfd#how-many-routes-there-are) | ○ | ○ | ○ | ○ | ○ | ○ |
-| [Stacks](/switching/stacks-mlag) | – | ○ | – | ○ | – | – |
-| [MLAG](/switching/stacks-mlag#mlag) | eAPI only ○ | NX-OS ○ | – | – | – | – |
+| | Arista | Cisco IOS | Extreme | Juniper | Huawei | MikroTik | Nokia SR OS |
+|---|---|---|---|---|---|---|---|
+| [Interfaces](/interfaces/interfaces) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [LAGs](/interfaces/lags) | ✓ | ✓ | ✓ | ✓ | ○ | Not their members ○ | ○ |
+| [LACP detail](/interfaces/lags#lacp) | ✓ | ✓ | ✗ | ✓ | ○ | ✗ | ○ |
+| [Errors and duplex](/interfaces/interfaces#errors) | ✓ | ○ | ○ | ✓ | ○ | Not duplex ○ | ○ |
+| [Ports it has disabled](/interfaces/interfaces#disabled-by-the-device) | ○ | ○ | – | – | – | ✗ | – |
+| [Alarms](/hardware/health#alarms) | – | – | – | ✓ | – | – | – |
+| [Hardware tables](/hardware/health#hardware-tables) | ✓ | – | – | – | – | – | – |
+| [Inventory](/hardware/inventory) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [Disks](/hardware/health#disks) | ✓ | – | – | ✓ | – | ○ | – |
+| [Queues](/interfaces/interfaces#queues) | ✓ | – | – | ✓ | – | – | – |
+| [Changes to its config](/hardware/devices#changes-to-its-config) | ✓ | ○ | – | ✓ | – | – | – |
+| [Light levels](/hardware/transceivers) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [Limits for those](/hardware/transceivers#readings) | ✓ | ✓ | ✗ | ✓ | ○ | ✗ | ○ |
+| [Media status and auto-negotiation](/hardware/transceivers#media) | ✓ | ✗ | ✓ | ✗ | ○ | ✗ | ○ |
+| [Health](/hardware/health) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [VLANs](/switching/vlans) | ✓ | ✓ | ✓ | ✓ | ○ | ✗ | ○ |
+| [MAC addresses](/switching/mac-addresses) | ✓ | ✓ | ✓ | ✓ | ○ | Not their VLANs ○ | ○ |
+| [Spanning tree](/switching/spanning-tree) | ○ | ✓ | ○ | ✓ | ○ | ○ | ○ |
+| [Neighbours](/network/neighbours) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [IP addresses and ARP](/routing/ip-addresses) | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| [BGP](/routing/bgp), including IPv6 | ○ | ○ | IPv4 only ○ | ○ | ○ | ✗ | ○ |
+| [BGP prefix limits](/routing/bgp#limits) | ○ | ○ | ✗ | ✗ | ○ | ✗ | – |
+| [OSPF](/routing/ospf-isis-bfd) | ○ | ○ | ○ | ○ | ○ | ✗ | ○ |
+| [IS-IS](/routing/ospf-isis-bfd#is-is) | ○ | ○ | ○ | ○ | ○ | ✗ | ○ |
+| [BFD](/routing/ospf-isis-bfd#bfd) | eAPI only ✓ | ○ | ○ | ○ | ○ | ✗ | ○ |
+| [VRRP](/routing/vrrp) | ○ | ○ and HSRP | ○ | ○ | ○ | ✗ | ○ |
+| [Route counts](/routing/ospf-isis-bfd#how-many-routes-there-are) | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| [Stacks](/switching/stacks-mlag) | – | ○ | – | ○ | – | – | – |
+| [MLAG](/switching/stacks-mlag#mlag) | eAPI only ○ | NX-OS ○ | – | – | – | – | – |
 
 IP addresses, BGP and the other routing protocols are ○ for everyone as we [never keep them](/reference/contributing#adding-a-device) in a
 recording. We have checked OSPF, IS-IS, VRRP, HSRP and stacks against public recordings of Cisco and Juniper devices.
@@ -85,6 +85,16 @@ Models and versions differ, even from the same vendor.
 
 - VLANs and MAC addresses work with the CLI from before and after ELS. Only the latter is checked on a real device.
 - A neighbour's `port` can be [its description](/network/neighbours#differences-that-you-can-see).
+
+## MikroTik
+
+- RouterOS says little about routing or VLANs over SNMP. As far as we can tell, it does not have BGP, OSPF, VRRP, the VLANs of its bridges or
+  the members of a bond.
+- What it does have that is not in the standard MIBs is from its own: its version and serial number, health, light levels, neighbours and
+  errors. Older versions have less of these.
+- It says that a power supply has failed if that is not plugged in, and so a spare which is not in use is a
+  [problem](/monitoring/problems).
+- We have checked this against public recordings of about 15 models, from a hAP to a CCR2004, and not with a device of our own.
 
 ## Nokia SR OS
 

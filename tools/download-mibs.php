@@ -113,6 +113,7 @@ const MIBS = [
     'huawei/HUAWEI-BFD-MIB',
     'juniper/junos/JUNIPER-BFD-MIB',
     'juniper/junos/JUNIPER-VIRTUALCHASSIS-MIB',
+    'mikrotik/MIKROTIK-MIB',
     ...CISCO_MIBS,
 ];
 

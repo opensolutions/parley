@@ -111,6 +111,12 @@ vagrant up
 vagrant ssh -c 'cd /vagrant && vendor/bin/phpunit --testsuite unit,integration'
 ```
 
+To try something against that agent:
+
+```sh
+vagrant ssh -c 'cd /vagrant && php examples/interfaces.php 127.0.0.1 public'
+```
+
 ## Changing this site
 
 It is in `docs`, and uses [VitePress](https://vitepress.dev):

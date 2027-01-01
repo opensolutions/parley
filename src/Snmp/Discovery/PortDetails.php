@@ -11,6 +11,7 @@ use Parley\Snmp\Mib\AristaIfMib\AristaIfEntry;
 use Parley\Snmp\Mib\EtherLikeMib\Dot3HCStatsEntry;
 use Parley\Snmp\Mib\EtherLikeMib\Dot3StatsDuplexStatus;
 use Parley\Snmp\Mib\EtherLikeMib\Dot3StatsEntry;
+use Parley\Snmp\Mib\MikrotikMib\MtxrInterfaceStatsEntry;
 use Parley\Snmp\Mib\Table;
 
 /**
@@ -29,6 +30,9 @@ final class PortDetails
     /** @var Table<AristaIfEntry>|null */
     private readonly ?Table $arista;
 
+    /** @var array<int, MtxrInterfaceStatsEntry>|null MikroTik's, by ifIndex */
+    private ?array $mikrotik = null;
+
     /** @var array<int, string>|null */
     private ?array $ciscoReasons = null;
 
@@ -44,6 +48,13 @@ final class PortDetails
         // Junos repeats those of the port
         if (isset($this->discoverer->parents()[$ifIndex])) {
             return null;
+        }
+
+        $mikrotik = $this->mikrotik()[$ifIndex] ?? null;
+        if ($mikrotik !== null) {
+            $counts = [$mikrotik->rxFCSError, $mikrotik->rxAlignError, $mikrotik->rxCodeError, $mikrotik->rxTooLong, $mikrotik->txLateCollision];
+
+            return array_all($counts, fn (int|string|null $count) => $count === null) ? null : new ErrorDetail(...$counts);
         }
 
         $row = $this->ethernet->row($ifIndex);
@@ -72,7 +83,7 @@ final class PortDetails
 
     public function statusChanges(int $ifIndex): ?int
     {
-        return $this->arista?->row($ifIndex)->operStatusChanges;
+        return $this->arista?->row($ifIndex)->operStatusChanges ?? ($this->mikrotik()[$ifIndex] ?? null)?->linkDowns;
     }
 
     public function errorDisabledReason(int $ifIndex): ?string
@@ -82,6 +93,26 @@ final class PortDetails
         }
 
         return $this->discoverer->isFrom(Discoverer::CISCO) ? $this->ciscoReasons()[$ifIndex] ?? null : null;
+    }
+
+    /**
+     * @return array<int, MtxrInterfaceStatsEntry> By ifIndex. Empty for any other vendor.
+     */
+    private function mikrotik(): array
+    {
+        if ($this->mikrotik === null) {
+            $this->mikrotik = [];
+            if ($this->discoverer->isFrom(Discoverer::MIKROTIK)) {
+                $names = $this->discoverer->names();
+                foreach ($this->client->mibs()->mikrotikMib()->mtxrInterfaceStatsTable()->valid('name') as $row) {
+                    if (isset($names[$row->name ?? ''])) {
+                        $this->mikrotik[$names[$row->name]] = $row;
+                    }
+                }
+            }
+        }
+
+        return $this->mikrotik;
     }
 
     /**

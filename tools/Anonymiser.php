@@ -32,6 +32,7 @@ use Parley\Snmp\Mib\JuniperCosMib\JnxCosQstatEntry;
 use Parley\Snmp\Mib\LldpMib\LldpRemEntry;
 use Parley\Snmp\Mib\MauMib\IfMauAutoNegEntry;
 use Parley\Snmp\Mib\MauMib\IfMauEntry;
+use Parley\Snmp\Mib\MikrotikMib\MtxrNeighborTableEntry;
 use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanCurrentEntry;
 use Parley\Snmp\Mib\QBridgeMib\Dot1qVlanStaticEntry;
 use Parley\Snmp\Mib\SnmpFrameworkMib;
@@ -111,6 +112,12 @@ final class Anonymiser
         '1.3.6.1.4.1.1916.1.2.1.2', // EXTREME-VLAN-MIB: VLANs
         '1.3.6.1.4.1.1916.1.2.6.1', // EXTREME-VLAN-MIB: their ports
         '1.3.6.1.4.1.2636.3.40.1.5.1', // JUNIPER-VLAN-MIB
+        '1.3.6.1.4.1.14988.1.1.3', // MIKROTIK-MIB: health
+        '1.3.6.1.4.1.14988.1.1.4.4', // MIKROTIK-MIB: the version of RouterOS
+        '1.3.6.1.4.1.14988.1.1.7.3', // MIKROTIK-MIB: its serial number
+        '1.3.6.1.4.1.14988.1.1.11.1', // MIKROTIK-MIB: neighbours
+        '1.3.6.1.4.1.14988.1.1.14.1', // MIKROTIK-MIB: errors
+        '1.3.6.1.4.1.14988.1.1.19.1', // MIKROTIK-MIB: transceivers
         '1.3.6.1.4.1.6527.3.1.2.1.1.1', // TIMETRA-SYSTEM-MIB: processor
         '1.3.6.1.4.1.6527.3.1.2.1.1.10', // TIMETRA-SYSTEM-MIB: memory
         '1.3.6.1.4.1.6527.3.1.2.1.1.11',
@@ -178,6 +185,13 @@ final class Anonymiser
         '1.3.6.1.4.1.1916.1.4.13.1.1.1', // extremePortMauType
         '1.3.6.1.4.1.1916.1.4.13.1.1.2', // extremePortMauVendorName
         '1.3.6.1.4.1.30065.3.15.1.1.1.10', // aristaIfErrDisabledReason
+        '1.3.6.1.4.1.14988.1.1.3.100.1.2', // mtxrGaugeName
+        '1.3.6.1.4.1.14988.1.1.4.4', // mtxrLicVersion
+        '1.3.6.1.4.1.14988.1.1.11.1.1.4', // mtxrNeighborVersion
+        '1.3.6.1.4.1.14988.1.1.11.1.1.5', // mtxrNeighborPlatform
+        '1.3.6.1.4.1.14988.1.1.19.1.1.11', // mtxrOpticalVendorName
+        '1.3.6.1.4.1.14988.1.1.19.1.1.14', // mtxrOpticalVendorPartNumber
+        '1.3.6.1.4.1.14988.1.1.19.1.1.18', // mtxrOpticalSupportedRates
     ];
 
     /** The names of VLANs, and of neighbours' interfaces. Any words which are not usual in the name of an interface are replaced. */
@@ -211,6 +225,7 @@ final class Anonymiser
         '1.3.6.1.4.1.6527.3.1.2.59.4.1.1.9', // tmnxLldpRemSysName
         '1.3.6.1.4.1.9.9.23.1.2.1.1.6',     // cdpCacheDeviceId
         '1.3.6.1.4.1.9.9.23.1.2.1.1.17',    // cdpCacheSysName
+        '1.3.6.1.4.1.14988.1.1.11.1.1.6',   // mtxrNeighborIdentity
     ];
 
     /** Two bytes of priority followed by a MAC address */
@@ -239,7 +254,19 @@ final class Anonymiser
     /** Memory, and the file systems that EOS and Junos have */
     private const string STORAGE_NAMES = '~^((ram|(physical|virtual|cached|shared|available|swap) (memory|space)|memory buffers)\b|(flash|tmp|root|log|core)$|[\w/.:, -]+, mounted on: /[\w/.-]*$)~i';
 
-    private const string SERIAL_NUMBERS = '1.3.6.1.2.1.47.1.1.1.1.11';
+    private const array SERIAL_NUMBERS = [
+        '1.3.6.1.2.1.47.1.1.1.1.11',        // entPhysicalSerialNum
+        '1.3.6.1.4.1.14988.1.1.7.3',        // mtxrSerialNumber
+        '1.3.6.1.4.1.14988.1.1.19.1.1.12',  // mtxrOpticalVendorSerial
+    ];
+
+    /** Each of these has the names of interfaces */
+    private const array INTERFACE_NAMES = [
+        '1.3.6.1.2.1.2.2.1.2',              // ifDescr
+        '1.3.6.1.2.1.31.1.1.1.1',           // ifName
+        '1.3.6.1.4.1.14988.1.1.14.1.1.2',   // mtxrInterfaceStatsName
+        '1.3.6.1.4.1.14988.1.1.19.1.1.2',   // mtxrOpticalName
+    ];
 
     private const string NAME = 'device01';
 
@@ -336,11 +363,11 @@ final class Anonymiser
                     preg_match('/^[\x20-\x7E]+$/', $text) === 1 => $this->text($this->interfaceName($text, $known), $names),
                     default => $this->mac($text),
                 },
-                self::isIn($oid, [self::SERIAL_NUMBERS]) => $this->serialNumber($text),
+                self::isIn($oid, self::SERIAL_NUMBERS) => $this->serialNumber($text),
                 self::isIn($oid, [self::STORAGE]) => preg_match(self::STORAGE_NAMES, $text) === 1 ? $this->text($text, $names) : null,
                 self::isIn($oid, self::numberColumns()) => preg_match('/^[-+\d., ]+$/', $text) === 1 ? $text : null,
                 $oid === $description, self::isIn($oid, self::HARDWARE_TEXT) => $this->text($text, $names),
-                self::isIn($oid, [IfEntry::COLUMNS['descr'], IfEntry::COLUMNS['name']]) => $this->text(
+                self::isIn($oid, self::INTERFACE_NAMES) => $this->text(
                     $this->interfaceName($text, $known),
                     $names,
                 ),
@@ -530,6 +557,7 @@ final class Anonymiser
             Dot1dTpFdbEntry::COLUMNS['address'],
             ExtremeFdbMacExosFdbEntry::COLUMNS['macAddress'],
             TlsFdbInfoEntry::COLUMNS['macAddr'],
+            MtxrNeighborTableEntry::COLUMNS['macAddress'],
         ];
     }
 

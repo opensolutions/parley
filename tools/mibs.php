@@ -90,6 +90,10 @@ return [
     'HUAWEI-BFD-MIB' => ['hwBfdSessionTable'],
     'JUNIPER-BFD-MIB' => ['jnxBfdSessTable'],
     'JUNIPER-BFD-EXPERIMENT-MIB' => ['bfdSessTable', 'bfdSessPerfTable'],
+    'MIKROTIK-MIB' => [
+        'mtxrHlTemperature', 'mtxrHlProcessorTemperature', 'mtxrHlFanSpeed1', 'mtxrHlFanSpeed2', 'mtxrHlPowerSupplyState', 'mtxrHlBackupPowerSupplyState',
+        'mtxrGaugeTable', 'mtxrInterfaceStatsTable', 'mtxrNeighborTable', 'mtxrOpticalTable',
+    ],
     'JUNIPER-VIRTUALCHASSIS-MIB' => ['jnxVirtualChassisMemberTable', 'jnxVirtualChassisPortTable'],
     'TIMETRA-VRTR-MIB' => ['vRtrIfBfdSessionTable'],
 ];

@@ -36,6 +36,12 @@ final class Neighbours
      */
     public static function find(Client $client, Discoverer $discoverer): array
     {
+        // that table has those from CDP too
+        $mikrotik = $discoverer->isFrom(Discoverer::MIKROTIK) ? self::mikrotik($client) : [];
+        if ($mikrotik !== []) {
+            return $mikrotik;
+        }
+
         $neighbours = self::lldp($client, $discoverer);
 
         foreach ($client->mibs()->ciscoCdpMib()->cdpCacheTable()->valid('deviceId') as $row) {
@@ -126,6 +132,43 @@ final class Neighbours
         return array_map(array_values(...), $neighbours);
     }
 
+    /**
+     * RouterOS has a table of its own with what it finds using any protocol. What it has in LLDP-MIB has more about some of those, with the
+     * same number at the end of the index, but often does not say which interface it is.
+     *
+     * @return array<int, list<Neighbour>> By ifIndex
+     */
+    private static function mikrotik(Client $client): array
+    {
+        $rows = [];
+        foreach ($client->mibs()->lldpMib()->lldpRemTable() as $index => $row) {
+            $parts = explode('.', (string) $index);
+            $rows[(int) end($parts)] = $row;
+        }
+
+        $neighbours = [];
+        foreach ($client->mibs()->mikrotikMib()->mtxrNeighborTable()->valid('interfaceID') as $index => $row) {
+            $lldp = isset($rows[$index]) && $rows[$index]->chassisIdSubtype !== null ? self::neighbour($rows[$index], []) : null;
+            $address = in_array($row->ipAddress, [null, '', '0.0.0.0'], true) ? null : $row->ipAddress;
+
+            $neighbours[$row->interfaceID ?? 0][] = new Neighbour(
+                $lldp === null ? NeighbourProtocol::Mndp : NeighbourProtocol::Lldp,
+                // some switches have more after the end of theirs
+                $lldp === null ? Hardware::text($row->identity) : Hardware::text(explode("\0", $lldp->name ?? '')[0]) ?? Hardware::text($row->identity),
+                $lldp?->port,
+                $lldp?->portDescription,
+                $lldp->description ?? Hardware::text($row->version),
+                Hardware::text($row->platform),
+                $lldp->chassisId ?? ($row->macAddress === null ? null : (string) $row->macAddress),
+                $address === null ? [] : [$address],
+                $lldp->capabilities ?? [],
+                portId: $lldp?->portId,
+            );
+        }
+
+        return $neighbours;
+    }
+
     private static function managementAddress(int $type, string $address): ?string
     {
         return in_array($type, [1, 2], true) ? Address::ip($address) : null; // IPv4 and IPv6
@@ -209,6 +252,8 @@ final class Neighbours
     {
         return match (true) {
             $type === 'macAddress' && strlen($id ?? '') === 6 => Address::mac((string) $id),
+            // MikroTik has it as text
+            $type === 'macAddress' && preg_match('/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/', $id ?? '') === 1 => strtolower((string) $id),
             // the first byte is the type of address
             $type === 'networkAddress' => Address::ip(substr($id ?? '', 1)) ?? Hardware::text($id),
             default => Hardware::text($id),

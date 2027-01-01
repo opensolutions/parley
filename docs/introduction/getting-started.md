@@ -1,7 +1,7 @@
 # Getting started
 
 ::: warning The API can still change
-Until 1.0, a new minor version such as 0.2 can have changes that break your code. Composer does not move you from 0.1 to 0.2 unless you ask
+Until 1.0, a new minor version such as 0.3 can have changes that break your code. Composer does not move you from 0.2 to 0.3 unless you ask
 it to.
 :::
 
@@ -14,11 +14,10 @@ You need PHP 8.4 or later, and an extension for each protocol that you use. On D
 | SNMP | [snmp](https://www.php.net/manual/en/book.snmp.php) | `php-snmp` |
 | Arista eAPI | [curl](https://www.php.net/manual/en/book.curl.php) | `php-curl` |
 
-The library is not on Packagist yet, so tell Composer where it is:
+Then add the library with Composer:
 
 ```sh
-composer config repositories.parley vcs https://github.com/opensolutions/parley
-composer require opensolutions/parley:^0.1
+composer require opensolutions/parley
 ```
 
 ## Connecting

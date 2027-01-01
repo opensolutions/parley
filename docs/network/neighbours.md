@@ -1,6 +1,7 @@
 # Neighbours
 
-Most switches and routers tell whatever is at the other end of each cable who they are, using LLDP or, with Cisco, CDP.
+Most switches and routers tell whatever is at the other end of each cable who they are, using LLDP or, with Cisco, CDP. MikroTik has its
+own, MNDP.
 
 <<< @/examples/neighbours.php#example{php}
 
@@ -14,12 +15,12 @@ Most switches and routers tell whatever is at the other end of each cable who th
 | `port` | The interface at its end |
 | `portDescription` | What that interface is called or described as |
 | `description` | Usually its software version |
-| `platform` | What it is. Only with CDP. |
+| `platform` | What it is. Only with CDP and MNDP. |
 | `addresses` | The IP addresses to manage it with |
 | `capabilities` | What it says that it does. Or use `is(Capability::Bridge)`. |
-| `chassisId`, `portId` | What identifies it and its interface. Only with LLDP. |
+| `chassisId`, `portId` | What identifies it and its interface. Only with LLDP, except that MNDP also has a MAC address as the first. |
 | `nativeVlan` | Only with CDP |
-| `protocol` | `Lldp` or `Cdp`. If it uses both, you get one neighbour with what each of them has. |
+| `protocol` | `Lldp`, `Cdp` or `Mndp`. If it uses both, you get one neighbour with what each of them has. |
 
 All but `protocol` can be `null` or empty, as devices choose what to send.
 

@@ -36,6 +36,12 @@ final class Inventory
             }
         }
 
+        // some only have the device's own somewhere else
+        $platform = $discoverer->platform();
+        if ($platform->serialNumber !== null && !array_any($parts, fn (InventoryItem $part) => $part->kind === InventoryKind::Chassis)) {
+            array_unshift($parts, new InventoryItem(InventoryKind::Chassis, 'Chassis', $platform->model, $platform->serialNumber, $platform->vendor));
+        }
+
         return [...self::unique($parts), ...self::transceivers($discoverer, $device)];
     }
 

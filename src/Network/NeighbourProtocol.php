@@ -8,4 +8,6 @@ enum NeighbourProtocol: string
 {
     case Lldp = 'lldp';
     case Cdp = 'cdp';
+    /** MikroTik's own */
+    case Mndp = 'mndp';
 }

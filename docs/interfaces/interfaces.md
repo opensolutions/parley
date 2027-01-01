@@ -22,7 +22,7 @@ always a name.
 | `speed` | In Mbps |
 | `mtu` | |
 | `duplex` | `Duplex::Full` or `Duplex::Half` |
-| `statusChanges` | How often it has gone up or down since the device started. Arista only. |
+| `statusChanges` | How often it has gone up or down since the device started. Arista and MikroTik only, and MikroTik does not count when it goes up. |
 | `queues` | See [below](#queues) |
 | `errorDisabledReason` | See [below](#disabled-by-the-device) |
 | `lag`, `lacp` | See [LAGs](/interfaces/lags) |

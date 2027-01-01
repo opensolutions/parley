@@ -48,7 +48,7 @@ A full disk stops a device from saving its config, being upgraded or keeping log
 Each has a `name`, `used` and `total` in bytes, and `percentUsed`. Those which nothing can be written to are left out, as they are always
 full: Junos has dozens. [`$switch->problems()`](/monitoring/problems) has any which are at least 90% full.
 
-Arista and Juniper have these. So do others which use the standard MIB, but Cisco and Extreme do not.
+Arista, Juniper and MikroTik have these. So do others which use the standard MIB, but Cisco and Extreme do not.
 
 ## Alarms
 

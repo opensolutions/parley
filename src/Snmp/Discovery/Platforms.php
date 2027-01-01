@@ -91,6 +91,9 @@ final class Platforms
         ['H3C', null, '/^H3C Switch (?<model>\S+) Software Version (?<version>.+?) Copyright/'],
         ['Hitachi Cable', null, '/^Hitachi Cable Ethernet Switch (?<model>\S+) Ver\.(?<version>\S+)/'],
         ['MRV', null, '/^LX Console Manager, s\/w version=(?<version>\S+)/'],
+        // the version is only there from RouterOS 7.20 or so. The other is how ENTITY-MIB has it.
+        ['MikroTik', 'RouterOS', '/^RouterOS (?<version>\d\S+)(?: \(\S+\))? on (?<model>\S+)$/'],
+        ['MikroTik', 'RouterOS', '/^RouterOS (?<model>\S+)(?: (?<version>\d\S+)(?: \(\S+\))?)?$/'],
         ['Quanta', 'VxWorks', '/^FASTPATH Switching/i'],
         ['IgniteNet', null, '/^(?<model>FNS-SFP-24)$/'],
 
@@ -119,6 +122,7 @@ final class Platforms
         '11.' => ['serial' => '1.3.6.1.4.1.11.2.36.1.1.2.9'],
         '1991.' => ['serial' => '1.3.6.1.4.1.1991.1.1.1.1.2'],
         '2011.' => ['version' => '1.3.6.1.4.1.2011.6.3.1.3'],
+        '14988.' => ['version' => '1.3.6.1.4.1.14988.1.1.4.4', 'serial' => '1.3.6.1.4.1.14988.1.1.7.3'],
         '2636.' => ['description' => '1.3.6.1.4.1.2636.3.1.2', 'serial' => '1.3.6.1.4.1.2636.3.1.3'],
     ];
 
@@ -208,6 +212,9 @@ final class Platforms
 
             // likewise
             'Extreme Networks' => $description,
+
+            // for when someone has changed the description of the device itself
+            'MikroTik' => self::fromDescription($description ?? '')['model'] ?? null,
 
             // Edgecore x86_64-accton_as5812_54x-r0 5812-54X-O-AC-F Chassis
             'Cumulus Networks' => preg_match('/^(\S+) .*?(\S+) Chassis/', $description ?? '', $m) === 1 ? "$m[1] $m[2]" : null,

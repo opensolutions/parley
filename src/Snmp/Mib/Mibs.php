@@ -402,6 +402,11 @@ final readonly class Mibs
         return new JuniperBfdExperimentMib($this->transport);
     }
 
+    public function mikrotikMib(): MikrotikMib
+    {
+        return new MikrotikMib($this->transport);
+    }
+
     public function juniperVirtualchassisMib(): JuniperVirtualchassisMib
     {
         return new JuniperVirtualchassisMib($this->transport);

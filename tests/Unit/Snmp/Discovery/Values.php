@@ -23,6 +23,7 @@ final class Values
     public const string FOUNDRY = '1991.1.3.1';
     public const string HUAWEI = '2011.2.1';
     public const string JUNIPER = '2636.1.1.1.2.1';
+    public const string MIKROTIK = '14988.1';
     public const string NOKIA = '6527.1.3.1';
     public const string OTHER = '99999.1';
 
