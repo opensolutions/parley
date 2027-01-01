@@ -9,25 +9,25 @@
 
 | | Arista | Cisco IOS | Extreme | Juniper | Huawei | MikroTik | Nokia SR OS |
 |---|---|---|---|---|---|---|---|
-| [Interfaces](/interfaces/interfaces) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [Interfaces](/interfaces/interfaces) | ✓ | ✓ | ✓ | ✓ | ○ | ✓ | ○ |
 | [LAGs](/interfaces/lags) | ✓ | ✓ | ✓ | ✓ | ○ | Not their members ○ | ○ |
 | [LACP detail](/interfaces/lags#lacp) | ✓ | ✓ | ✗ | ✓ | ○ | ✗ | ○ |
-| [Errors and duplex](/interfaces/interfaces#errors) | ✓ | ○ | ○ | ✓ | ○ | Not duplex ○ | ○ |
+| [Errors and duplex](/interfaces/interfaces#errors) | ✓ | ○ | ○ | ✓ | ○ | Not duplex ✓ | ○ |
 | [Ports it has disabled](/interfaces/interfaces#disabled-by-the-device) | ○ | ○ | – | – | – | ✗ | – |
 | [Alarms](/hardware/health#alarms) | – | – | – | ✓ | – | – | – |
 | [Hardware tables](/hardware/health#hardware-tables) | ✓ | – | – | – | – | – | – |
-| [Inventory](/hardware/inventory) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
-| [Disks](/hardware/health#disks) | ✓ | – | – | ✓ | – | ○ | – |
+| [Inventory](/hardware/inventory) | ✓ | ✓ | ✓ | ✓ | ○ | ✓ | ○ |
+| [Disks](/hardware/health#disks) | ✓ | – | – | ✓ | – | ✓ | – |
 | [Queues](/interfaces/interfaces#queues) | ✓ | – | – | ✓ | – | – | – |
 | [Changes to its config](/hardware/devices#changes-to-its-config) | ✓ | ○ | – | ✓ | – | – | – |
 | [Light levels](/hardware/transceivers) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
 | [Limits for those](/hardware/transceivers#readings) | ✓ | ✓ | ✗ | ✓ | ○ | ✗ | ○ |
 | [Media status and auto-negotiation](/hardware/transceivers#media) | ✓ | ✗ | ✓ | ✗ | ○ | ✗ | ○ |
-| [Health](/hardware/health) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [Health](/hardware/health) | ✓ | ✓ | ✓ | ✓ | ○ | ✓ | ○ |
 | [VLANs](/switching/vlans) | ✓ | ✓ | ✓ | ✓ | ○ | ✗ | ○ |
-| [MAC addresses](/switching/mac-addresses) | ✓ | ✓ | ✓ | ✓ | ○ | Not their VLANs ○ | ○ |
+| [MAC addresses](/switching/mac-addresses) | ✓ | ✓ | ✓ | ✓ | ○ | Not their VLANs ✓ | ○ |
 | [Spanning tree](/switching/spanning-tree) | ○ | ✓ | ○ | ✓ | ○ | ○ | ○ |
-| [Neighbours](/network/neighbours) | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ○ |
+| [Neighbours](/network/neighbours) | ✓ | ✓ | ✓ | ✓ | ○ | ✓ | ○ |
 | [IP addresses and ARP](/routing/ip-addresses) | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | [BGP](/routing/bgp), including IPv6 | ○ | ○ | IPv4 only ○ | ○ | ○ | ✗ | ○ |
 | [BGP prefix limits](/routing/bgp#limits) | ○ | ○ | ✗ | ✗ | ○ | ✗ | – |
@@ -35,7 +35,7 @@
 | [IS-IS](/routing/ospf-isis-bfd#is-is) | ○ | ○ | ○ | ○ | ○ | ✗ | ○ |
 | [BFD](/routing/ospf-isis-bfd#bfd) | eAPI only ✓ | ○ | ○ | ○ | ○ | ✗ | ○ |
 | [VRRP](/routing/vrrp) | ○ | ○ and HSRP | ○ | ○ | ○ | ✗ | ○ |
-| [Route counts](/routing/ospf-isis-bfd#how-many-routes-there-are) | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| [Route counts](/routing/ospf-isis-bfd#how-many-routes-there-are) | ○ | ○ | ○ | ○ | ○ | ✓ | ○ |
 | [Stacks](/switching/stacks-mlag) | – | ○ | – | ○ | – | – | – |
 | [MLAG](/switching/stacks-mlag#mlag) | eAPI only ○ | NX-OS ○ | – | – | – | – | – |
 
@@ -53,6 +53,7 @@ with IPv4, OSPF, IS-IS, BFD and VRRP.
 | Juniper EX4600, Junos 20.4 | LAGs |
 | Cisco Catalyst 3560-X, IOS 15.2 | LAGs |
 | Extreme X670-G2, EXOS 22.6 | LAGs and light levels |
+| MikroTik RB5009UPr+S+, RouterOS 7.25 | Nothing yet |
 | Arista 7280CR3A, EOS 4.35 | Nothing yet |
 | Arista 7280SR, EOS 4.18 | Nothing, as this is a public recording. It only has some of what is above. |
 
@@ -94,7 +95,8 @@ Models and versions differ, even from the same vendor.
   errors. Older versions have less of these.
 - It says that a power supply has failed if that is not plugged in, and so a spare which is not in use is a
   [problem](/monitoring/problems).
-- We have checked this against public recordings of about 15 models, from a hAP to a CCR2004, and not with a device of our own.
+- We have a recording of an RB5009. It does not have anything in its SFP port, and so light levels, fans and power supplies are only checked
+  against public recordings. Those are of about 15 models, from a hAP to a CCR2004.
 
 ## Nokia SR OS
 

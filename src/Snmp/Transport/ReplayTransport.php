@@ -97,6 +97,14 @@ final class ReplayTransport implements VlanTransport
         return new self($this->vlans[$vlan] ?? []);
     }
 
+    /** Some also have text after the bytes, which is not part of the value */
+    private static function hex(string $value): string
+    {
+        preg_match('/^(?:[0-9A-F]{2}(?:\s+|$))*/i', $value, $m);
+
+        return (string) hex2bin((string) preg_replace('/\s+/', '', $m[0] ?? ''));
+    }
+
     private static function parse(string $text): ?Value
     {
         if ($text === '""') {
@@ -114,7 +122,7 @@ final class ReplayTransport implements VlanTransport
             'Counter32', 'Gauge32' => Value::integer(ValueType::Unsigned, $value),
             'Counter64' => Value::integer(ValueType::Counter64, $value),
             'Timeticks' => new Value(ValueType::TimeTicks, (int) trim($value, '(')),
-            'Hex-STRING' => new Value(ValueType::OctetString, (string) hex2bin((string) preg_replace('/\s+/', '', $value))),
+            'Hex-STRING' => new Value(ValueType::OctetString, self::hex($value)),
             'STRING' => new Value(ValueType::OctetString, stripslashes(substr($value, 1, -1))),
             'OID' => new Value(ValueType::ObjectIdentifier, ltrim($value, '.')),
             'IpAddress' => new Value(ValueType::IpAddress, $value),

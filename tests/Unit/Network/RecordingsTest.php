@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Parley\Tests\Unit\Network;
 
+use Parley\Network\Capability;
 use Parley\Network\Device;
-use Parley\Network\InventoryKind;
 use Parley\Network\Duplex;
 use Parley\Network\HardwareStatus;
 use Parley\Network\HardwareTable;
+use Parley\Network\InterfaceKind;
+use Parley\Network\InventoryKind;
 use Parley\Network\MacTableCollection;
 use Parley\Network\MacTableEntry;
+use Parley\Network\NeighbourProtocol;
 use Parley\Network\NetworkInterface;
 use Parley\Network\ReadingStatus;
 use Parley\Network\StpProtocol;
@@ -304,6 +307,42 @@ final class RecordingsTest extends TestCase
         self::assertCount(4, self::lanes($device->interface('et-0/0/2')));
     }
 
+    public function testMikrotikRb5009(): void
+    {
+        $device = self::device('mikrotik-rb5009upr');
+
+        self::assertCount(17, $device->interfaces);
+        self::assertCount(9, $device->interfaces->physical());
+        self::assertSame(InterfaceKind::Loopback, $device->interface('lo')->kind);
+        self::assertSame(2500, $device->interface('ether1')->speed);
+        self::assertSame([0, 66], [$device->interface('ether1')->errorDetail?->fcs, $device->interface('ether5')->statusChanges]);
+        self::assertNull($device->interface('ether1')->canHaveTransceiver);
+
+        // the port for an SFP, which has nothing in it
+        $cage = $device->interfaces->filter(fn ($if) => $if->canHaveTransceiver === true);
+        self::assertSame([null], $cage->pluck('transceiver'));
+
+        // the same router, on a port and on a VLAN
+        [$neighbour] = $device->interface('ether4')->neighbours;
+        self::assertSame(
+            [NeighbourProtocol::Lldp, 'neighbour1', 'ether1', 'MikroTik', [Capability::Bridge, Capability::Router]],
+            [$neighbour->protocol, $neighbour->name, $neighbour->port, $neighbour->platform, $neighbour->capabilities],
+        );
+        $others = $device->interfaces[16]->neighbours ?? [];
+        self::assertCount(6, $others);
+        self::assertSame($neighbour->chassisId, $others[5]->chassisId);
+        self::assertSame(NeighbourProtocol::Mndp, $others[5]->protocol);
+
+        self::assertSame(['cpu-temperature' => 40.0], array_map(fn ($reading) => $reading->value, array_column($device->health->temperatures, 'reading', 'name')));
+        self::assertSame([16.2], array_column($device->health->memory, 'percentUsed'));
+        self::assertSame(['system disk' => 4.9], array_column($device->health->disks, 'percentUsed', 'name'));
+        self::assertCount(41, $device->macTable);
+        self::assertNull($device->spanningTree, 'It has all of the ports, but is not running');
+        self::assertSame([], $device->vlans);
+        self::assertSame(9, $device->routeCount?->ipv4);
+        self::assertCount(0, $device->problems());
+    }
+
     /**
      * The description of both Junipers has been changed, and so have all serial numbers
      */
@@ -312,12 +351,17 @@ final class RecordingsTest extends TestCase
     #[TestWith(['extreme', 'Extreme Networks', 'X670G2-48x-4q', 'ExtremeXOS', '22.6.1.4', '2018-09-06'])]
     #[TestWith(['juniper-ex4600', 'Juniper Networks', 'EX4600-40F', 'JUNOS', '20.4R3.8', null])]
     #[TestWith(['juniper-mx204', 'Juniper Networks', 'MX204', 'JUNOS', '23.4R2-S5.6', null])]
+    #[TestWith(['mikrotik-rb5009upr', 'MikroTik', 'RB5009UPr+S+', 'RouterOS', '7.25.3', null])]
     public function testPlatforms(string $name, string $vendor, string $model, string $os, string $version, ?string $date): void
     {
         $platform = self::device($name)->platform;
 
         self::assertSame(
-            [$vendor, $model, $os, $version, $date, $name === 'arista-7280' ? null : 'SERIAL1'],
+            [$vendor, $model, $os, $version, $date, match ($name) {
+                'arista-7280' => null,
+                'mikrotik-rb5009upr' => 'SERIAL2', // the first is a USB controller's
+                default => 'SERIAL1',
+            }],
             [$platform->vendor, $platform->model, $platform->os, $platform->osVersion, $platform->osDate?->format('Y-m-d'), $platform->serialNumber],
         );
     }

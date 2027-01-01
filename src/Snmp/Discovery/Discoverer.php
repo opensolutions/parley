@@ -378,6 +378,8 @@ final class Discoverer implements DeviceSource
 
             $interface->type === IANAifType::ieee8023adLag => InterfaceKind::Lag,
             $interface->type === IANAifType::softwareLoopback => InterfaceKind::Loopback,
+            // RouterOS
+            $interface->type === IANAifType::other && $name === 'lo' => InterfaceKind::Loopback,
 
             in_array($interface->type, [IANAifType::l2vlan, IANAifType::l3ipvlan], true),
             preg_match('/^(vlan|vl|bvi|svi)[-_ ]?\d+$|^irb$/i', $name) === 1,

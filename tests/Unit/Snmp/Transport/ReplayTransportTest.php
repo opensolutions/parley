@@ -46,6 +46,22 @@ final class ReplayTransportTest extends TestCase
         self::assertEquals($expected === null ? [] : [$oid => $expected], $this->transport->get([$oid]));
     }
 
+    /**
+     * RouterOS has an ID with a new line in it, which snmpwalk ends with some of as text
+     */
+    public function testTextAfterBytesIsLeftOut(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'parley');
+        try {
+            file_put_contents($file, ".1.3.1.0 = Hex-STRING: 80 00 3A 8C 04 \nxyz pq\n.1.3.2.0 = INTEGER: 5\n");
+            $transport = ReplayTransport::fromFile($file);
+
+            self::assertSame(["\x80\x00\x3A\x8C\x04", 5], array_values(array_map(fn (Value $value) => $value->raw, $transport->walk('1.3'))));
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testWalkDoesNotIncludeSimilarOids(): void
     {
         // ifXTable's columns 15 and 16 also start with 1.3.6.1.2.1.31.1.1.1.1

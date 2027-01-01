@@ -169,6 +169,7 @@ final class AnonymiserTest extends TestCase
             "$mib.19.1.1.2.2" => $string('sfp1-SecretCustomer'),
             "$mib.19.1.1.12.2" => $string('SECRET2'),
             "$mib.4.1.0" => $string('SECRET-LICENCE'),
+            '1.0.8802.1.1.2.1.4.1.1.5.0.5.1' => $string('64:D1:54:00:00:01'),
         ]);
         $raw = array_map(fn (Value $value) => $value->raw, $values);
 
@@ -176,6 +177,7 @@ final class AnonymiserTest extends TestCase
         self::assertSame($raw['1.3.6.1.2.1.31.1.1.1.1.2'], $raw["$mib.19.1.1.2.2"], 'So that they still match');
         self::assertSame(['SERIAL1', 'SERIAL2'], [$raw["$mib.7.3.0"], $raw["$mib.19.1.1.12.2"]]);
         self::assertSame("\x02\0\0\0\0\x01", $raw["$mib.11.1.1.3.1"]);
+        self::assertSame('02:00:00:00:00:01', $raw['1.0.8802.1.1.2.1.4.1.1.5.0.5.1'], 'The same one, as text');
         self::assertSame(['cpu-temperature', 41], [$raw["$mib.3.100.1.2.17"], $raw["$mib.3.100.1.3.17"]]);
         self::assertArrayNotHasKey("$mib.11.1.1.2.1", $raw);
     }

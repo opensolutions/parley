@@ -52,8 +52,8 @@ You need PHP 8.4 or later, with its `snmp` extension for SNMP or its `curl` exte
 
 ## What it works with
 
-- **Tested with recordings of real devices:** Arista, Cisco IOS, Extreme and Juniper.
-- **Written from the vendors' MIBs, and public recordings:** Huawei, MikroTik and Nokia SR OS.
+- **Tested with recordings of real devices:** Arista, Cisco IOS, Extreme, Juniper and MikroTik.
+- **Written from the vendors' MIBs, and public recordings:** Huawei and Nokia SR OS.
 - **Anything else with SNMP** has what is in the standard MIBs, which includes interfaces, VLANs, MAC addresses and LLDP.
 
 Arista also works over its own API, eAPI, and gives you the same thing. gNMI is planned. See

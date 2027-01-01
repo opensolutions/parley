@@ -27,6 +27,8 @@ use Parley\Snmp\Transport\VlanTransport;
  */
 final class SpanningTrees
 {
+    private const string NO_BRIDGE = '00:00:00:00:00:00';
+
     private function __construct(private readonly Client $client, private readonly Discoverer $discoverer, private readonly Device $device)
     {
     }
@@ -42,8 +44,8 @@ final class SpanningTrees
 
         [$protocol, $instances] = $discoverer->isFrom(Discoverer::CISCO) ? $trees->cisco($main, $bridge) : [null, []];
 
-        // some say that they are the root when it is not running
-        if ($main->ports === [] && $instances === []) {
+        // some say that they are the root when it is not running. Others have all of its ports, but a root of all zeros.
+        if ($instances === [] && ($main->ports === [] || $main->root === self::NO_BRIDGE)) {
             return null;
         }
 

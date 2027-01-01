@@ -251,8 +251,11 @@ final class Anonymiser
     /** hrStorageDescr, which also has the names of file systems */
     private const string STORAGE = '1.3.6.1.2.1.25.2.3.1.3';
 
-    /** Memory, and the file systems that EOS and Junos have */
-    private const string STORAGE_NAMES = '~^((ram|(physical|virtual|cached|shared|available|swap) (memory|space)|memory buffers)\b|(flash|tmp|root|log|core)$|[\w/.:, -]+, mounted on: /[\w/.-]*$)~i';
+    /** As MikroTik has them. For example: 00:1B:2C:3D:4E:5F */
+    private const string MAC_TEXT = '/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$|^([0-9a-f]{4}\.){2}[0-9a-f]{4}$/i';
+
+    /** Memory, and the file systems that EOS, Junos and RouterOS have */
+    private const string STORAGE_NAMES = '~^((ram|main memory|system disk|(physical|virtual|cached|shared|available|swap) (memory|space)|memory buffers)\b|(flash|tmp|root|log|core)$|[\w/.:, -]+, mounted on: /[\w/.-]*$)~i';
 
     private const array SERIAL_NUMBERS = [
         '1.3.6.1.2.1.47.1.1.1.1.11',        // entPhysicalSerialNum
@@ -360,6 +363,7 @@ final class Anonymiser
                 self::isIn($oid, self::DEVICES) => $this->neighbour($text),
                 self::isIn($oid, self::NAMES) => $this->text($this->interfaceName($text, $known), $names),
                 self::isIn($oid, self::IDS) => match (true) {
+                    preg_match(self::MAC_TEXT, $text) === 1 => strtoupper(implode(':', str_split(bin2hex((string) $this->mac(pack('H*', preg_replace('/[:.-]/', '', $text)))), 2))),
                     preg_match('/^[\x20-\x7E]+$/', $text) === 1 => $this->text($this->interfaceName($text, $known), $names),
                     default => $this->mac($text),
                 },
