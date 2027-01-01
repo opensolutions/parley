@@ -123,7 +123,7 @@ final class HealthReport
     private static function disks(Commands $commands): array
     {
         $disks = [];
-        foreach ($commands->run('show file systems')['fileSystems'] ?? [] as $system) {
+        foreach ($commands->runIfAllowed('show file systems')['fileSystems'] ?? [] as $system) {
             // others, such as those of other devices, do not have a size
             if (($system['size'] ?? 0) > 0 && isset($system['free'])) {
                 $disks[] = new Disk(rtrim($system['prefix'] ?? '', ':'), (int) ($system['size'] - $system['free']), (int) $system['size']);

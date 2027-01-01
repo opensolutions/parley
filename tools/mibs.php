@@ -88,6 +88,8 @@ return [
     'CISCO-STACKWISE-MIB' => ['cswSwitchInfoTable', 'cswStackPortInfoTable', 'cswRingRedundant'],
     'CISCO-VPC-MIB' => ['cVpcPeerKeepAliveTable', 'cVpcRoleTable', 'cVpcStatusPeerLinkTable', 'cVpcStatusHostLinkTable'],
     'HUAWEI-BFD-MIB' => ['hwBfdSessionTable'],
+    'JUNIPER-BFD-MIB' => ['jnxBfdSessTable'],
+    'JUNIPER-BFD-EXPERIMENT-MIB' => ['bfdSessTable', 'bfdSessPerfTable'],
     'JUNIPER-VIRTUALCHASSIS-MIB' => ['jnxVirtualChassisMemberTable', 'jnxVirtualChassisPortTable'],
     'TIMETRA-VRTR-MIB' => ['vRtrIfBfdSessionTable'],
 ];

@@ -33,7 +33,7 @@
 | [BGP prefix limits](/routing/bgp#limits) | ○ | ○ | ✗ | ✗ | ○ | – |
 | [OSPF](/routing/ospf-isis-bfd) | ○ | ○ | ○ | ○ | ○ | ○ |
 | [IS-IS](/routing/ospf-isis-bfd#is-is) | ○ | ○ | ○ | ○ | ○ | ○ |
-| [BFD](/routing/ospf-isis-bfd#bfd) | eAPI only ✓ | ○ | ○ | – | ○ | ○ |
+| [BFD](/routing/ospf-isis-bfd#bfd) | eAPI only ✓ | ○ | ○ | ○ | ○ | ○ |
 | [VRRP](/routing/vrrp) | ○ | ○ and HSRP | ○ | ○ | ○ | ○ |
 | [Route counts](/routing/ospf-isis-bfd#how-many-routes-there-are) | ○ | ○ | ○ | ○ | ○ | ○ |
 | [Stacks](/switching/stacks-mlag) | – | ○ | – | ○ | – | – |
@@ -64,7 +64,7 @@ Models and versions differ, even from the same vendor.
   more about some things. We compare the two using recordings of the same 7280CR3A,
   running EOS 4.35. Other versions may differ.
 - With eAPI, trunk ports, ports in a spanning tree, ports that it has disabled, EVPN sessions, IPv6, OSPF, IS-IS,
-  VRRP, MLAG, route counts and disks are written from Arista's own
+  VRRP, MLAG and disks are written from Arista's own
   examples or documentation, as that switch does not use them.
 
 ## Extreme

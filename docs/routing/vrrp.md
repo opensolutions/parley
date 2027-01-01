@@ -30,4 +30,6 @@ if (count($active) !== 1) {
 }
 ```
 
+With Arista's eAPI, this needs [more rights than usual](/introduction/arista-eapi#on-the-device).
+
 Arista's VARP is not here. With that, every switch uses the address at the same time.

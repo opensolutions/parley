@@ -7,6 +7,7 @@ namespace Parley\Snmp\Discovery;
 use Parley\Network\BfdSession;
 use Parley\Network\BfdState;
 use Parley\Network\Device;
+use Parley\Network\IpAddress;
 use Parley\Network\Isis;
 use Parley\Network\IsisAdjacency;
 use Parley\Network\IsisAdjacencyCollection;
@@ -135,6 +136,7 @@ final class RoutingProtocols
         return match (true) {
             $discoverer->isFrom(Discoverer::CISCO) => self::ciscoBfd($client, $discoverer, $device),
             $discoverer->isFrom(Discoverer::HUAWEI) => self::huaweiBfd($client, $device),
+            $discoverer->isFrom(Discoverer::JUNIPER) => self::juniperBfd($client, $discoverer, $device),
             $discoverer->isFrom(Discoverer::NOKIA) => self::nokiaBfd($client, $discoverer),
             default => [],
         } ?: self::standardBfd($client, $discoverer, $device);
@@ -251,6 +253,38 @@ final class RoutingProtocols
                 $row->interface > 0 ? $device->linked($row->interface) : null,
                 $row->state?->name === 'up' ? $discoverer->time($row->upTime) : null,
                 self::DIAGNOSTICS[$row->raw('diag') ?? -1] ?? null,
+            );
+        }
+
+        return $sessions;
+    }
+
+    /**
+     * This is another early draft, and their own table has the interface. The MIB can be read as either end's address, and so we check
+     * if it is one of ours.
+     *
+     * @return list<BfdSession>
+     */
+    private static function juniperBfd(Client $client, Discoverer $discoverer, Device $device): array
+    {
+        $interfaces = $client->mibs()->juniperBfdMib()->jnxBfdSessTable();
+
+        $sessions = [];
+        $ours = null;
+        foreach ($client->mibs()->juniperBfdExperimentMib()->bfdSessTable()->valid('state') as $index => $row) {
+            $ours ??= array_map(fn (IpAddress $ip) => $ip->address, array_merge(...array_values($discoverer->ipAddresses())));
+            $address = Address::ip($row->addr);
+            $isOurs = in_array($address, $ours, true);
+            $ifIndex = $discoverer->names()[$interfaces->row($index)->intfName ?? ''] ?? null;
+
+            $sessions[] = new BfdSession(
+                $isOurs ? null : $address,
+                $isOurs ? $address : null,
+                self::BFD[$row->state->name ?? ''] ?? null,
+                $ifIndex === null ? null : $device->linked($ifIndex),
+                $row->state?->name === 'up' ? $discoverer->time($row->upTime) : null,
+                // theirs start from one rather than zero
+                self::DIAGNOSTICS[($row->raw('perfLastCommLostDiag') ?? 0) - 1] ?? null,
             );
         }
 

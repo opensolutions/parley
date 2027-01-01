@@ -81,7 +81,7 @@ php tools/download-mibs.php
 php tools/generate.php
 ```
 
-Three of Arista's have to be downloaded by hand first: `tools/download-mibs.php` says which, and where from.
+Three of Arista's and one of Juniper's have to be downloaded by hand first: `tools/download-mibs.php` says which, and where from.
 
 The MIBs themselves are not in the repository, as they have their own copyright.
 

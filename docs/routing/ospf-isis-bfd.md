@@ -55,12 +55,12 @@ BFD notices quickly when a path fails, so that BGP and others do not have to wai
 
 <<< @/examples/routing.txt#bfd{txt}
 
-Each session has an `address`, a `localAddress` which Cisco does not say, a `state`, an `interface`, `upSince`, the `reason` that it was last down and an
+Each session has an `address`, a `localAddress` which Cisco and Juniper do not say, a `state`, an `interface`, `upSince`, the `reason` that it was last down and an
 `instance`. There is no `interface` if the other end is more than one hop away. `down()` does not include any which have been shut down in
 the config.
 
-::: warning Not for Juniper, or Arista over SNMP
-Junos has a MIB of its own for BFD, which we do not have yet. Arista only has this with [eAPI](/introduction/arista-eapi).
+::: warning Not for Arista over SNMP
+It only has this with [eAPI](/introduction/arista-eapi).
 :::
 
 ## Lost neighbours disappear {#lost}

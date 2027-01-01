@@ -6,6 +6,8 @@
  * These are not there. Download them from https://www.arista.com/en/support/product-documentation/arista-snmp-mibs into .mibs:
  * ARISTA-CONFIG-MAN-MIB, ARISTA-HARDWARE-UTILIZATION-MIB and ARISTA-QUEUE-MIB
  *
+ * Nor is mib-jnx-bfd-exp.txt. Get it from Juniper, into .mibs, before running this.
+ *
  * To get just some of those here, give their names. For example: cisco/CISCO-VTP-MIB
  */
 
@@ -109,6 +111,7 @@ const MIBS = [
     'cisco/CISCO-IETF-ISIS-MIB',
     'cisco/CISCO-STACKWISE-MIB',
     'huawei/HUAWEI-BFD-MIB',
+    'juniper/junos/JUNIPER-BFD-MIB',
     'juniper/junos/JUNIPER-VIRTUALCHASSIS-MIB',
     ...CISCO_MIBS,
 ];
@@ -147,6 +150,13 @@ foreach (array_slice($argv, 1) ?: MIBS as $mib) {
     }
     file_put_contents(__DIR__ . '/.mibs/' . basename($mib), $contents);
     echo "$mib\n";
+}
+
+// an early draft of BFD-STD-MIB, which has the same name as the real one
+$draft = __DIR__ . '/.mibs/mib-jnx-bfd-exp.txt';
+if (is_file($draft)) {
+    $contents = preg_replace('/^\s*BFD-STD-MIB(?=\s+DEFINITIONS\b)/', 'JUNIPER-BFD-EXPERIMENT-MIB', (string) file_get_contents($draft));
+    file_put_contents(__DIR__ . '/.mibs/JUNIPER-BFD-EXPERIMENT-MIB', $contents);
 }
 
 /**

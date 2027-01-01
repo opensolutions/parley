@@ -1,8 +1,8 @@
 # Getting started
 
-::: warning This is in early development
-The API will change before the first release. For now, use its predecessor,
-[OSS_SNMP](https://github.com/opensolutions/OSS_SNMP), in production.
+::: warning The API can still change
+Until 1.0, a new minor version such as 0.2 can have changes that break your code. Composer does not move you from 0.1 to 0.2 unless you ask
+it to.
 :::
 
 ## Installing
@@ -18,7 +18,7 @@ The library is not on Packagist yet, so tell Composer where it is:
 
 ```sh
 composer config repositories.parley vcs https://github.com/opensolutions/parley
-composer require opensolutions/parley:dev-main
+composer require opensolutions/parley:^0.1
 ```
 
 ## Connecting

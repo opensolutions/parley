@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Parley\Tests\Unit\Eapi;
 
 use Parley\Eapi\Client;
+use Parley\Exception\AuthenticationException;
 use Parley\Network\BfdState;
 use Parley\Network\Device;
 use Parley\Network\IsisState;
@@ -142,6 +143,25 @@ final class RoutingProtocolsTest extends TestCase
         self::assertEquals(new RouteCount(95, 92, 3), $device->routeCount);
         self::assertSame([['flash', 960, 96.0]], array_map(fn ($disk) => [$disk->name, $disk->used, $disk->percentUsed], $device->health->disks));
         self::assertSame(['The disk flash is 96% full'], self::problems($device));
+    }
+
+    /**
+     * A 7280 does not let a user with the fewest rights run these two
+     */
+    public function testAUserWithoutTheRightsForEverything(): void
+    {
+        $transport = new FakeTransport(
+            ['show version' => ['memTotal' => 100, 'memFree' => 50], 'show interfaces' => ['interfaces' => []], 'show mlag' => ['state' => 'active', 'peerLinkStatus' => 'down']],
+            ['show vrrp', 'show file systems'],
+        );
+        $device = new Client($transport)->device();
+
+        self::assertSame([], $device->health->disks);
+        self::assertCount(1, $device->health->memory);
+        self::assertSame(['MLAG: the link to the other switch is down'], self::problems($device), 'The rest are still found');
+
+        $this->expectException(AuthenticationException::class);
+        $device->virtualRouters;
     }
 
     public function testNoneOfThese(): void

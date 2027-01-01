@@ -8,8 +8,8 @@ and hardware health. You work with that, and Parley takes care of how each vendo
 Parley supports SNMP, for any vendor, and Arista's eAPI. The model does not depend on either, so that others can be added: gNMI is
 planned.
 
-**This is in early development and the API will change.** It is the successor to
-[OSS_SNMP](https://github.com/opensolutions/OSS_SNMP), which you should use for now.
+It is the successor to [OSS_SNMP](https://github.com/opensolutions/OSS_SNMP). **The API can still change until 1.0**, but only in a new minor
+version, such as 0.2.
 
 ```php
 use Parley\Network\InterfaceKind;

@@ -6,6 +6,7 @@ namespace Parley\Eapi\Discovery;
 
 use Parley\Eapi\Exception\CommandException;
 use Parley\Eapi\Transport\Transport;
+use Parley\Exception\AuthenticationException;
 
 /**
  * The output of commands, each of which is only run once
@@ -80,5 +81,19 @@ final class Commands
         }
 
         return $this->output[$command];
+    }
+
+    /**
+     * As run(), but also empty if this user may not run it. This is for what needs more rights than the rest of what it is with.
+     *
+     * @return array<string, mixed>
+     */
+    public function runIfAllowed(string $command): array
+    {
+        try {
+            return $this->run($command);
+        } catch (AuthenticationException) {
+            return $this->output[$command] = [];
+        }
     }
 }

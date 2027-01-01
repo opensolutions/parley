@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Parley\Network;
 
+use Parley\Exception\AuthenticationException;
+
 /**
  * Looks for what is wrong with a device
  *
@@ -201,15 +203,30 @@ final class Problems
         }
 
         foreach ($device->bfdSessions->down() as $session) {
-            yield new Problem(ProblemKind::Bfd, Severity::Critical, "BFD session with $session->address: {$session->state?->value}", $session->interface);
+            $who = $session->address ?? $session->interface->name ?? 'an unknown device';
+            yield new Problem(ProblemKind::Bfd, Severity::Critical, "BFD session with $who: {$session->state?->value}", $session->interface);
         }
 
         // one on an interface which is shut down is on purpose
-        foreach ($device->virtualRouters as $router) {
+        foreach (self::virtualRouters($device) as $router) {
             if ($router->state === VirtualRouterState::Down && $router->interface?->isEnabled() !== false) {
                 $name = $router->interface->name ?? 'an unknown interface';
                 yield new Problem(ProblemKind::VirtualRouter, Severity::Warning, "$router->protocol group $router->id on $name: not running", $router->interface);
             }
+        }
+    }
+
+    /**
+     * A device can need us to have more rights for these than for everything else. That is no reason to not have the rest.
+     *
+     * @return iterable<VirtualRouter>
+     */
+    private static function virtualRouters(Device $device): iterable
+    {
+        try {
+            return $device->virtualRouters;
+        } catch (AuthenticationException) {
+            return [];
         }
     }
 

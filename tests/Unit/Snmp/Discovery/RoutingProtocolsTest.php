@@ -24,6 +24,8 @@ use Parley\Snmp\Mib\IsisMib;
 use Parley\Snmp\Mib\IsisMib\IsisCircEntry;
 use Parley\Snmp\Mib\IsisMib\IsisISAdjEntry;
 use Parley\Snmp\Mib\IsisMib\IsisISAdjIPAddrEntry;
+use Parley\Snmp\Mib\JuniperBfdExperimentMib\BfdSessEntry as JuniperBfdSessEntry;
+use Parley\Snmp\Mib\JuniperBfdMib\JnxBfdSessEntry;
 use Parley\Snmp\Mib\OspfMib;
 use Parley\Snmp\Mib\OspfMib\OspfIfEntry;
 use Parley\Snmp\Mib\OspfMib\OspfNbrEntry;
@@ -184,6 +186,22 @@ final class RoutingProtocolsTest extends TestCase
             ['192.0.2.2', BfdState::Up, 'et1', null, true],
             ['2001:db8::2', BfdState::Down, 'et2', 'Neighbour Signalled Session Down', false],
         ], $cisco->bfdSessions->map(fn ($s) => [$s->address, $s->state, $s->interface?->name, $s->reason, $s->upSince !== null]));
+
+        $juniper = Values::open(Values::device(
+            Values::JUNIPER,
+            self::PORTS,
+            Values::objects(Snmpv2Mib::OBJECTS, ['sysUpTime' => new Value(ValueType::TimeTicks, 100_000)]),
+            Values::table(IpAddrEntry::class, ['192.0.2.1' => ['ifIndex' => 1, 'netMask' => self::ip('255.255.255.0')]]),
+            Values::table(JuniperBfdSessEntry::class, [
+                1 => ['state' => 4, 'addrType' => 1, 'addr' => "\xC0\0\x02\x02", 'upTime' => new Value(ValueType::TimeTicks, 40_000), 'perfLastCommLostDiag' => 1],
+                2 => ['state' => 2, 'addrType' => 1, 'addr' => "\xC0\0\x02\x01", 'perfLastCommLostDiag' => 2],
+            ]),
+            Values::table(JnxBfdSessEntry::class, [1 => ['intfName' => 'et1'], 2 => ['intfName' => '']]),
+        ));
+        self::assertSame([
+            ['192.0.2.2', null, BfdState::Up, 'et1', null, true],
+            [null, '192.0.2.1', BfdState::Down, null, 'Control Detection Time Expired', false],
+        ], $juniper->bfdSessions->map(fn ($s) => [$s->address, $s->localAddress, $s->state, $s->interface?->name, $s->reason, $s->upSince !== null]));
 
         $huawei = Values::open(Values::device(Values::HUAWEI, self::PORTS, Values::table(HwBfdSessionEntry::class, [
             1 => ['peerAddr' => self::ip('192.0.2.2'), 'sourceAddr' => self::ip('192.0.2.1'), 'state' => 3, 'diag' => 0, 'bindIfIndex' => 2, 'isIPv6Addr' => 2],

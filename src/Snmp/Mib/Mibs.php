@@ -392,6 +392,16 @@ final readonly class Mibs
         return new HuaweiBfdMib($this->transport);
     }
 
+    public function juniperBfdMib(): JuniperBfdMib
+    {
+        return new JuniperBfdMib($this->transport);
+    }
+
+    public function juniperBfdExperimentMib(): JuniperBfdExperimentMib
+    {
+        return new JuniperBfdExperimentMib($this->transport);
+    }
+
     public function juniperVirtualchassisMib(): JuniperVirtualchassisMib
     {
         return new JuniperVirtualchassisMib($this->transport);

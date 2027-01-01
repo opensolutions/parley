@@ -27,7 +27,17 @@ management api http-commands
    no shutdown
 ```
 
-We only ever run `show` commands. You need PHP's [curl extension](https://www.php.net/manual/en/book.curl.php), and not the one for SNMP.
+We only ever run `show` commands. That user can run all of those that we use but two, as Arista wants more rights for them:
+
+| | Without them |
+|---|---|
+| `show vrrp` | `$switch->virtualRouters` throws an [`AuthenticationException`](/introduction/errors) |
+| `show file systems` | `$switch->health->disks` is empty |
+
+[`problems()`](/monitoring/problems) leaves out both, and has everything else. To have these too, the user needs `privilege 15`. That lets it
+change the switch, unless you also give it a role which only allows `show` commands and turn on `aaa authorization commands`.
+
+You need PHP's [curl extension](https://www.php.net/manual/en/book.curl.php), and not the one for SNMP.
 
 ## Certificates
 
